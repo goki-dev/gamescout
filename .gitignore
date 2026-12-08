@@ -1,0 +1,44 @@
+# Build
+bin/
+obj/
+
+# User-specific
+*.user
+*.rsuser
+*.suo
+
+# Visual Studio
+.vs/
+
+# VS Code
+.vscode/
+
+# Rider
+.idea/
+
+# Logs
+*.log
+
+# NuGet
+*.nupkg
+
+# Publish
+publish/
+
+# Environment Variables
+.env
+.env.*
+
+# Node
+node_modules/
+
+# React
+dist/
+
+# Coverage
+coverage/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

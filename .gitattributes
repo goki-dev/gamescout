@@ -1,0 +1,5 @@
+#This helps Git handle line endings consistently across Windows, macOS, and Linux. 
+#It's a small addition, but it's another one-time setup that prevents annoying cross-platform issues later.
+
+
+* text=auto
