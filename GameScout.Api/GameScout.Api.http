@@ -1,6 +1,39 @@
-@GameScout_Api_HostAddress = http://localhost:5025
+@host = http://localhost:5025
 
-GET {{GameScout_Api_HostAddress}}/weatherforecast/
+### Search Steam
+GET {{host}}/api/games/search?q=portal
 Accept: application/json
 
-###
+### Game details with insights (Portal 2)
+GET {{host}}/api/games/620
+Accept: application/json
+
+### Wishlist
+GET {{host}}/api/wishlist
+Accept: application/json
+
+### Add to wishlist
+POST {{host}}/api/wishlist
+Content-Type: application/json
+
+{ "appId": 620 }
+
+### Reorder wishlist (must list every wishlist app id)
+PUT {{host}}/api/wishlist/order
+Content-Type: application/json
+
+{ "appIds": [620] }
+
+### Refresh wishlist prices from Steam
+POST {{host}}/api/wishlist/refresh
+
+### Remove from wishlist
+DELETE {{host}}/api/wishlist/620
+
+### Price history
+GET {{host}}/api/prices/620/history
+Accept: application/json
+
+### Insights
+GET {{host}}/api/insights/620
+Accept: application/json

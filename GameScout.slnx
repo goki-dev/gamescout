@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="GameScout.Api/GameScout.Api.csproj" />
+  <Project Path="GameScout.Tests/GameScout.Tests.csproj" />
 </Solution>
