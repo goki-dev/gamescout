@@ -55,6 +55,40 @@ public class PriceInsightCalculatorTests
     }
 
     [Fact]
+    public void Full_price_that_has_never_been_cheaper_is_never_discounted_not_buy_now()
+    {
+        var result = Calc(2000, 0, At(400, 2000), At(200, 2000));
+
+        Assert.Equal(Verdict.NeverDiscounted, result.Recommendation.Verdict);
+        Assert.Equal("Full price, and it's never sold for less. No sale to wait for yet.", result.Recommendation.Reason);
+    }
+
+    [Fact]
+    public void Permanent_price_cut_to_a_new_low_is_never_discounted()
+    {
+        // The regular price dropped from $30 to $20 for good; nothing has ever been cheaper than $20.
+        var result = Calc(2000, 0, At(400, 3000), At(100, 2000));
+
+        Assert.Equal(Verdict.NeverDiscounted, result.Recommendation.Verdict);
+    }
+
+    [Fact]
+    public void Full_price_after_past_sales_is_wait()
+    {
+        var result = Calc(2000, 0, At(400, 2000), At(100, 1000), At(90, 2000));
+
+        Assert.Equal(Verdict.Wait, result.Recommendation.Verdict);
+    }
+
+    [Fact]
+    public void Never_discounted_with_short_history_is_still_not_enough_data()
+    {
+        var result = Calc(2000, 0, At(5, 2000));
+
+        Assert.Equal(Verdict.NotEnoughData, result.Recommendation.Verdict);
+    }
+
+    [Fact]
     public void Lowest_in_a_year_but_above_all_time_low_is_good_deal()
     {
         var result = Calc(800, 60, At(600, 2000), At(500, 300), At(490, 2000));

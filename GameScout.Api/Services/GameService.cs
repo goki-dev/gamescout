@@ -2,6 +2,7 @@ using GameScout.Api.DTOs;
 using GameScout.Api.Entities;
 using GameScout.Api.Helpers;
 using GameScout.Api.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace GameScout.Api.Services;
 
@@ -55,18 +56,11 @@ public class GameService(
             ?? throw new NotFoundException($"Steam has no store page for app {appId}.");
 
         var now = time.GetUtcNow();
-        var game = await games.GetBySteamAppIdAsync(appId, ct);
-        if (game is null)
-        {
-            game = new Game { SteamAppId = appId, Name = details.Name, CreatedAt = now };
-            games.Add(game);
-        }
+        var game = await games.GetBySteamAppIdAsync(appId, ct) ?? await CreateAsync(appId, details.Name, now, ct);
 
         GameMapper.ApplyStoreDetails(game, details);
         prices.ApplySteamPrice(game, details.Price, now);
         await prices.RefreshStoreOffersAsync([game], ct);
-
-        // Save first so a new game has an id before its history is looked up.
         await games.SaveChangesAsync(ct);
 
         var latest = await history.GetLatestAsync(game.Id, PriceSource.Steam, ct);
@@ -76,5 +70,26 @@ public class GameService(
         }
 
         return game;
+    }
+
+    /// <summary>
+    /// Inserts a new game right away, so it has an id and a clash with a concurrent request shows up here.
+    /// If another request created the same game first, that row is used instead of failing with a 500.
+    /// </summary>
+    private async Task<Game> CreateAsync(int appId, string name, DateTimeOffset now, CancellationToken ct)
+    {
+        var game = new Game { SteamAppId = appId, Name = name, CreatedAt = now };
+        games.Add(game);
+        try
+        {
+            await games.SaveChangesAsync(ct);
+            return game;
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            games.Detach(game);
+            return await games.GetBySteamAppIdAsync(appId, ct)
+                ?? throw new InvalidOperationException($"Game {appId} clashed with an existing row that can't be found.", ex);
+        }
     }
 }

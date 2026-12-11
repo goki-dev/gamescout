@@ -13,8 +13,11 @@ public record PriceLowResponse(int PriceCents, DateTimeOffset SeenAt);
 
 public enum Verdict
 {
-    /// <summary>At or below the all-time low.</summary>
+    /// <summary>On sale, at or below the all-time low.</summary>
     BuyNow,
+
+    /// <summary>At full price, and it has never sold for less. There's no sale to wait for yet.</summary>
+    NeverDiscounted,
 
     /// <summary>The best price in the last 12 months, but not the all-time low.</summary>
     GoodDeal,

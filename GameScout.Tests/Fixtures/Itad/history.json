@@ -1,0 +1,6 @@
+[
+{"timestamp":"2026-12-04T19:02:11+01:00","shop":{"id":61,"name":"Steam"},"deal":{"price":{"amount":461.25,"amountInt":46125,"currency":"PHP"},"regular":{"amount":615,"amountInt":61500,"currency":"PHP"},"cut":25}},
+{"timestamp":"2025-09-04T16:00:00+02:00","shop":{"id":61,"name":"Steam"},"deal":{"price":{"amount":615,"amountInt":61500,"currency":"PHP"},"regular":{"amount":615,"amountInt":61500,"currency":"PHP"},"cut":0}},
+{"timestamp":"2025-11-27T19:00:00+01:00","shop":{"id":61,"name":"Steam"},"deal":{"price":{"amount":492,"amountInt":49200,"currency":"PHP"},"cut":20}},
+{"timestamp":"2025-10-01T10:00:00+02:00","shop":{"id":61,"name":"Steam"},"deal":null}
+]

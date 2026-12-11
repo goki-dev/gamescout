@@ -94,10 +94,12 @@ public class PriceService(
 
             if (game.ItadGameId is not null)
             {
+                var known = await history.GetRecordedTimesAsync(game.Id, PriceSource.IsThereAnyDeal, game.Currency, ct);
+
                 // Overlap by a day so a price change right at the last sync isn't missed; duplicates are skipped below.
-                var since = game.ItadSyncedAt?.AddDays(-1) ?? ItadFullHistoryStart;
+                // With no ITAD points in this currency yet (e.g. after changing Steam:CountryCode), fetch everything again.
+                var since = known.Count > 0 && game.ItadSyncedAt is { } lastSync ? lastSync.AddDays(-1) : ItadFullHistoryStart;
                 var points = await itad.GetSteamHistoryAsync(game.ItadGameId, since, ct);
-                var known = await history.GetRecordedTimesAsync(game.Id, PriceSource.IsThereAnyDeal, ct);
 
                 var added = points
                     .Where(p => known.Add(p.Timestamp))

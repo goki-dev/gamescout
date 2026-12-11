@@ -32,9 +32,9 @@ public class PriceHistoryRepository(AppDbContext db) : IPriceHistoryRepository
             .OrderByDescending(p => p.RecordedAt)
             .FirstOrDefaultAsync(ct);
 
-    public async Task<HashSet<DateTimeOffset>> GetRecordedTimesAsync(int gameId, PriceSource source, CancellationToken ct) =>
+    public async Task<HashSet<DateTimeOffset>> GetRecordedTimesAsync(int gameId, PriceSource source, string? currency, CancellationToken ct) =>
         (await db.PriceHistory
-            .Where(p => p.GameId == gameId && p.Source == source)
+            .Where(p => p.GameId == gameId && p.Source == source && (currency == null || p.Currency == currency))
             .Select(p => p.RecordedAt)
             .ToListAsync(ct)).ToHashSet();
 

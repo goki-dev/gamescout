@@ -12,5 +12,7 @@ public class GameRepository(AppDbContext db) : IGameRepository
 
     public void Add(Game game) => db.Games.Add(game);
 
+    public void Detach(Game game) => db.Entry(game).State = EntityState.Detached;
+
     public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
 }

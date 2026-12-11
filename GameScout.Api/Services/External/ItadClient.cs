@@ -51,6 +51,7 @@ public class ItadClient(
         {
             if (!DateTimeOffset.TryParse(entry.GetStringOrNull("timestamp"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp)
                 || !entry.TryGetProperty("deal", out var deal)
+                || deal.ValueKind != JsonValueKind.Object // null when there's no price for that moment
                 || !deal.TryGetProperty("price", out var price)
                 || price.GetDecimalOrNull("amount") is not decimal amount)
             {

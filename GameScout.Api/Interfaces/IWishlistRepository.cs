@@ -15,6 +15,9 @@ public interface IWishlistRepository
 
     void Add(WishlistItem item);
 
+    /// <summary>Stops tracking an item whose insert failed, so the next save doesn't retry it.</summary>
+    void Detach(WishlistItem item);
+
     void Remove(WishlistItem item);
 
     Task SaveChangesAsync(CancellationToken ct);
