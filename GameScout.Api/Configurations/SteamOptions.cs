@@ -10,7 +10,7 @@ public class SteamOptions
     public string WebApiBaseUrl { get; set; } = "https://api.steampowered.com";
 
     /// <summary>Two-letter store region. Decides the currency of every price GameScout shows.</summary>
-    public string CountryCode { get; set; } = "us";
+    public string CountryCode { get; set; } = "ph";
 
     public string Language { get; set; } = "english";
 }

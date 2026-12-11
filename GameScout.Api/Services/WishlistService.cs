@@ -2,6 +2,7 @@ using GameScout.Api.DTOs;
 using GameScout.Api.Entities;
 using GameScout.Api.Helpers;
 using GameScout.Api.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace GameScout.Api.Services;
 
@@ -43,7 +44,16 @@ public class WishlistService(
             AddedAt = time.GetUtcNow(),
         };
         wishlist.Add(item);
-        await wishlist.SaveChangesAsync(ct);
+        try
+        {
+            await wishlist.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            // A second add of the same game (e.g. a double click) got past the check above at the same moment.
+            wishlist.Detach(item);
+            throw new ConflictException("This game is already on your wishlist.");
+        }
 
         return ToResponse(item, await insights.GetForGameAsync(game, ct));
     }

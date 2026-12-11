@@ -12,7 +12,8 @@ public interface IPriceHistoryRepository
 
     Task<PriceHistory?> GetLatestAsync(int gameId, PriceSource source, CancellationToken ct);
 
-    Task<HashSet<DateTimeOffset>> GetRecordedTimesAsync(int gameId, PriceSource source, CancellationToken ct);
+    /// <summary>When each point from <paramref name="source"/> was recorded, limited to one currency unless it's null.</summary>
+    Task<HashSet<DateTimeOffset>> GetRecordedTimesAsync(int gameId, PriceSource source, string? currency, CancellationToken ct);
 
     void Add(PriceHistory entry);
 

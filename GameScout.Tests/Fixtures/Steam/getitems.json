@@ -1,0 +1,20 @@
+{"response":{"store_items":[
+{"item_type":0,"id":1030300,"success":1,"visible":true,"name":"Hollow Knight: Silksong","appid":1030300,"type":0,
+ "best_purchase_option":{"packageid":342712,"purchase_option_name":"Hollow Knight: Silksong","final_price_in_cents":"46125","original_price_in_cents":"61500","discount_pct":25,"active_discounts":[{"discount_amount":"15375","discount_description":"#discount_desc_preset_weeklong","discount_end_date":1797271200}],"included_game_count":1},
+ "purchase_options":[
+  {"packageid":342712,"purchase_option_name":"Hollow Knight: Silksong","final_price_in_cents":"46125","original_price_in_cents":"61500","discount_pct":25,"active_discounts":[{"discount_amount":"15375","discount_description":"#discount_desc_preset_weeklong","discount_end_date":1797271200}],"included_game_count":1},
+  {"bundleid":58558,"purchase_option_name":"Hollow Knight: Silksong & Soundtrack","final_price_in_cents":"60600","original_price_in_cents":"80800","discount_pct":25,"bundle_discount_pct":20,"price_before_bundle_discount":"101000","active_discounts":[{"discount_amount":"15375","discount_description":"#discount_desc_preset_weeklong","discount_end_date":1797271200},{"discount_amount":"9875","discount_description":"#discount_desc_preset_weeklong","discount_end_date":1797271200}],"included_game_count":1,"combined_discount_pct":40}]},
+{"item_type":0,"id":361420,"success":1,"visible":true,"name":"ASTRONEER","appid":361420,"type":0,
+ "best_purchase_option":{"packageid":64704,"purchase_option_name":"ASTRONEER","final_price_in_cents":"9100","original_price_in_cents":"91000","discount_pct":90,"active_discounts":[{"discount_amount":"81900","discount_description":"#discount_desc_preset_weekend","discount_end_date":1797530400}],"included_game_count":1},
+ "purchase_options":[
+  {"packageid":64704,"purchase_option_name":"ASTRONEER","final_price_in_cents":"9100","original_price_in_cents":"91000","discount_pct":90,"active_discounts":[{"discount_amount":"81900","discount_description":"#discount_desc_preset_weekend","discount_end_date":1797530400}],"included_game_count":1},
+  {"bundleid":61649,"purchase_option_name":"Astroneer: Ultimate Edition","final_price_in_cents":"81338","original_price_in_cents":"170398","discount_pct":52,"bundle_discount_pct":20,"price_before_bundle_discount":"212998","active_discounts":[{"discount_amount":"81900","discount_description":"#discount_desc_preset_weekend","discount_end_date":1797530400},{"discount_amount":"10050","discount_description":"#discount_desc_preset_weekend","discount_end_date":1797530400}],"included_game_count":1,"combined_discount_pct":62},
+  {"bundleid":61648,"purchase_option_name":"Astroneer: Megatech Edition","final_price_in_cents":"30802","original_price_in_cents":"112050","discount_pct":73,"bundle_discount_pct":10,"price_before_bundle_discount":"124500","active_discounts":[{"discount_amount":"81900","discount_description":"#discount_desc_preset_weekend","discount_end_date":1797530400},{"discount_amount":"8375","discount_description":"#discount_desc_preset_weekend","discount_end_date":1797530400}],"included_game_count":1,"combined_discount_pct":75}]},
+{"item_type":0,"id":1145360,"success":1,"visible":true,"name":"Hades","appid":1145360,"type":0,
+ "best_purchase_option":{"packageid":415372,"purchase_option_name":"Hades","final_price_in_cents":"76500","included_game_count":1},
+ "purchase_options":[
+  {"packageid":415372,"purchase_option_name":"Hades","final_price_in_cents":"76500","included_game_count":1},
+  {"bundleid":61368,"purchase_option_name":"Hades + Hades II","final_price_in_cents":"211050","bundle_discount_pct":10,"price_before_bundle_discount":"234500","included_game_count":2,"combined_discount_pct":10}]},
+{"item_type":0,"id":570,"success":1,"visible":true,"name":"Dota 2","appid":570,"type":0,"is_free":true},
+{"item_type":0,"id":129576,"success":15,"visible":false,"name":"","store_url_path":"app/0/","store_url_slug":"","appid":0}
+]}}

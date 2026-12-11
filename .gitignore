@@ -44,3 +44,6 @@ Desktop.ini
 .DS_Store
 # Claude Code local settings (can contain API keys from approved commands)
 .claude/
+
+# Built website copied into the API for local production testing
+GameScout.Api/wwwroot/

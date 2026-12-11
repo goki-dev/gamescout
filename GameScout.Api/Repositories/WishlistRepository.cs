@@ -27,6 +27,8 @@ public class WishlistRepository(AppDbContext db) : IWishlistRepository
 
     public void Add(WishlistItem item) => db.WishlistItems.Add(item);
 
+    public void Detach(WishlistItem item) => db.Entry(item).State = EntityState.Detached;
+
     public void Remove(WishlistItem item) => db.WishlistItems.Remove(item);
 
     public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);

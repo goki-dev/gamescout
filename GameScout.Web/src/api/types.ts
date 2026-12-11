@@ -1,6 +1,13 @@
 // Mirrors the DTOs in GameScout.Api/DTOs. All prices are in minor units (cents).
 
-export type Verdict = 'BuyNow' | 'GoodDeal' | 'Wait' | 'NotEnoughData' | 'Free' | 'Unavailable'
+export type Verdict =
+  | 'BuyNow'
+  | 'NeverDiscounted'
+  | 'GoodDeal'
+  | 'Wait'
+  | 'NotEnoughData'
+  | 'Free'
+  | 'Unavailable'
 
 export interface Price {
   currency: string

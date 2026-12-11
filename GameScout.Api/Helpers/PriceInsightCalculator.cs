@@ -122,9 +122,11 @@ public static class PriceInsightCalculator
 
         if (current <= allTime.PriceCents)
         {
+            // Without a discount, current is the regular price, so "never cheaper than now" means it has never
+            // sold below full price. That's not a deal, so don't call it a Legendary drop.
             return discountPercent > 0
                 ? new(Verdict.BuyNow, $"{discountPercent}% off, the cheapest it's ever dropped. Loot it.")
-                : new(Verdict.BuyNow, "Never been cheaper. This one's never gone on sale.");
+                : new(Verdict.NeverDiscounted, "Full price, and it's never sold for less. No sale to wait for yet.");
         }
 
         if (current <= low12.PriceCents)
