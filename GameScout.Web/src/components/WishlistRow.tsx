@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails, PriceLow } from '../api/types'
 import { formatDate, formatMoney } from '../lib/format'
+import { lastSaleText } from '../lib/lastSale'
 import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
 import { GripIcon, XIcon } from './icons'
@@ -61,6 +62,7 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
   })
   const { insights } = game
   const { currency } = insights
+  const lastSale = lastSaleText(game)
 
   return (
     <li
@@ -106,7 +108,7 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
             <SaleEnds endsAt={game.saleEndsAt} short />
           </div>
           <span className="lg:hidden">
-            <VerdictBadge verdict={insights.recommendation.verdict} reason={insights.recommendation.reason} />
+            <VerdictBadge verdict={insights.recommendation.verdict} reason={insights.recommendation.reason} note={lastSale} />
           </span>
         </div>
 
@@ -120,7 +122,7 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
         <LowCell label="6-month" low={insights.low6Months} currency={currency} />
 
         <span className="hidden lg:block">
-          <VerdictBadge verdict={insights.recommendation.verdict} reason={insights.recommendation.reason} />
+          <VerdictBadge verdict={insights.recommendation.verdict} reason={insights.recommendation.reason} note={lastSale} />
         </span>
       </div>
 

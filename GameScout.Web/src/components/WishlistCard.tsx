@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
+import { lastSaleText } from '../lib/lastSale'
 import { rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
@@ -31,6 +32,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
   const release = releaseLabel(game)
   const { insights } = game
 
+  const lastSale = lastSaleText(game)
   const { verdict, reason } = insights.recommendation
 
   return (
@@ -108,6 +110,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
 
         <div className="mt-auto flex flex-col gap-3 pt-1">
           {!game.isFree && <InsightStats insights={insights} featured={featured} />}
+          {lastSale && <p className={`text-ink-400 ${featured ? 'text-sm' : 'text-xs'}`}>{lastSale}</p>}
           <div className="flex flex-col gap-1">
             <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'xl' : 'lg'} />
             <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">

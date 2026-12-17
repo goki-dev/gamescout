@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { calculateInsights, lowestSince } from '../src/lib/insights.ts'
+import { calculateInsights, findLastSale, lowestSince } from '../src/lib/insights.ts'
 
 const NOW = new Date('2026-12-08T12:00:00Z')
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString()
-const at = (days: number, priceCents: number, currency = 'USD') => ({ at: daysAgo(days), priceCents, currency })
+const at = (days: number, priceCents: number, currency = 'USD', discountPercent = 0) => ({
+  at: daysAgo(days),
+  priceCents,
+  currency,
+  discountPercent,
+})
+const sale = (days: number, priceCents: number, discountPercent: number) => at(days, priceCents, 'USD', discountPercent)
 const calc = (current: number | null, discountPercent: number, ...history: ReturnType<typeof at>[]) =>
   calculateInsights(
     { isFree: false, price: current === null ? null : { currency: 'USD', finalCents: current, discountPercent } },
@@ -104,4 +110,18 @@ test('free and unavailable games', () => {
 
 test('prices in another currency are ignored', () => {
   assert.equal(calc(1000, 0, at(400, 1, 'PHP'), at(300, 900)).allTimeLow?.priceCents, 900)
+})
+
+test('finds the last sale that ended, with its lowest price', () => {
+  const past = [at(400, 2000), sale(300, 500, 75), at(290, 2000), sale(100, 1500, 25), sale(95, 1000, 50), at(90, 2000)]
+  const expected = { endedAt: daysAgo(90), priceCents: 1000, discountPercent: 50 }
+  assert.deepEqual(calc(2000, 0, ...past).lastSale, expected)
+  assert.deepEqual(calc(800, 60, ...past, sale(5, 800, 60)).lastSale, expected) // the current sale doesn't count
+  assert.equal(calc(800, 60, at(400, 2000), sale(5, 800, 60)).lastSale, null)
+  assert.equal(findLastSale([]), null)
+})
+
+test('a sale that ended since the last known price still counts', () => {
+  const { lastSale } = calc(2000, 0, at(400, 2000), sale(5, 800, 60))
+  assert.deepEqual(lastSale, { endedAt: NOW.toISOString(), priceCents: 800, discountPercent: 60 })
 })

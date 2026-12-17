@@ -68,6 +68,7 @@ export async function getHistory(/** @type {string} */ itadId, /** @type {string
       at: new Date(e.timestamp).toISOString(),
       priceCents: cents(e.deal.price),
       currency: e.deal.price.currency,
+      discountPercent: e.deal.cut ?? 0,
     }))
     .sort((/** @type {any} */ a, /** @type {any} */ b) => a.at.localeCompare(b.at))
 }

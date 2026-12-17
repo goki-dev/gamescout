@@ -55,6 +55,7 @@ function withoutInsights(recommendation: Recommendation): PriceInsights {
     allTimeLow: null,
     low12Months: null,
     low6Months: null,
+    lastSale: null,
     historyStartsAt: null,
     hasLimitedHistory: false,
     recommendation,

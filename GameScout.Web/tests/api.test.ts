@@ -112,11 +112,11 @@ test('games: a regular price of 0 means free, but a giveaway keeps its price', a
 })
 
 test('history: sorted, oldest first', async () => {
-  const entry = (timestamp: string, amount: number) => ({ timestamp, deal: { price: { amount, currency: 'PHP' } } })
+  const entry = (timestamp: string, amount: number) => ({ timestamp, deal: { price: { amount, currency: 'PHP' }, cut: amount < 900 ? 50 : 0 } })
   mockFetch({ '/games/history/v2': [entry('2026-05-01T17:00:00Z', 455), entry('2025-01-01T18:00:00+01:00', 910.5), { timestamp: 'x', deal: null }] })
   assert.deepEqual(await (await history(request(`history?id=${HADES}`))).json(), [
-    { at: '2025-01-01T17:00:00.000Z', priceCents: 91050, currency: 'PHP' },
-    { at: '2026-05-01T17:00:00.000Z', priceCents: 45500, currency: 'PHP' },
+    { at: '2025-01-01T17:00:00.000Z', priceCents: 91050, currency: 'PHP', discountPercent: 0 },
+    { at: '2026-05-01T17:00:00.000Z', priceCents: 45500, currency: 'PHP', discountPercent: 50 },
   ])
 })
 

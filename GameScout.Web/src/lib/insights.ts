@@ -1,4 +1,4 @@
-import type { PriceInsights, PriceLow, PricePoint, Recommendation } from '../api/types'
+import type { PastSale, PriceInsights, PriceLow, PricePoint, Recommendation } from '../api/types'
 import { formatMoney } from './format.ts'
 
 const DAY = 86_400_000
@@ -20,7 +20,14 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
   const points = history
     .filter((p) => !price || p.currency === price.currency)
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-  if (price) points.push({ at: now.toISOString(), priceCents: price.finalCents, currency: price.currency })
+  if (price) {
+    points.push({
+      at: now.toISOString(),
+      priceCents: price.finalCents,
+      currency: price.currency,
+      discountPercent: price.discountPercent,
+    })
+  }
 
   const allTimeLow = lowestSince(points)
   const low12Months = lowestSince(points, monthsBefore(now, 12))
@@ -33,6 +40,7 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
     allTimeLow,
     low12Months,
     low6Months,
+    lastSale: findLastSale(points),
     historyStartsAt,
     hasLimitedHistory,
     recommendation: recommend({ isFree, price }, allTimeLow, low12Months, lowBeforeNow(points), historyStartsAt, hasLimitedHistory),
@@ -71,6 +79,17 @@ export function lowestSince(sortedPoints: PricePoint[], since?: Date): PriceLow 
   }
   if (carriedIn) consider(carriedIn.priceCents, start)
   return best
+}
+
+/** The latest sale that has ended. Price changes without a full-price gap between them count as one sale. */
+export function findLastSale(sortedPoints: PricePoint[]): PastSale | null {
+  // A sale ends where a full-price point follows a discounted one.
+  const end = sortedPoints.findLastIndex((p, i) => p.discountPercent <= 0 && sortedPoints[i - 1]?.discountPercent > 0)
+  if (end === -1) return null
+
+  const start = sortedPoints.slice(0, end).findLastIndex((p) => p.discountPercent <= 0) + 1
+  const best = sortedPoints.slice(start, end).reduce((a, b) => (b.priceCents < a.priceCents ? b : a))
+  return { endedAt: sortedPoints[end].at, priceCents: best.priceCents, discountPercent: best.discountPercent }
 }
 
 /** Lowest price before the current one took effect, so a new record still counts as one until its sale ends. */
