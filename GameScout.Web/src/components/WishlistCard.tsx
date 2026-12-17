@@ -9,6 +9,7 @@ import { BundleChip } from './BundleChip'
 import { InsightStats } from './InsightStats'
 import { PriceTag } from './PriceTag'
 import { SaleEnds } from './SaleEnds'
+import { SkeletonBar } from './Skeletons'
 import { VerdictBanner } from './VerdictBadge'
 
 interface WishlistCardProps {
@@ -33,6 +34,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
   const { insights } = game
 
   const lastSale = lastSaleText(game)
+  const isChecking = insights.recommendation.verdict === 'Checking'
   const { verdict, reason } = insights.recommendation
 
   return (
@@ -106,10 +108,15 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
           {release && <p className={`text-xs ${game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}`}>{release}</p>}
         </div>
 
-        <p className={`leading-snug text-ink-400 ${featured ? 'text-base' : 'text-sm'}`}>{reason}</p>
+        {isChecking ? (
+          <SkeletonBar className="h-4 w-full" />
+        ) : (
+          <p className={`leading-snug text-ink-400 ${featured ? 'text-base' : 'text-sm'}`}>{reason}</p>
+        )}
 
         <div className="mt-auto flex flex-col gap-3 pt-1">
-          {!game.isFree && <InsightStats insights={insights} featured={featured} />}
+          {!game.isFree && <InsightStats insights={insights} featured={featured} isLoading={isChecking} />}
+          {isChecking && !game.isFree && <SkeletonBar className="h-3.5 w-4/5" />}
           {lastSale && <p className={`text-ink-400 ${featured ? 'text-sm' : 'text-xs'}`}>{lastSale}</p>}
           <div className="flex flex-col gap-1">
             <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'xl' : 'lg'} />

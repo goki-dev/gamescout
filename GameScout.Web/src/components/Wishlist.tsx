@@ -8,8 +8,9 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useInsights, type WishlistState } from '../hooks/useGames'
+import { useLoadOnPause } from '../hooks/useLoadOnPause'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
 import { useViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
@@ -17,6 +18,7 @@ import { salesFirst } from '../lib/wishlist'
 import { RefreshIcon } from './icons'
 import { FreeGamesCheckbox } from './FreeGamesCheckbox'
 import { LoadMore } from './LoadMore'
+import { Skeletons } from './Skeletons'
 import { SortControl } from './SortControl'
 import { ViewToggle } from './ViewToggle'
 import { WishlistCard } from './WishlistCard'
@@ -47,6 +49,9 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
   const listed = showFree ? [...free, ...paid] : paid
   const displayed = useInsights(listed.slice(0, shownCount))
+  const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
+  const listRef = useRef<HTMLUListElement>(null)
+  useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
   // Dragging only makes sense in custom order; when sorted by price or discount, the sort decides.
   const canDrag = sort.key === 'custom'
 
@@ -65,7 +70,9 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
   }
 
   return (
-    <section aria-labelledby="wishlist-heading" className="flex flex-col gap-4">
+    // Without overflow-anchor: none, browsers scroll to keep the skeletons in view when new games are added above
+    // them, and the whole wishlist would load by itself.
+    <section aria-labelledby="wishlist-heading" className="flex flex-col gap-4 [overflow-anchor:none]">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="wishlist-heading" className="font-display text-xl font-bold text-ink-100">
@@ -116,10 +123,8 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
       )}
 
       {wishlist.isPending ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <li key={i} className="h-96 animate-pulse rounded-xl border border-ink-800 bg-ink-900" />
-          ))}
+        <ul className={viewMode === 'compact' ? 'divide-y divide-ink-800' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
+          <Skeletons count={PAGE_SIZE} compact={viewMode === 'compact'} />
         </ul>
       ) : error && games.length === 0 ? (
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-200">
@@ -149,7 +154,7 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
             {viewMode === 'compact' ? (
               <div className="overflow-hidden rounded-xl border border-ink-800">
                 <CompactHeader />
-                <ul className="divide-y divide-ink-800">
+                <ul ref={listRef} className="divide-y divide-ink-800">
                   {displayed.map((item) => (
                     <WishlistRow
                       key={item.appId}
@@ -158,10 +163,11 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
                       onRemove={() => wishlist.remove(item.appId)}
                     />
                   ))}
+                  <Skeletons count={skeletonCount} compact />
                 </ul>
               </div>
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {displayed.map((item, index) => (
                   <WishlistCard
                     key={item.appId}
@@ -171,6 +177,7 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
                     onRemove={() => wishlist.remove(item.appId)}
                   />
                 ))}
+                <Skeletons count={skeletonCount} compact={false} />
               </ul>
             )}
           </SortableContext>

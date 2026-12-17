@@ -6,30 +6,32 @@ function fillClass(verdict: Verdict) {
   return `${isGoodDeal(verdict) ? 'verdict-bright' : 'verdict-quiet'} ${verdict === 'Checking' ? 'animate-pulse' : ''}`
 }
 
-/** Full-width banner for cards, where the reason is printed below it. */
+/** Full-width banner for cards. A tooltip explains the verdict; the game's own reason is printed below the banner. */
 export function VerdictBanner({ verdict, large = false }: { verdict: Verdict; large?: boolean }) {
-  const { label, Icon } = VERDICTS[verdict]
+  const { label, description, Icon } = VERDICTS[verdict]
   return (
-    <p
-      style={rarityStyle(verdict)}
-      className={`flex items-center font-display font-extrabold ${fillClass(verdict)} ${
-        large ? 'gap-3 px-5 py-3 text-2xl' : 'gap-2 px-4 py-2 text-lg'
-      }`}
-    >
-      {Icon && <Icon className={large ? 'size-7' : 'size-5'} />}
-      {label}
-    </p>
+    <Tooltip content={description} className="block">
+      <span
+        style={rarityStyle(verdict)}
+        className={`flex cursor-help items-center font-display font-extrabold ${fillClass(verdict)} ${
+          large ? 'gap-3 px-5 py-3 text-2xl' : 'gap-2 px-4 py-2 text-lg'
+        }`}
+      >
+        {Icon && <Icon className={large ? 'size-7' : 'size-5'} />}
+        {label}
+      </span>
+    </Tooltip>
   )
 }
 
 /** Small filled label for the compact view. The reason shows in a tooltip. */
 export function VerdictBadge({ verdict, reason, note }: { verdict: Verdict; reason: string; note: string | null }) {
-  const { label, tooltip, Icon } = VERDICTS[verdict]
+  const { label, description, Icon } = VERDICTS[verdict]
   return (
     <Tooltip
       content={
         <>
-          <span className="font-semibold">{tooltip}</span>
+          <span className="font-semibold">{description}</span>
           <span className="mt-0.5 block text-ink-300">{reason}</span>
           {note && <span className="mt-1 block text-ink-400">{note}</span>}
         </>
