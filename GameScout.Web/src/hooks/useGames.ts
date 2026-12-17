@@ -74,7 +74,25 @@ function useLocalChanges(steamId: string) {
   return [changes, update] as const
 }
 
-/** The user's Steam wishlist with local changes, prices and verdicts. Verdicts fill in as they load. */
+/**
+ * Adds verdicts to the games on screen, filling in as they load. Only pass the games being shown: each one
+ * costs an ITAD request, while prices for the whole wishlist take just a few.
+ */
+export function useInsights(games: StoreGame[]): GameDetails[] {
+  const insights = useQueries({
+    queries: games.map((game) => ({
+      queryKey: ['insights', game.appId, game.fetchedAt],
+      queryFn: () => fetchInsights(game),
+      staleTime: Infinity,
+    })),
+  })
+  return games.map((game, i) => ({
+    ...game,
+    insights: insights[i].data ?? (insights[i].isError ? FAILED : CHECKING),
+  }))
+}
+
+/** The user's whole Steam wishlist with local changes and prices. */
 export function useWishlist(steamId: string) {
   const queryClient = useQueryClient()
   const [changes, setChanges] = useLocalChanges(steamId)
@@ -94,22 +112,9 @@ export function useWishlist(steamId: string) {
   })
 
   const byId = new Map(games.data?.map((game) => [game.appId, game]))
-  const shown = appIds.flatMap((id) => byId.get(id) ?? [])
-  const insights = useQueries({
-    queries: shown.map((game) => ({
-      queryKey: ['insights', game.appId, game.fetchedAt],
-      queryFn: () => fetchInsights(game),
-      staleTime: Infinity,
-    })),
-  })
-
-  const items: GameDetails[] = shown.map((game, i) => ({
-    ...game,
-    insights: insights[i].data ?? (insights[i].isError ? FAILED : CHECKING),
-  }))
 
   return {
-    items,
+    games: appIds.flatMap((id) => byId.get(id) ?? []),
     appIds,
     isPending: steam.isPending || (appIds.length > 0 && games.isPending),
     /** True when Steam returned nothing, which is also what a private wishlist looks like. */

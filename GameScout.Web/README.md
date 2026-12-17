@@ -29,6 +29,11 @@ npm run dev
 
 `npm test` runs the tests.
 
+## Saving ITAD requests
+
+ITAD allows 1,000 requests per 5 minutes by default, shared by every visitor. Prices for the whole wishlist take a few
+requests, but price history takes one per game, so verdicts load 10 games at a time as the user scrolls.
+
 ## Deploy on Vercel
 
 1. Import the repository and set **Root Directory** to `GameScout.Web`.
