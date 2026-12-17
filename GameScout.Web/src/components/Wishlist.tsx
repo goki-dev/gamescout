@@ -11,6 +11,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSo
 import { useCallback, useState } from 'react'
 import { useInsights, type WishlistState } from '../hooks/useGames'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
+import { useShowFree } from '../hooks/useShowFree'
 import { useViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
 import { RefreshIcon } from './icons'
@@ -26,6 +27,7 @@ const PAGE_SIZE = 10
 export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
   const [viewMode, setViewMode] = useViewMode()
   const [sort, setSort] = useSortMode()
+  const [showFree, setShowFree] = useShowFree()
 
   const sensors = useSensors(
     // A small drag distance keeps plain clicks on the handle from starting a drag.
@@ -38,7 +40,9 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
   const showMore = useCallback(() => setShownCount((count) => count + PAGE_SIZE), [])
   // Sort the whole wishlist first, so the best deals come first even if they weren't on screen yet.
   const sorted = sortWishlist(games, sort)
-  const displayed = useInsights(sorted.slice(0, shownCount))
+  const listed = showFree ? sorted : sorted.filter((game) => !game.isFree)
+  const freeCount = games.filter((game) => game.isFree).length
+  const displayed = useInsights(listed.slice(0, shownCount))
   // Dragging only makes sense in custom order; when sorted by price or discount, the sort decides.
   const canDrag = sort.key === 'custom'
 
@@ -49,6 +53,7 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     if (!canDrag || !over || active.id === over.id) return
+    // Includes hidden games, so they keep their place.
     const ids = sorted.map((game) => game.appId)
     const from = ids.indexOf(Number(active.id))
     const to = ids.indexOf(Number(over.id))
@@ -60,7 +65,7 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="wishlist-heading" className="text-lg font-semibold text-slate-100">
-            Wishlist {games.length > 0 && <span className="text-slate-500">({games.length})</span>}
+            Wishlist {games.length > 0 && <span className="text-slate-500">({listed.length})</span>}
           </h2>
           {lastUpdated && <p className="text-xs text-slate-500">Prices updated {formatRelative(lastUpdated)}</p>}
         </div>
@@ -73,6 +78,23 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
                 setShownCount(PAGE_SIZE)
               }}
             />
+            {freeCount > 0 && (
+              <button
+                type="button"
+                aria-pressed={showFree}
+                onClick={() => {
+                  setShowFree(!showFree)
+                  setShownCount(PAGE_SIZE)
+                }}
+                className={`rounded-md border px-3 py-1.5 text-sm ${
+                  showFree
+                    ? 'border-sky-400/50 bg-sky-500/15 text-sky-200'
+                    : 'border-slate-700 text-slate-300 hover:border-slate-500 hover:text-slate-100'
+                }`}
+              >
+                Show free games ({freeCount})
+              </button>
+            )}
             <ViewToggle mode={viewMode} onChange={setViewMode} />
             <button
               type="button"
@@ -120,6 +142,10 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
               : 'Search for a game above to start tracking its price.'}
           </p>
         </div>
+      ) : listed.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-slate-700 px-6 py-12 text-center text-sm text-slate-400">
+          Every game here is free. Turn on "Show free games" to see them.
+        </p>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={displayed.map((game) => game.appId)} strategy={verticalListSortingStrategy} disabled={!canDrag}>
@@ -153,7 +179,7 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
         </DndContext>
       )}
 
-      {displayed.length < games.length && <LoadMore shown={displayed.length} total={games.length} onLoadMore={showMore} />}
+      {displayed.length < listed.length && <LoadMore shown={displayed.length} total={listed.length} onLoadMore={showMore} />}
     </section>
   )
 }

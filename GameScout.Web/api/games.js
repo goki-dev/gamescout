@@ -26,11 +26,15 @@ export const GET = handler(async (query, request) => {
       saleEndsAt: null,
       bundleDeal: null,
     }
-    const { itadId, price, expiry } = prices.get(appId) ?? { itadId: null, price: null, expiry: null }
+    const { itadId, price: listed, expiry } = prices.get(appId) ?? { itadId: null, price: null, expiry: null }
+    // ITAD lists some free games at a regular price of 0. A paid game that's 100% off keeps its price.
+    const isFree = item.isFree || listed?.initialCents === 0
+    const price = listed?.initialCents === 0 ? null : listed
     return {
       appId,
       name: name ?? `App ${appId}`,
       ...item,
+      isFree,
       itadId,
       price,
       saleEndsAt: price && price.discountPercent > 0 ? (saleEndsAt ?? expiry) : null,

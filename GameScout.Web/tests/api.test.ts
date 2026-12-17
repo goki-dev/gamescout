@@ -92,6 +92,24 @@ test('games: combines Steam details with ITAD prices for the visitor’s country
   assert.equal(prices?.init?.body, JSON.stringify([HADES]))
 })
 
+test('games: a regular price of 0 means free, but a giveaway keeps its price', async () => {
+  const OTHER = HADES.replace('018d', '018e')
+  const deal = (amount: number, regular: number, cut: number) => [
+    { shop: { id: 61 }, price: { amount, currency: 'PHP' }, regular: { amount: regular }, cut, expiry: null },
+  ]
+  mockFetch({
+    '/IStoreBrowseService/GetItems/v1/': { response: {} },
+    '/lookup/id/shop/61/v1': { 'app/1': HADES, 'app/2': OTHER },
+    '/games/prices/v3': [
+      { id: HADES, deals: deal(0, 0, 0) },
+      { id: OTHER, deals: deal(0, 500, 100) },
+    ],
+  })
+  const [free, giveaway] = await (await games(request('games?appids=1,2'))).json()
+  assert.deepEqual([free.isFree, free.price], [true, null])
+  assert.deepEqual([giveaway.isFree, giveaway.price.discountPercent], [false, 100])
+})
+
 test('history: sorted, oldest first', async () => {
   const entry = (timestamp: string, amount: number) => ({ timestamp, deal: { price: { amount, currency: 'PHP' } } })
   mockFetch({ '/games/history/v2': [entry('2026-05-01T17:00:00Z', 455), entry('2025-01-01T18:00:00+01:00', 910.5), { timestamp: 'x', deal: null }] })

@@ -44,7 +44,7 @@ async function fetchInsights(game: StoreGame): Promise<PriceInsights> {
   const cached = cachedGames()[game.appId]
   if (cached?.insights && cached.game.fetchedAt === game.fetchedAt) return cached.insights
 
-  const insights = calculateInsights(game, game.itadId ? await getHistory(game.itadId) : [])
+  const insights = calculateInsights(game, game.itadId && !game.isFree ? await getHistory(game.itadId) : [])
   cacheInsights(game, insights)
   return insights
 }
