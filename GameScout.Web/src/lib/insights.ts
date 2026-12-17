@@ -17,9 +17,12 @@ interface CurrentPrice {
 /** Turns a price history into lows and a buy recommendation. */
 export function calculateInsights({ isFree, price }: CurrentPrice, history: PricePoint[], now = new Date()): PriceInsights {
   // Prices in another currency can't be compared.
-  const points = history
+  const tracked = history
     .filter((p) => !price || p.currency === price.currency)
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  // A past giveaway would make every low 0, so no later sale could ever be a record. A giveaway running now is
+  // the current price, added below, so it still counts.
+  const points = tracked.filter((p) => p.priceCents > 0)
   if (price) {
     points.push({
       at: now.toISOString(),
@@ -32,7 +35,8 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
   const allTimeLow = lowestSince(points)
   const low12Months = lowestSince(points, monthsBefore(now, 12))
   const low6Months = lowestSince(points, monthsBefore(now, 6))
-  const historyStartsAt = points[0]?.at ?? null
+  // Giveaways still count as tracked history.
+  const historyStartsAt = (tracked[0] ?? points[0])?.at ?? null
   const hasLimitedHistory = historyStartsAt === null || now.getTime() - Date.parse(historyStartsAt) < MINIMUM_HISTORY
 
   return {
