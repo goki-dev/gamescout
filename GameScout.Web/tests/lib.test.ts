@@ -18,7 +18,17 @@ test('reads Steam IDs and profile links', () => {
   const id = '76561197960287930'
   assert.equal(parseSteamId(` ${id} `), id)
   assert.equal(parseSteamId(`https://steamcommunity.com/profiles/${id}/`), id)
-  for (const bad of ['', 'gabe', '123', `${id}1`, 'https://steamcommunity.com/id/gabe']) assert.equal(parseSteamId(bad), null)
+  for (const bad of ['', 'gabe', `${id}1`, '12345678901234567', 'https://steamcommunity.com/id/gabe']) {
+    assert.equal(parseSteamId(bad), null)
+  }
+})
+
+test('turns friend codes into Steam IDs', () => {
+  assert.equal(parseSteamId('22202'), '76561197960287930')
+  assert.equal(parseSteamId(' 222 02 '), '76561197960287930')
+  assert.equal(parseSteamId('4294967295'), '76561202255233023') // the highest possible code
+  assert.equal(parseSteamId('76561202255233023'), '76561202255233023')
+  for (const bad of ['0', '4294967296', '12345678901', '76561202255233024', '-', '12a4']) assert.equal(parseSteamId(bad), null)
 })
 
 const steam = [

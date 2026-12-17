@@ -12,6 +12,8 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 The server stores nothing. The browser remembers the Steam ID, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
 
+The form accepts a 17-digit Steam ID, a `/profiles/` link or a friend code (up to 10 digits), which the browser converts.
+
 ## Run locally
 
 Create `.env.local` in this folder (Git ignores it):

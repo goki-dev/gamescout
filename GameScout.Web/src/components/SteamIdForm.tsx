@@ -15,7 +15,7 @@ export function SteamIdForm({ onSubmit }: { onSubmit: (steamId: string) => void 
   return (
     <form onSubmit={handleSubmit} noValidate className="mx-auto flex w-full max-w-lg flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-6">
       <label htmlFor="steam-id" className="text-lg font-semibold text-slate-100">
-        Enter your Steam ID
+        Enter your Steam ID or friend code
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
@@ -25,7 +25,7 @@ export function SteamIdForm({ onSubmit }: { onSubmit: (steamId: string) => void 
             setValue(e.target.value)
             setInvalid(false)
           }}
-          placeholder="7656119…"
+          placeholder="Steam ID or friend code"
           autoComplete="off"
           spellCheck={false}
           aria-invalid={invalid}
@@ -38,12 +38,13 @@ export function SteamIdForm({ onSubmit }: { onSubmit: (steamId: string) => void 
       </div>
       {invalid && (
         <p role="alert" className="text-sm text-rose-300">
-          That isn't a Steam ID. It has 17 digits and starts with 7656119.
+          That isn't a Steam ID or friend code. A Steam ID has 17 digits, and a friend code has up to 10.
         </p>
       )}
       <p id="steam-id-help" className="text-sm text-slate-400">
-        Find it in Steam under your account name → Account details. In your Steam privacy settings, Game details must be
-        Public. GameScout only remembers your ID in this browser.
+        Your friend code is in Steam under Friends → Add a Friend. Your Steam ID is under your account name → Account
+        details. In your Steam privacy settings, Game details must be Public. GameScout only remembers your ID in this
+        browser.
       </p>
     </form>
   )
