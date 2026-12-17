@@ -3,6 +3,7 @@
 export type Verdict =
   | 'BuyNow'
   | 'NeverDiscounted'
+  | 'EpicDeal'
   | 'GoodDeal'
   | 'Wait'
   | 'NotEnoughData'

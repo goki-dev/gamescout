@@ -29,8 +29,23 @@ test('lows for each window are separate', () => {
   assert.equal(r.hasLimitedHistory, false)
 })
 
-test('at the all-time low on sale is BuyNow', () => {
-  assert.equal(calc(500, 75, at(400, 2000), at(200, 500), at(190, 2000)).recommendation.verdict, 'BuyNow')
+test('a new record low of at least 50% off is BuyNow, and stays so for the whole sale', () => {
+  const past = [at(400, 2000), at(200, 1000), at(190, 2000)]
+  const { recommendation } = calc(500, 75, ...past)
+  assert.equal(recommendation.verdict, 'BuyNow')
+  assert.equal(recommendation.reason, '75% off, a new record low. It was never below $10.00 before.')
+  assert.equal(calc(500, 75, ...past, at(6, 500), at(1, 500)).recommendation.verdict, 'BuyNow')
+  assert.equal(calc(1000, 50, at(400, 2000)).recommendation.verdict, 'BuyNow') // first sale ever
+})
+
+test('matching the all-time low is EpicDeal', () => {
+  const { recommendation } = calc(500, 75, at(400, 2000), at(200, 500), at(190, 2000), at(6, 500))
+  assert.equal(recommendation.verdict, 'EpicDeal')
+  assert.equal(recommendation.reason, '75% off, matching its lowest price ever.')
+})
+
+test('a new record low under 50% off is EpicDeal', () => {
+  assert.equal(calc(1020, 49, at(400, 2000), at(200, 1500), at(190, 2000)).recommendation.verdict, 'EpicDeal')
 })
 
 test('full price that has never been cheaper is NeverDiscounted, not BuyNow', () => {

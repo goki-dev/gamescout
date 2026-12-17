@@ -1,6 +1,6 @@
 import type { ComponentType, CSSProperties, SVGProps } from 'react'
 import type { Verdict } from '../api/types'
-import { CoinsIcon, CrownIcon, GemIcon, GiftIcon, SearchIcon } from '../components/icons'
+import { CoinsIcon, CrownIcon, GemIcon, GiftIcon, SearchIcon, StarIcon } from '../components/icons'
 
 interface VerdictInfo {
   label: string
@@ -11,14 +11,15 @@ interface VerdictInfo {
 }
 
 export const VERDICTS: Record<Verdict, VerdictInfo> = {
-  BuyNow: { label: 'Legendary drop', tooltip: 'Lowest price ever!', color: '#f2b632', Icon: CrownIcon },
-  GoodDeal: { label: 'Rare drop', tooltip: 'Cheapest in the past 12 months', color: '#a35cf0', Icon: GemIcon },
+  BuyNow: { label: 'Legendary drop', tooltip: 'New record low, at least 50% off', color: '#f2b632', Icon: CrownIcon },
+  EpicDeal: { label: 'Epic drop', tooltip: 'On sale at its lowest price ever', color: '#a35cf0', Icon: GemIcon },
+  GoodDeal: { label: 'Rare drop', tooltip: 'Cheapest in the past 12 months', color: '#3f8cf0', Icon: StarIcon },
   Wait: { label: 'Save your gold', tooltip: "It's been cheaper recently", color: '#6f6682', Icon: CoinsIcon },
   Free: { label: 'Free loot', tooltip: 'Free', color: '#3fae7c', Icon: GiftIcon },
   NeverDiscounted: {
     label: 'Vendor price',
     tooltip: 'Full price, and it has never been cheaper',
-    color: '#8aa0c0',
+    color: '#858a96',
     Icon: null,
   },
   NotEnoughData: { label: 'Scouting…', tooltip: 'Under 30 days of price history', color: '#5d5570', Icon: SearchIcon },
@@ -32,7 +33,7 @@ export function rarityStyle(verdict: Verdict) {
   return { '--rarity': VERDICTS[verdict].color } as CSSProperties
 }
 
-/** Only deals worth buying glow and get a bright banner. */
+/** Deals worth buying get a bright banner. Only Legendary drops glow, to keep them special. */
 export function isGoodDeal(verdict: Verdict) {
-  return verdict === 'BuyNow' || verdict === 'GoodDeal'
+  return verdict === 'BuyNow' || verdict === 'EpicDeal' || verdict === 'GoodDeal'
 }

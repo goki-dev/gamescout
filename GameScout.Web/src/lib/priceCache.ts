@@ -5,6 +5,9 @@ import { load, save } from './storage.ts'
 
 const STORAGE_KEY = 'gamescout.prices'
 
+/** Raise this when the saved data or the verdict rules change, so browsers drop what they saved before. */
+const VERSION = 2
+
 /** Steam changes prices at 10:00 AM Pacific; the extra minutes give it time to finish. */
 const UPDATE_MINUTE_OF_DAY = 10 * 60 + 5
 
@@ -13,6 +16,7 @@ interface CachedGame {
   insights: PriceInsights | null
 }
 interface Cache {
+  version: number
   expiresAt: number
   games: Record<number, CachedGame>
 }
@@ -41,7 +45,9 @@ export function nextPriceUpdate(now = Date.now()): number {
 
 function read(): Cache {
   const cache = load(STORAGE_KEY) as Cache | null
-  return cache?.games && cache.expiresAt > Date.now() ? cache : { expiresAt: nextPriceUpdate(), games: {} }
+  return cache?.version === VERSION && cache.expiresAt > Date.now()
+    ? cache
+    : { version: VERSION, expiresAt: nextPriceUpdate(), games: {} }
 }
 
 export function cachedGames() {

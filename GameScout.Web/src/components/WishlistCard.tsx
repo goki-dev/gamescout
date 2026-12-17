@@ -2,7 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
-import { isGoodDeal, rarityStyle } from '../lib/verdicts'
+import { rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
 import { InsightStats } from './InsightStats'
@@ -38,7 +38,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
       ref={setNodeRef}
       // Translate only: cards differ in size, and the default transform would stretch them while dragging.
       style={{ ...rarityStyle(verdict), transform: CSS.Translate.toString(transform), transition }}
-      className={`loot-card relative flex min-w-0 flex-col overflow-hidden rounded-xl ${isGoodDeal(verdict) ? 'loot-glow' : ''} ${
+      className={`loot-card relative flex min-w-0 flex-col overflow-hidden rounded-xl ${verdict === 'BuyNow' ? 'loot-glow' : ''} ${
         featured ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
       } ${isDragging ? 'z-10 opacity-90' : ''}`}
     >

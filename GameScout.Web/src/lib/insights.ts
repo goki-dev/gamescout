@@ -6,6 +6,9 @@ const DAY = 86_400_000
 /** With less tracked history than this, GameScout won't make a buy/wait call. */
 const MINIMUM_HISTORY = 30 * DAY
 
+/** A record low needs at least this discount to be a Legendary drop. */
+const LEGENDARY_DISCOUNT = 50
+
 interface CurrentPrice {
   isFree: boolean
   price: { currency: string; finalCents: number; discountPercent: number } | null
@@ -32,7 +35,7 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
     low6Months,
     historyStartsAt,
     hasLimitedHistory,
-    recommendation: recommend({ isFree, price }, allTimeLow, low12Months, historyStartsAt, hasLimitedHistory),
+    recommendation: recommend({ isFree, price }, allTimeLow, low12Months, lowBeforeNow(points), historyStartsAt, hasLimitedHistory),
   }
 }
 
@@ -70,6 +73,13 @@ export function lowestSince(sortedPoints: PricePoint[], since?: Date): PriceLow 
   return best
 }
 
+/** Lowest price before the current one took effect, so a new record still counts as one until its sale ends. */
+function lowBeforeNow(sortedPoints: PricePoint[]): number | null {
+  const current = sortedPoints.at(-1)?.priceCents
+  const lastOther = sortedPoints.findLastIndex((p) => p.priceCents !== current)
+  return lastOther === -1 ? null : Math.min(...sortedPoints.slice(0, lastOther + 1).map((p) => p.priceCents))
+}
+
 /** Same day N months earlier, or that month's last day when it's shorter. */
 function monthsBefore(date: Date, months: number): Date {
   const result = new Date(date)
@@ -82,10 +92,11 @@ function recommend(
   { isFree, price }: CurrentPrice,
   allTime: PriceLow | null,
   low12: PriceLow | null,
+  previousLow: number | null,
   historyStartsAt: string | null,
   limited: boolean,
 ): Recommendation {
-  // Wording matches the gamer-style badges (Legendary drop, Rare drop, Save your gold, ...).
+  // Wording matches the gamer-style badges (Legendary drop, Epic drop, Save your gold, ...).
   if (isFree) return { verdict: 'Free', reason: 'Free to play. Nothing to wait for.' }
   if (!price || !allTime || !low12) return { verdict: 'Unavailable', reason: 'No current Steam price found for this one.' }
 
@@ -107,9 +118,14 @@ function recommend(
   }
   if (current <= allTime.priceCents) {
     // Without a discount, this is the regular price, so it has never sold for less. That's not a deal.
-    return discount > 0
-      ? { verdict: 'BuyNow', reason: `${discount}% off, the cheapest it's ever dropped. Loot it.` }
-      : { verdict: 'NeverDiscounted', reason: "Full price, and it's never sold for less. No sale to wait for yet." }
+    if (discount <= 0) {
+      return { verdict: 'NeverDiscounted', reason: "Full price, and it's never sold for less. No sale to wait for yet." }
+    }
+    if (previousLow === null || current >= previousLow) {
+      return { verdict: 'EpicDeal', reason: `${discount}% off, matching its lowest price ever.` }
+    }
+    const record = `${discount}% off, a new record low. It was never below ${money(previousLow)} before.`
+    return { verdict: discount >= LEGENDARY_DISCOUNT ? 'BuyNow' : 'EpicDeal', reason: record }
   }
   if (current <= low12.priceCents) {
     return {
