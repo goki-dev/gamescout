@@ -34,7 +34,7 @@ input[type='search']::-webkit-search-cancel-button {
   filter: invert(0.6);
 }
 
-/* Item rarity. --rarity is set per game from its verdict (see lib/rarity.ts). */
+/* Item rarity. --rarity is set per game from its verdict (see lib/verdicts.ts). */
 @utility loot-card {
   border: 2px solid var(--rarity);
   background: linear-gradient(color-mix(in srgb, var(--rarity) 20%, var(--color-ink-900)), var(--color-ink-900) 75%);
@@ -44,6 +44,12 @@ input[type='search']::-webkit-search-cancel-button {
   box-shadow: 0 0 2rem color-mix(in srgb, var(--rarity) 32%, transparent);
 }
 
-@utility text-rarity {
-  color: color-mix(in srgb, var(--rarity) 75%, white);
+@utility verdict-bright {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--rarity) 60%, white), var(--rarity) 65%);
+  color: var(--color-ink-950);
+}
+
+@utility verdict-quiet {
+  background: color-mix(in srgb, var(--rarity) 50%, var(--color-ink-950));
+  color: color-mix(in srgb, var(--rarity) 20%, white);
 }

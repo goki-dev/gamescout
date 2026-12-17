@@ -2,13 +2,13 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
-import { isGlowing, rarityStyle } from '../lib/rarity'
+import { isGoodDeal, rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
 import { InsightStats } from './InsightStats'
 import { PriceTag } from './PriceTag'
 import { SaleEnds } from './SaleEnds'
-import { VerdictBadge } from './VerdictBadge'
+import { VerdictBanner } from './VerdictBadge'
 
 interface WishlistCardProps {
   game: GameDetails
@@ -38,11 +38,18 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
       ref={setNodeRef}
       // Translate only: cards differ in size, and the default transform would stretch them while dragging.
       style={{ ...rarityStyle(verdict), transform: CSS.Translate.toString(transform), transition }}
-      className={`loot-card relative flex min-w-0 flex-col overflow-hidden rounded-xl ${isGlowing(verdict) ? 'loot-glow' : ''} ${
+      className={`loot-card relative flex min-w-0 flex-col overflow-hidden rounded-xl ${isGoodDeal(verdict) ? 'loot-glow' : ''} ${
         featured ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
       } ${isDragging ? 'z-10 opacity-90' : ''}`}
     >
-      <a href={game.storeUrl} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true" className={featured ? 'block lg:relative lg:min-h-52 lg:flex-1' : 'block'}>
+      <a
+        href={game.storeUrl}
+        target="_blank"
+        rel="noreferrer"
+        tabIndex={-1}
+        aria-hidden="true"
+        className={featured ? 'block lg:relative lg:min-h-52 lg:flex-1' : 'block'}
+      >
         {game.headerImageUrl ? (
           <picture>
             {/* The featured card is tall on wide screens, where the poster fits better. */}
@@ -80,11 +87,10 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
         <XIcon />
       </button>
 
+      <VerdictBanner verdict={verdict} large={featured} />
+
       <div className={`flex flex-1 flex-col ${featured ? 'gap-4 p-5 lg:flex-none' : 'gap-2.5 p-4'}`}>
         <div className="flex flex-col gap-1">
-          <div>
-            <VerdictBadge verdict={verdict} size={featured ? 'lg' : 'sm'} />
-          </div>
           <a
             href={game.storeUrl}
             target="_blank"

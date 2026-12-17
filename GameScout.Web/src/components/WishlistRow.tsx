@@ -2,7 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails, PriceLow } from '../api/types'
 import { formatDate, formatMoney } from '../lib/format'
-import { rarityStyle } from '../lib/rarity'
+import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
 import { GripIcon, XIcon } from './icons'
 import { PriceTag } from './PriceTag'
@@ -15,7 +15,7 @@ import { VerdictBadge } from './VerdictBadge'
  * Below lg, rows collapse to handle · thumbnail · details · remove.
  */
 export const COMPACT_GRID =
-  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_4.75rem_4.75rem_4.75rem_7.5rem_1.5rem]'
+  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_4.75rem_4.75rem_4.75rem_9.75rem_1.5rem]'
 
 export function CompactHeader() {
   return (

@@ -1,70 +1,44 @@
 import type { Verdict } from '../api/types'
-import { rarityStyle } from '../lib/rarity'
+import { isGoodDeal, rarityStyle, VERDICTS } from '../lib/verdicts'
 import { Tooltip } from './Tooltip'
 
-const LABELS: Record<Verdict, { label: string; tooltip: string }> = {
-  BuyNow: {
-    label: 'Legendary drop',
-    tooltip: 'Lowest price ever!',
-  },
-  NeverDiscounted: {
-    label: 'Vendor price',
-    tooltip: 'Full price, and it has never been cheaper',
-  },
-  GoodDeal: {
-    label: 'Rare drop',
-    tooltip: 'Cheapest in the past 12 months',
-  },
-  Wait: {
-    label: 'Save your gold',
-    tooltip: "It's been cheaper recently",
-  },
-  NotEnoughData: {
-    label: 'Scouting…',
-    tooltip: 'Under 30 days of price history',
-  },
-  Free: {
-    label: 'Free loot',
-    tooltip: 'Free',
-  },
-  Unavailable: {
-    label: 'Off the shelves',
-    tooltip: 'No Steam price found',
-  },
-  Checking: {
-    label: 'Checking…',
-    tooltip: 'Loading price history',
-  },
-  Failed: {
-    label: 'No verdict',
-    tooltip: 'Price history didn\'t load',
-  },
+function fillClass(verdict: Verdict) {
+  return `${isGoodDeal(verdict) ? 'verdict-bright' : 'verdict-quiet'} ${verdict === 'Checking' ? 'animate-pulse' : ''}`
 }
 
-interface VerdictBadgeProps {
-  verdict: Verdict
-  /** Extra detail shown under the tooltip's first line, for layouts that don't show the reason elsewhere. */
-  reason?: string
-  size?: 'sm' | 'lg'
+/** Full-width banner for cards, where the reason is printed below it. */
+export function VerdictBanner({ verdict, large = false }: { verdict: Verdict; large?: boolean }) {
+  const { label, Icon } = VERDICTS[verdict]
+  return (
+    <p
+      style={rarityStyle(verdict)}
+      className={`flex items-center font-display font-extrabold ${fillClass(verdict)} ${
+        large ? 'gap-3 px-5 py-3 text-2xl' : 'gap-2 px-4 py-2 text-lg'
+      }`}
+    >
+      {Icon && <Icon className={large ? 'size-7' : 'size-5'} />}
+      {label}
+    </p>
+  )
 }
 
-export function VerdictBadge({ verdict, reason, size = 'sm' }: VerdictBadgeProps) {
-  const { label, tooltip } = LABELS[verdict]
+/** Small filled label for the compact view. The reason shows in a tooltip. */
+export function VerdictBadge({ verdict, reason }: { verdict: Verdict; reason: string }) {
+  const { label, tooltip, Icon } = VERDICTS[verdict]
   return (
     <Tooltip
       content={
         <>
           <span className="font-semibold">{tooltip}</span>
-          {reason && <span className="mt-0.5 block text-ink-300">{reason}</span>}
+          <span className="mt-0.5 block text-ink-300">{reason}</span>
         </>
       }
     >
       <span
-        className={`text-rarity cursor-help whitespace-nowrap font-display font-bold ${size === 'lg' ? 'text-xl' : 'text-sm'} ${
-          verdict === 'Checking' ? 'animate-pulse' : ''
-        }`}
         style={rarityStyle(verdict)}
+        className={`inline-flex cursor-help items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-display text-xs font-bold ${fillClass(verdict)}`}
       >
+        {Icon && <Icon className="size-3.5" />}
         {label}
       </span>
     </Tooltip>
