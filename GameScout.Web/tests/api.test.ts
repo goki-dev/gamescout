@@ -53,7 +53,7 @@ const steamItems = {
       {
         appid: 1145350,
         name: 'Hades II',
-        assets: { asset_url_format: 'steam/apps/1145350/${FILENAME}?t=1', header: 'abc/header.jpg' },
+        assets: { asset_url_format: 'steam/apps/1145350/${FILENAME}?t=1', header: 'abc/header.jpg', library_capsule: 'def/library_capsule.jpg' },
         release: { steam_release_date: 1758816089 },
         best_purchase_option: { discount_pct: 20, active_discounts: [{ discount_end_date: 1797530400 }] },
         purchase_options: [
@@ -80,6 +80,7 @@ test('games: combines Steam details with ITAD prices for the visitor’s country
 
   assert.equal(hades.name, 'Hades II')
   assert.equal(hades.headerImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/abc/header.jpg?t=1')
+  assert.equal(hades.posterImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/def/library_capsule.jpg?t=1')
   assert.equal(hades.releaseDate, 'Sep 25, 2025')
   assert.deepEqual(hades.price, { currency: 'PHP', finalCents: 72800, initialCents: 91000, discountPercent: 20 })
   assert.equal(hades.saleEndsAt, '2026-12-17T18:00:00.000Z')

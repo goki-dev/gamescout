@@ -9,18 +9,18 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-slate-800/80 bg-slate-950/80">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-4">
-          <img src="/favicon.svg" alt="" className="size-7" />
+      <header>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
+          <img src="/favicon.svg" alt="" className="size-9" />
           <div className="mr-auto">
-            <h1 className="text-lg font-bold tracking-tight text-slate-100">GameScout</h1>
-            <p className="text-xs text-slate-500">Know when a Steam sale is actually worth it</p>
+            <h1 className="font-display text-2xl font-extrabold text-ink-100">GameScout</h1>
+            <p className="text-sm text-ink-400">Know when a Steam sale is actually worth it</p>
           </div>
           {steamId && (
             <button
               type="button"
               onClick={() => setSteamId(null)}
-              className="rounded-md border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-500 hover:text-slate-100"
+              className="rounded-md border border-ink-700 px-3 py-1.5 text-sm text-ink-300 hover:border-ink-500 hover:text-ink-100"
             >
               Change Steam ID
             </button>
@@ -28,7 +28,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8">
+      <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-2">
         {steamId ? <WishlistPage key={steamId} steamId={steamId} /> : <SteamIdForm onSubmit={setSteamId} />}
       </main>
     </div>

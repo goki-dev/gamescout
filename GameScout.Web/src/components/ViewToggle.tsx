@@ -8,7 +8,7 @@ const OPTIONS: { mode: ViewMode; label: string; Icon: typeof CardsIcon }[] = [
 
 export function ViewToggle({ mode, onChange }: { mode: ViewMode; onChange: (mode: ViewMode) => void }) {
   return (
-    <div className="flex overflow-hidden rounded-md border border-slate-700 text-sm" role="group" aria-label="Wishlist layout">
+    <div className="flex overflow-hidden rounded-md border border-ink-700 text-sm" role="group" aria-label="Wishlist layout">
       {OPTIONS.map(({ mode: option, label, Icon }) => (
         <button
           key={option}
@@ -16,7 +16,7 @@ export function ViewToggle({ mode, onChange }: { mode: ViewMode; onChange: (mode
           onClick={() => onChange(option)}
           aria-pressed={mode === option}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 ${
-            mode === option ? 'bg-slate-700 text-slate-100' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+            mode === option ? 'bg-ink-700 text-ink-100' : 'text-ink-400 hover:bg-ink-800 hover:text-ink-200'
           }`}
         >
           <Icon /> {label}

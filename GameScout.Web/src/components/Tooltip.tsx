@@ -51,7 +51,7 @@ export function Tooltip({ content, children, focusable = true }: TooltipProps) {
         onFocus={show}
         onBlur={hide}
         aria-describedby={anchor ? id : undefined}
-        className="inline-flex rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60"
+        className="inline-flex rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60"
       >
         {children}
       </span>
@@ -76,7 +76,7 @@ function TooltipBubble({ id, anchor, content }: { id: string; anchor: DOMRect; c
       id={id}
       role="tooltip"
       style={{ position: 'fixed', left, top, transform: `translate(${translateX}, ${translateY})` }}
-      className="pointer-events-none z-50 w-max max-w-64 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs leading-snug text-slate-100 shadow-lg shadow-black/40"
+      className="pointer-events-none z-50 w-max max-w-64 rounded-md border border-ink-700 bg-ink-800 px-2.5 py-1.5 text-xs leading-snug text-ink-100 shadow-lg shadow-black/40"
     >
       {content}
     </div>

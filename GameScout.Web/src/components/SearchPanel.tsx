@@ -31,8 +31,8 @@ export function SearchPanel({ wishlistIds, onAdd }: SearchPanelProps) {
 
   return (
     <div ref={containerRef} className="relative">
-      <label className="flex items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 focus-within:border-teal-400/70 focus-within:ring-2 focus-within:ring-teal-400/20">
-        <SearchIcon className="size-5 text-slate-500" />
+      <label className="flex items-center gap-3 rounded-lg border border-ink-700 bg-ink-900 px-4 py-3 focus-within:border-gold-400/70 focus-within:ring-2 focus-within:ring-gold-400/20">
+        <SearchIcon className="size-5 text-ink-500" />
         <span className="sr-only">Search Steam games</span>
         <input
           type="search"
@@ -44,20 +44,20 @@ export function SearchPanel({ wishlistIds, onAdd }: SearchPanelProps) {
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
           placeholder="Search Steam to add a game…"
-          className="w-full bg-transparent text-base text-slate-100 placeholder:text-slate-500 focus:outline-none"
+          className="w-full bg-transparent text-base text-ink-100 placeholder:text-ink-500 focus:outline-none"
           autoComplete="off"
         />
-        {search.isFetching && <span className="size-4 animate-spin rounded-full border-2 border-slate-600 border-t-teal-400" />}
+        {search.isFetching && <span className="size-4 animate-spin rounded-full border-2 border-ink-600 border-t-gold-400" />}
       </label>
 
       {showResults && (
-        <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-[min(28rem,70vh)] overflow-y-auto rounded-lg border border-slate-700 bg-slate-900 shadow-2xl shadow-black/50">
+        <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-[min(28rem,70vh)] overflow-y-auto rounded-lg border border-ink-700 bg-ink-900 shadow-2xl shadow-black/50">
           {search.isError ? (
             <p className="px-4 py-6 text-sm text-rose-300">{search.error.message}</p>
           ) : results.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-slate-400">{search.isFetching ? 'Searching…' : 'No games found.'}</p>
+            <p className="px-4 py-6 text-sm text-ink-400">{search.isFetching ? 'Searching…' : 'No games found.'}</p>
           ) : (
-            <ul className="divide-y divide-slate-800">
+            <ul className="divide-y divide-ink-800">
               {results.map((game) => (
                 <SearchResultRow
                   key={game.appId}
@@ -86,23 +86,23 @@ function SearchResultRow({ game, isOnWishlist, onAdd }: SearchResultRowProps) {
       {game.imageUrl ? (
         <img src={game.imageUrl} alt="" className="h-10 w-[107px] shrink-0 rounded object-cover" loading="lazy" />
       ) : (
-        <div className="h-10 w-[107px] shrink-0 rounded bg-slate-800" />
+        <div className="h-10 w-[107px] shrink-0 rounded bg-ink-800" />
       )}
       <div className="min-w-0 flex-1">
-        <a href={`https://store.steampowered.com/app/${game.appId}/`} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium text-slate-100 hover:text-teal-300">
+        <a href={`https://store.steampowered.com/app/${game.appId}/`} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium text-ink-100 hover:text-gold-300">
           {game.name}
         </a>
         <PriceTag price={game.price} />
       </div>
       {isOnWishlist ? (
-        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-teal-300">
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-gold-300">
           <CheckIcon /> On wishlist
         </span>
       ) : (
         <button
           type="button"
           onClick={onAdd}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md bg-teal-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-teal-400"
+          className="inline-flex shrink-0 items-center gap-1 rounded-md bg-gold-500 px-3 py-1.5 text-xs font-semibold text-ink-950 hover:bg-gold-400"
         >
           <PlusIcon /> Add
         </button>

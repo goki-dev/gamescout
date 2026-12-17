@@ -13,8 +13,8 @@ export function SteamIdForm({ onSubmit }: { onSubmit: (steamId: string) => void 
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mx-auto flex w-full max-w-lg flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-6">
-      <label htmlFor="steam-id" className="text-lg font-semibold text-slate-100">
+    <form onSubmit={handleSubmit} noValidate className="mx-auto flex w-full max-w-lg flex-col gap-3 rounded-xl border border-ink-800 bg-ink-900 p-6">
+      <label htmlFor="steam-id" className="text-lg font-semibold text-ink-100">
         Enter your Steam ID or friend code
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -30,9 +30,9 @@ export function SteamIdForm({ onSubmit }: { onSubmit: (steamId: string) => void 
           spellCheck={false}
           aria-invalid={invalid}
           aria-describedby="steam-id-help"
-          className="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:border-teal-400/70 focus:outline-none"
+          className="min-w-0 flex-1 rounded-md border border-ink-700 bg-ink-950 px-3 py-2 text-ink-100 placeholder:text-ink-500 focus:border-gold-400/70 focus:outline-none"
         />
-        <button type="submit" className="rounded-md bg-teal-500 px-4 py-2 font-semibold text-slate-950 hover:bg-teal-400">
+        <button type="submit" className="rounded-md bg-gold-500 px-4 py-2 font-semibold text-ink-950 hover:bg-gold-400">
           Show my wishlist
         </button>
       </div>
@@ -41,7 +41,7 @@ export function SteamIdForm({ onSubmit }: { onSubmit: (steamId: string) => void 
           That isn't a Steam ID or friend code. A Steam ID has 17 digits, and a friend code has up to 10.
         </p>
       )}
-      <p id="steam-id-help" className="text-sm text-slate-400">
+      <p id="steam-id-help" className="text-sm text-ink-400">
         Your friend code is in Steam under Friends → Add a Friend. Your Steam ID is under your account name → Account
         details. In your Steam privacy settings, Game details must be Public. GameScout only remembers your ID in this
         browser.

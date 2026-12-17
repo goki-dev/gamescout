@@ -74,6 +74,8 @@ export interface StoreGame {
   appId: number
   name: string
   headerImageUrl: string | null
+  /** Tall 2:3 artwork; null when the game has none. */
+  posterImageUrl: string | null
   isFree: boolean
   /** Display text, e.g. "Jul 17, 2020" or "Q1 2027". */
   releaseDate: string | null

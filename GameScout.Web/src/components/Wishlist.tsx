@@ -7,7 +7,7 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useCallback, useState } from 'react'
 import { useInsights, type WishlistState } from '../hooks/useGames'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
@@ -68,10 +68,10 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
     <section aria-labelledby="wishlist-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="wishlist-heading" className="text-lg font-semibold text-slate-100">
-            Wishlist {games.length > 0 && <span className="text-slate-500">({listed.length})</span>}
+          <h2 id="wishlist-heading" className="font-display text-xl font-bold text-ink-100">
+            Wishlist {games.length > 0 && <span className="text-ink-500">({listed.length})</span>}
           </h2>
-          {lastUpdated && <p className="text-xs text-slate-500">Prices updated {formatRelative(lastUpdated)}</p>}
+          {lastUpdated && <p className="text-xs text-ink-500">Prices updated {formatRelative(lastUpdated)}</p>}
         </div>
         {games.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -100,7 +100,7 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
                 wishlist.refresh()
               }}
               disabled={isRefreshing}
-              className="inline-flex items-center gap-2 rounded-md border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-500 hover:text-slate-100 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md border border-ink-700 px-3 py-1.5 text-sm text-ink-300 hover:border-ink-500 hover:text-ink-100 disabled:opacity-60"
             >
               <RefreshIcon className={`size-4 ${isRefreshing ? 'animate-spin' : ''}`} />
               {isRefreshing ? 'Refreshing…' : 'Refresh prices'}
@@ -116,9 +116,9 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
       )}
 
       {wishlist.isPending ? (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <li key={i} className="h-40 animate-pulse rounded-xl border border-slate-800 bg-slate-900" />
+            <li key={i} className="h-96 animate-pulse rounded-xl border border-ink-800 bg-ink-900" />
           ))}
         </ul>
       ) : error && games.length === 0 ? (
@@ -129,27 +129,27 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
           </button>
         </div>
       ) : games.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-700 px-6 py-12 text-center">
-          <p className="font-medium text-slate-300">
+        <div className="rounded-xl border border-dashed border-ink-700 px-6 py-12 text-center">
+          <p className="font-medium text-ink-300">
             {wishlist.isSteamListEmpty ? "Steam didn't return any games" : 'Your wishlist is empty'}
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-500">
             {wishlist.isSteamListEmpty
               ? 'Your wishlist is empty or private. If it has games, set Game details to Public in your Steam privacy settings, then reload.'
               : 'Search for a game above to start tracking its price.'}
           </p>
         </div>
       ) : listed.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-700 px-6 py-12 text-center text-sm text-slate-400">
+        <p className="rounded-xl border border-dashed border-ink-700 px-6 py-12 text-center text-sm text-ink-400">
           Every game here is free. Tick "Show free games" to see them.
         </p>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={displayed.map((game) => game.appId)} strategy={verticalListSortingStrategy} disabled={!canDrag}>
+          <SortableContext items={displayed.map((game) => game.appId)} strategy={viewMode === 'compact' ? verticalListSortingStrategy : rectSortingStrategy} disabled={!canDrag}>
             {viewMode === 'compact' ? (
-              <div className="overflow-hidden rounded-xl border border-slate-800">
+              <div className="overflow-hidden rounded-xl border border-ink-800">
                 <CompactHeader />
-                <ul className="divide-y divide-slate-800">
+                <ul className="divide-y divide-ink-800">
                   {displayed.map((item) => (
                     <WishlistRow
                       key={item.appId}
@@ -161,11 +161,12 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
                 </ul>
               </div>
             ) : (
-              <ul className="flex flex-col gap-2">
-                {displayed.map((item) => (
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {displayed.map((item, index) => (
                   <WishlistCard
                     key={item.appId}
                     game={item}
+                    featured={index === 0 && (item.price?.discountPercent ?? 0) > 0}
                     canDrag={canDrag}
                     onRemove={() => wishlist.remove(item.appId)}
                   />
