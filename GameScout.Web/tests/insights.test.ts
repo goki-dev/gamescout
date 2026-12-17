@@ -127,3 +127,22 @@ test('a sale that ended since the last known price still counts', () => {
   const { lastSale } = calc(2000, 0, at(400, 2000), sale(5, 800, 60))
   assert.deepEqual(lastSale, { endedAt: NOW.toISOString(), priceCents: 800, discountPercent: 60 })
 })
+
+test('a past giveaway is left out of the lows', () => {
+  const past = [at(400, 2000), sale(300, 0, 100), at(290, 2000), sale(100, 1000, 50), at(90, 2000)]
+  const r = calc(500, 75, ...past)
+  assert.equal(r.allTimeLow?.priceCents, 500)
+  assert.deepEqual(r.recommendation, { verdict: 'BuyNow', reason: '75% off, a new record low. Previous best: $10.00.' })
+  assert.equal(calc(1000, 50, ...past).recommendation.verdict, 'EpicDeal')
+  assert.equal(calc(2000, 0, ...past).low12Months?.priceCents, 1000)
+})
+
+test('a giveaway running now still counts', () => {
+  const r = calc(0, 100, at(400, 2000), sale(200, 1000, 50), at(190, 2000))
+  assert.deepEqual(r.allTimeLow, { priceCents: 0, seenAt: NOW.toISOString() })
+  assert.equal(r.recommendation.verdict, 'BuyNow')
+})
+
+test('history that starts with a giveaway still counts as tracked', () => {
+  assert.equal(calc(1000, 50, sale(40, 0, 100), at(35, 2000)).hasLimitedHistory, false)
+})
