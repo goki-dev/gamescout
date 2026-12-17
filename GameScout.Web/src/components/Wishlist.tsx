@@ -11,10 +11,10 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSo
 import { useCallback, useState } from 'react'
 import { useInsights, type WishlistState } from '../hooks/useGames'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
-import { useShowFree } from '../hooks/useShowFree'
 import { useViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
 import { RefreshIcon } from './icons'
+import { FreeGamesCheckbox } from './FreeGamesCheckbox'
 import { LoadMore } from './LoadMore'
 import { SortControl } from './SortControl'
 import { ViewToggle } from './ViewToggle'
@@ -27,7 +27,8 @@ const PAGE_SIZE = 10
 export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
   const [viewMode, setViewMode] = useViewMode()
   const [sort, setSort] = useSortMode()
-  const [showFree, setShowFree] = useShowFree()
+  // Not remembered on purpose: free games stay hidden until asked for on each visit.
+  const [showFree, setShowFree] = useState(false)
 
   const sensors = useSensors(
     // A small drag distance keeps plain clicks on the handle from starting a drag.
@@ -81,18 +82,14 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
               }}
             />
             {free.length > 0 && (
-              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200">
-                <input
-                  type="checkbox"
-                  checked={showFree}
-                  onChange={(e) => {
-                    setShowFree(e.target.checked)
-                    setShownCount(PAGE_SIZE)
-                  }}
-                  className="size-3.5 accent-teal-500"
-                />
-                Show free games ({free.length})
-              </label>
+              <FreeGamesCheckbox
+                count={free.length}
+                checked={showFree}
+                onChange={(next) => {
+                  setShowFree(next)
+                  setShownCount(PAGE_SIZE)
+                }}
+              />
             )}
             <ViewToggle mode={viewMode} onChange={setViewMode} />
             <button
