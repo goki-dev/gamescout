@@ -1,10 +1,13 @@
-import type { PriceInsights, PriceLow, PricePoint, Recommendation } from '../api/types'
+import type { PastSale, PriceInsights, PriceLow, PricePoint, Recommendation } from '../api/types'
 import { formatMoney } from './format.ts'
 
 const DAY = 86_400_000
 
 /** With less tracked history than this, GameScout won't make a buy/wait call. */
 const MINIMUM_HISTORY = 30 * DAY
+
+/** A record low needs at least this discount to be a Legendary drop. */
+const LEGENDARY_DISCOUNT = 50
 
 interface CurrentPrice {
   isFree: boolean
@@ -17,7 +20,14 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
   const points = history
     .filter((p) => !price || p.currency === price.currency)
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-  if (price) points.push({ at: now.toISOString(), priceCents: price.finalCents, currency: price.currency })
+  if (price) {
+    points.push({
+      at: now.toISOString(),
+      priceCents: price.finalCents,
+      currency: price.currency,
+      discountPercent: price.discountPercent,
+    })
+  }
 
   const allTimeLow = lowestSince(points)
   const low12Months = lowestSince(points, monthsBefore(now, 12))
@@ -30,9 +40,10 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
     allTimeLow,
     low12Months,
     low6Months,
+    lastSale: findLastSale(points),
     historyStartsAt,
     hasLimitedHistory,
-    recommendation: recommend({ isFree, price }, allTimeLow, low12Months, historyStartsAt, hasLimitedHistory),
+    recommendation: recommend({ isFree, price }, allTimeLow, low12Months, points, hasLimitedHistory),
   }
 }
 
@@ -70,6 +81,33 @@ export function lowestSince(sortedPoints: PricePoint[], since?: Date): PriceLow 
   return best
 }
 
+/** The latest sale that has ended. Price changes without a full-price gap between them count as one sale. */
+export function findLastSale(sortedPoints: PricePoint[]): PastSale | null {
+  // A sale ends where a full-price point follows a discounted one.
+  const end = sortedPoints.findLastIndex((p, i) => p.discountPercent <= 0 && sortedPoints[i - 1]?.discountPercent > 0)
+  if (end === -1) return null
+
+  const start = sortedPoints.slice(0, end).findLastIndex((p) => p.discountPercent <= 0) + 1
+  const best = sortedPoints.slice(start, end).reduce((a, b) => (b.priceCents < a.priceCents ? b : a))
+  return { endedAt: sortedPoints[end].at, priceCents: best.priceCents, discountPercent: best.discountPercent }
+}
+
+/** Lowest price before the current one took effect, so a new record still counts as one until its sale ends. */
+function lowBeforeNow(sortedPoints: PricePoint[]): number | null {
+  const current = sortedPoints.at(-1)?.priceCents
+  const lastOther = sortedPoints.findLastIndex((p) => p.priceCents !== current)
+  return lastOther === -1 ? null : Math.min(...sortedPoints.slice(0, lastOther + 1).map((p) => p.priceCents))
+}
+
+/** When the price dropped to `priceCents` before the current time it did, latest first. */
+function earlierDatesAt(priceCents: number, sortedPoints: PricePoint[]): string[] {
+  return sortedPoints
+    .filter((p, i) => p.priceCents === priceCents && sortedPoints[i - 1]?.priceCents !== priceCents)
+    .map((p) => p.at)
+    .reverse()
+    .slice(1)
+}
+
 /** Same day N months earlier, or that month's last day when it's shorter. */
 function monthsBefore(date: Date, months: number): Date {
   const result = new Date(date)
@@ -82,10 +120,10 @@ function recommend(
   { isFree, price }: CurrentPrice,
   allTime: PriceLow | null,
   low12: PriceLow | null,
-  historyStartsAt: string | null,
+  points: PricePoint[],
   limited: boolean,
 ): Recommendation {
-  // Wording matches the gamer-style badges (Legendary drop, Rare drop, Save your gold, ...).
+  // Wording matches the gamer-style badges (Legendary drop, Epic drop, Save your gold, ...).
   if (isFree) return { verdict: 'Free', reason: 'Free to play. Nothing to wait for.' }
   if (!price || !allTime || !low12) return { verdict: 'Unavailable', reason: 'No current Steam price found for this one.' }
 
@@ -96,7 +134,7 @@ function recommend(
   const month = (iso: string) => date(iso, { month: 'short', year: 'numeric' })
 
   if (limited) {
-    const since = historyStartsAt ? date(historyStartsAt, { month: 'short', day: 'numeric' }) : 'today'
+    const since = points[0] ? date(points[0].at, { month: 'short', day: 'numeric' }) : 'today'
     return {
       verdict: 'NotEnoughData',
       reason:
@@ -107,9 +145,21 @@ function recommend(
   }
   if (current <= allTime.priceCents) {
     // Without a discount, this is the regular price, so it has never sold for less. That's not a deal.
-    return discount > 0
-      ? { verdict: 'BuyNow', reason: `${discount}% off, the cheapest it's ever dropped. Loot it.` }
-      : { verdict: 'NeverDiscounted', reason: "Full price, and it's never sold for less. No sale to wait for yet." }
+    if (discount <= 0) {
+      return { verdict: 'NeverDiscounted', reason: "Full price, and it's never sold for less. No sale to wait for yet." }
+    }
+    const previousLow = lowBeforeNow(points)
+    if (previousLow === null || current >= previousLow) {
+      const months = [...new Set(earlierDatesAt(current, points).map(month))]
+      const also = months.length > 0 ? ` Also this price in ${months.slice(0, 2).join(' and ')}.` : ''
+      return { verdict: 'EpicDeal', reason: `${discount}% off, matching its record low.${also}` }
+    }
+    // On a first sale, the previous best is just the full price, which says nothing.
+    const previous = findLastSale(points) ? ` Previous best: ${money(previousLow)}.` : ''
+    return {
+      verdict: discount >= LEGENDARY_DISCOUNT ? 'BuyNow' : 'EpicDeal',
+      reason: `${discount}% off, a new record low.${previous}`,
+    }
   }
   if (current <= low12.priceCents) {
     return {

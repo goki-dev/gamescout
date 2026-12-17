@@ -3,6 +3,7 @@
 export type Verdict =
   | 'BuyNow'
   | 'NeverDiscounted'
+  | 'EpicDeal'
   | 'GoodDeal'
   | 'Wait'
   | 'NotEnoughData'
@@ -34,11 +35,19 @@ export interface PricePoint {
   at: string
   priceCents: number
   currency: string
+  discountPercent: number
 }
 
 export interface PriceLow {
   priceCents: number
   seenAt: string
+}
+
+/** A sale that's over. The price is its lowest. */
+export interface PastSale {
+  endedAt: string
+  priceCents: number
+  discountPercent: number
 }
 
 export interface Recommendation {
@@ -51,6 +60,8 @@ export interface PriceInsights {
   allTimeLow: PriceLow | null
   low12Months: PriceLow | null
   low6Months: PriceLow | null
+  /** The latest sale before the current one, if any. */
+  lastSale: PastSale | null
   historyStartsAt: string | null
   hasLimitedHistory: boolean
   recommendation: Recommendation

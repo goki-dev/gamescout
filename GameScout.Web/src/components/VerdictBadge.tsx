@@ -23,7 +23,7 @@ export function VerdictBanner({ verdict, large = false }: { verdict: Verdict; la
 }
 
 /** Small filled label for the compact view. The reason shows in a tooltip. */
-export function VerdictBadge({ verdict, reason }: { verdict: Verdict; reason: string }) {
+export function VerdictBadge({ verdict, reason, note }: { verdict: Verdict; reason: string; note: string | null }) {
   const { label, tooltip, Icon } = VERDICTS[verdict]
   return (
     <Tooltip
@@ -31,6 +31,7 @@ export function VerdictBadge({ verdict, reason }: { verdict: Verdict; reason: st
         <>
           <span className="font-semibold">{tooltip}</span>
           <span className="mt-0.5 block text-ink-300">{reason}</span>
+          {note && <span className="mt-1 block text-ink-400">{note}</span>}
         </>
       }
     >
