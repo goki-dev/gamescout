@@ -13,13 +13,15 @@ interface TooltipProps {
    * focus events bubble, so the tooltip still shows when the child gets keyboard focus.
    */
   focusable?: boolean
+  /** Layout and shape of the wrapper. */
+  className?: string
 }
 
 /**
  * Instant, theme-matching tooltip on hover or keyboard focus. Rendered in a portal with fixed positioning so
  * containers with overflow-hidden (like the compact list) can't clip it.
  */
-export function Tooltip({ content, children, focusable = true }: TooltipProps) {
+export function Tooltip({ content, children, focusable = true, className = 'inline-flex rounded-full' }: TooltipProps) {
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
   const triggerRef = useRef<HTMLSpanElement>(null)
   const id = useId()
@@ -51,7 +53,7 @@ export function Tooltip({ content, children, focusable = true }: TooltipProps) {
         onFocus={show}
         onBlur={hide}
         aria-describedby={anchor ? id : undefined}
-        className="inline-flex rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60"
+        className={`focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-300 ${className}`}
       >
         {children}
       </span>
