@@ -40,8 +40,10 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
   const showMore = useCallback(() => setShownCount((count) => count + PAGE_SIZE), [])
   // Sort the whole wishlist first, so the best deals come first even if they weren't on screen yet.
   const sorted = sortWishlist(games, sort)
-  const listed = showFree ? sorted : sorted.filter((game) => !game.isFree)
-  const freeCount = games.filter((game) => game.isFree).length
+  const free = sorted.filter((game) => game.isFree)
+  const paid = sorted.filter((game) => !game.isFree)
+  // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
+  const listed = showFree ? [...free, ...paid] : paid
   const displayed = useInsights(listed.slice(0, shownCount))
   // Dragging only makes sense in custom order; when sorted by price or discount, the sort decides.
   const canDrag = sort.key === 'custom'
@@ -78,22 +80,19 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
                 setShownCount(PAGE_SIZE)
               }}
             />
-            {freeCount > 0 && (
-              <button
-                type="button"
-                aria-pressed={showFree}
-                onClick={() => {
-                  setShowFree(!showFree)
-                  setShownCount(PAGE_SIZE)
-                }}
-                className={`rounded-md border px-3 py-1.5 text-sm ${
-                  showFree
-                    ? 'border-sky-400/50 bg-sky-500/15 text-sky-200'
-                    : 'border-slate-700 text-slate-300 hover:border-slate-500 hover:text-slate-100'
-                }`}
-              >
-                Show free games ({freeCount})
-              </button>
+            {free.length > 0 && (
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={showFree}
+                  onChange={(e) => {
+                    setShowFree(e.target.checked)
+                    setShownCount(PAGE_SIZE)
+                  }}
+                  className="size-3.5 accent-teal-500"
+                />
+                Show free games ({free.length})
+              </label>
             )}
             <ViewToggle mode={viewMode} onChange={setViewMode} />
             <button
@@ -144,7 +143,7 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
         </div>
       ) : listed.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-700 px-6 py-12 text-center text-sm text-slate-400">
-          Every game here is free. Turn on "Show free games" to see them.
+          Every game here is free. Tick "Show free games" to see them.
         </p>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
