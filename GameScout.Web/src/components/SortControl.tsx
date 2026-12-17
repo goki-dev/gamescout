@@ -1,14 +1,22 @@
 import { DEFAULT_DIRECTION, type SortKey, type SortMode } from '../hooks/useSortMode'
 import { ArrowDownIcon, ArrowUpIcon } from './icons'
 
-const LABELS: Record<SortKey, string> = { custom: 'Custom order', price: 'Price', discount: 'Discount' }
+const LABELS = { price: 'Price', discount: 'Discount' }
 
 function directionLabel({ key, direction }: SortMode) {
   if (key === 'price') return direction === 'asc' ? 'Cheapest first' : 'Most expensive first'
   return direction === 'desc' ? 'Biggest discount first' : 'Smallest discount first'
 }
 
-export function SortControl({ sort, onChange }: { sort: SortMode; onChange: (sort: SortMode) => void }) {
+interface SortControlProps {
+  sort: SortMode
+  onChange: (sort: SortMode) => void
+  /** Name of the list's own order, e.g. "Custom order". */
+  customLabel: string
+}
+
+export function SortControl({ sort, onChange, customLabel }: SortControlProps) {
+  const labels: Record<SortKey, string> = { custom: customLabel, ...LABELS }
   return (
     <div className="flex items-center gap-1 text-sm">
       <label className="flex items-center gap-2">
@@ -21,9 +29,9 @@ export function SortControl({ sort, onChange }: { sort: SortMode; onChange: (sor
           }}
           className="rounded-md border border-ink-700 bg-ink-900 py-1.5 pl-2 pr-7 text-ink-200 focus:border-gold-400/70 focus:outline-none"
         >
-          {(Object.keys(LABELS) as SortKey[]).map((key) => (
+          {(Object.keys(labels) as SortKey[]).map((key) => (
             <option key={key} value={key}>
-              {LABELS[key]}
+              {labels[key]}
             </option>
           ))}
         </select>

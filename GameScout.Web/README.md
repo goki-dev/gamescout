@@ -5,12 +5,18 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | Function | Does |
 |---|---|
 | `/api/wishlist?steamid=` | The user's public Steam wishlist |
+| `/api/profile?steamid=` | The user's Steam name and avatar |
+| `/api/topsales` | Steam's best-selling games on sale |
 | `/api/games?appids=` | Names, images and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
 | `/api/history?id=` | One game's Steam price history from ITAD |
 | `/api/search?q=` | Steam store search |
 
-The server stores nothing. The browser remembers the Steam ID, added, removed and reordered games, and keeps prices
+The server stores nothing. The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
+
+Without a Steam ID, the page shows the top sales, and games added from search are kept in the browser. They join the
+wishlist when the visitor adds a Steam ID. Profiles and top sales come from Steam pages that aren't documented, so they
+could change.
 
 The form accepts a 17-digit Steam ID, a `/profiles/` link or a friend code (up to 10 digits), which the browser converts.
 

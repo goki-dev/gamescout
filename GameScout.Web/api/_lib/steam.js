@@ -1,4 +1,4 @@
-import { fetchJson } from './http.js'
+import { fetchJson, fetchText, HttpError } from './http.js'
 
 const IMAGE_BASE = 'https://shared.akamai.steamstatic.com/store_item_assets/'
 
@@ -11,6 +11,44 @@ export async function getWishlist(/** @type {string} */ steamId) {
     priority: item.priority ?? 0,
     addedAt: new Date((item.date_added ?? 0) * 1000).toISOString(),
   }))
+}
+
+/**
+ * A user's name and avatar from their profile's XML page, which needs no API key. The page also has personal
+ * details such as location, so return only what the site shows.
+ */
+export async function getProfile(/** @type {string} */ steamId) {
+  const xml = await fetchText(`https://steamcommunity.com/profiles/${steamId}/?xml=1`, 'Steam')
+  const value = (/** @type {string} */ tag) =>
+    new RegExp(`<${tag}>\\s*<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>`).exec(xml)?.[1].trim()
+  const name = value('steamID')
+  // Unknown accounts get an ordinary web page instead of XML.
+  if (!name) throw new HttpError(404, "Steam didn't return a profile for that ID.")
+  const avatarUrl = value('avatarMedium') ?? ''
+  return { name, avatarUrl: avatarUrl.startsWith('https://') ? avatarUrl : null }
+}
+
+/** Must not exceed MAX_GAMES in api/games.js, so one request covers their prices. */
+const TOP_SALES = 50
+
+/** Steam's store search, limited to discounted games, sorted by sales. Leaves out adult-only games by default. */
+export async function getTopSales(/** @type {string} */ country) {
+  const params = new URLSearchParams({
+    specials: '1',
+    filter: 'topsellers',
+    category1: '998', // Games only, no DLC or soundtracks.
+    json: '1',
+    l: 'english',
+    cc: country,
+    count: '75', // Some results are packages, which are skipped below.
+  })
+  const data = await fetchJson(`https://store.steampowered.com/search/results/?${params}`, 'Steam')
+  // The results have no ids, but each image's address contains one.
+  const ids = (data?.items ?? []).flatMap((/** @type {any} */ item) => {
+    const id = /\/steam\/apps\/(\d+)\//.exec(item.logo ?? '')?.[1]
+    return id ? [Number(id)] : []
+  })
+  return [...new Set(ids)].slice(0, TOP_SALES)
 }
 
 /** Names, images, release dates and bundle deals for many apps in one call. */

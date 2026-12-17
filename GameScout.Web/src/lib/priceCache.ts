@@ -67,7 +67,3 @@ export function cacheInsights(game: StoreGame, insights: PriceInsights) {
   cache.games[game.appId] = { game, insights }
   save(STORAGE_KEY, cache)
 }
-
-export function clearPriceCache() {
-  save(STORAGE_KEY, null)
-}

@@ -74,6 +74,11 @@ export interface GameSearchResult {
   price: Price | null
 }
 
+export interface SteamProfile {
+  name: string
+  avatarUrl: string | null
+}
+
 export interface SteamWishlistItem {
   appId: number
   /** 1 is the top of the Steam wishlist; 0 means unranked. */

@@ -27,6 +27,14 @@ export function handler(/** @type {(query: URLSearchParams, request: Request) =>
   }
 }
 
+/** The steamid in the query. */
+export function steamIdOf(/** @type {URLSearchParams} */ query) {
+  const steamId = query.get('steamid') ?? ''
+  // Newer accounts have IDs that start with 765612 instead of 7656119.
+  if (!/^76561(19|20)\d{10}$/.test(steamId)) throw new HttpError(400, "That isn't a valid Steam ID.")
+  return steamId
+}
+
 /** Two-letter store region from the visitor's location. Vercel adds this header; it's missing in local dev. */
 export function countryOf(/** @type {Request} */ request) {
   const country = request.headers.get('x-vercel-ip-country') ?? 'PH'
@@ -42,8 +50,8 @@ async function errorReason(/** @type {Response} */ response) {
   return `: ${(key ? reason.replaceAll(key, '[key]') : reason).slice(0, 200)}`
 }
 
-/** Fetches JSON from another service. @param {string} service Name used in error messages. */
-export async function fetchJson(/** @type {string} */ url, service, /** @type {RequestInit} */ init = {}) {
+/** @param {string} service Name used in error messages. */
+async function request(/** @type {string} */ url, service, /** @type {RequestInit} */ init = {}) {
   let response
   try {
     response = await fetch(url, {
@@ -61,6 +69,17 @@ export async function fetchJson(/** @type {string} */ url, service, /** @type {R
     console.error(`${service} returned ${response.status}${reason} for ${url.split('?')[0]}`)
     throw new HttpError(502, `${service} returned an error (${response.status}${reason}).`)
   }
+  return response
+}
+
+/** Fetches text from another service. @param {string} service Name used in error messages. */
+export async function fetchText(/** @type {string} */ url, service) {
+  return (await request(url, service)).text()
+}
+
+/** Fetches JSON from another service. @param {string} service Name used in error messages. */
+export async function fetchJson(/** @type {string} */ url, service, /** @type {RequestInit} */ init = {}) {
+  const response = await request(url, service, init)
   try {
     return await response.json()
   } catch {

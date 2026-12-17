@@ -1,0 +1,97 @@
+import { type KeyboardEvent, useCallback, useRef, useState } from 'react'
+import { useClickOutside } from '../hooks/useClickOutside'
+import { useProfile } from '../hooks/useProfile'
+import { ChevronDownIcon, UserIcon } from './icons'
+import { SkeletonBar } from './Skeletons'
+import { SteamIdForm } from './SteamIdForm'
+
+interface ProfileMenuProps {
+  steamId: string | null
+  onChange: (steamId: string | null) => void
+}
+
+const ITEM = 'block w-full px-4 py-2.5 text-left text-sm text-ink-200 hover:bg-ink-800 hover:text-ink-100'
+
+/** Top-right corner: asks for a Steam ID, then shows whose wishlist this is. */
+export function ProfileMenu({ steamId, onChange }: ProfileMenuProps) {
+  const [open, setOpen] = useState<'menu' | 'form' | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  useClickOutside(containerRef, useCallback(() => setOpen(null), []))
+
+  function choose(next: string | null) {
+    onChange(next)
+    setOpen(null)
+    buttonRef.current?.focus()
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !open) return
+    setOpen(null)
+    buttonRef.current?.focus()
+  }
+
+  return (
+    <div ref={containerRef} onKeyDown={handleKeyDown} className="relative min-w-0">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open !== null}
+        onClick={() => setOpen(open ? null : steamId ? 'menu' : 'form')}
+        className="flex max-w-full items-center gap-2.5 rounded-lg border border-ink-700 bg-ink-900 py-1.5 pl-1.5 pr-3 text-sm font-medium text-ink-100 hover:border-ink-500"
+      >
+        {steamId ? <Profile steamId={steamId} /> : <Account name="Add Steam ID" avatarUrl={null} />}
+        <ChevronDownIcon className={`size-4 shrink-0 text-ink-400 ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-ink-700 bg-ink-900 shadow-2xl shadow-black/50">
+          {open === 'form' ? (
+            <SteamIdForm onSubmit={choose} />
+          ) : (
+            <>
+              <a href={`https://steamcommunity.com/profiles/${steamId}/`} target="_blank" rel="noreferrer" className={ITEM}>
+                View Steam profile
+              </a>
+              <button type="button" onClick={() => setOpen('form')} className={ITEM}>
+                Change account
+              </button>
+              <button type="button" onClick={() => choose(null)} className={ITEM}>
+                Remove Steam ID
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Profile({ steamId }: { steamId: string }) {
+  const { data, isPending } = useProfile(steamId)
+  // The wishlist works without a profile, so if Steam won't send it, show the ID instead of an error.
+  return <Account name={data?.name ?? (isPending ? null : steamId)} avatarUrl={data?.avatarUrl ?? null} />
+}
+
+/** `name` is null while it loads. */
+function Account({ name, avatarUrl }: { name: string | null; avatarUrl: string | null }) {
+  return (
+    <>
+      {avatarUrl ? (
+        <img src={avatarUrl} alt="" className="size-8 shrink-0 rounded" />
+      ) : (
+        <span className="grid size-8 shrink-0 place-items-center rounded bg-ink-800 text-ink-400">
+          <UserIcon className="size-5" />
+        </span>
+      )}
+      {name ? (
+        <span className="max-w-48 truncate">{name}</span>
+      ) : (
+        <>
+          <SkeletonBar className="h-4 w-20" />
+          <span className="sr-only">Loading your Steam profile</span>
+        </>
+      )}
+    </>
+  )
+}

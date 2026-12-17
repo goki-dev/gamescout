@@ -6,12 +6,12 @@ This replaces the earlier plan (ASP.NET API on Render, Neon Postgres, a schedule
 
 ## What GameScout is
 
-A website that shows a Steam wishlist and says whether each sale is worth buying, based on price history: all-time low, 12-month low and 6-month low. Anyone can use it by entering their Steam ID.
+A website that shows a Steam wishlist and says whether each sale is worth buying, based on price history: all-time low, 12-month low and 6-month low. Anyone can use it by adding their Steam ID. Without one, it shows Steam's top sales.
 
 ## How it works
 
 ```
-Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, names, images, bundles, search
+Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, profile, names, images, bundles, search, top sales
         <── results ──                 ──> ITAD    current prices and price history
 ```
 
@@ -19,7 +19,7 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, names,
 | --- | --- | --- |
 | Website | Vercel | React app in `GameScout.Web/src` |
 | Functions | Vercel | Plain JavaScript in `GameScout.Web/api` |
-| User data | The visitor's browser | Steam ID, and added, removed and reordered games |
+| User data | The visitor's browser | Steam ID, name and avatar, and added, removed and reordered games |
 | Prices and verdicts | The visitor's browser | Kept until 10:05 AM Pacific, just after Steam's daily price change |
 | Code and CI | GitHub | Vercel deploys through its GitHub connection |
 
@@ -30,6 +30,7 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, names,
 - **Prices come from ITAD, wishlists from Steam.** ITAD doesn't accept Steam IDs. Taking current prices and history from one source keeps them in the same currency.
 - **No Steam login yet.** GameScout only reads public wishlists, so a Steam ID is enough.
 - **Prices follow the visitor's country**, and the Philippines when it's unknown.
+- **Profiles and top sales come from undocumented Steam pages**, which need no API key but could change. The rest of the site works without them.
 
 ### Limits to remember
 
@@ -49,14 +50,14 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, names,
 
 ## Phases
 
-### Phase 1: Vercel version (works locally, not yet deployed)
+### Phase 1: Vercel version (done)
 
 - [x] Enter a Steam ID and load the wishlist
 - [x] Prices, history and verdicts from ITAD
 - [x] Prices kept in the browser until Steam's next daily update
 - [x] Search, add, remove and reorder
 - [x] Try it locally with a real Steam ID and ITAD key, and check that prices are in pesos
-- [ ] Deploy to Vercel and confirm the live site works
+- [x] Deploy to Vercel and confirm the live site works
 
 ### Phase 2: Remove the old version (done)
 
@@ -66,10 +67,17 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, names,
 
 ### Phase 3: Easier ways to find your wishlist
 
+- [x] Show the avatar and name in the top right, where the Steam ID is added, changed or removed. There's no login page.
+- [x] Without a Steam ID, show Steam's top sales. Games added from search are kept in the browser and join the wishlist later.
+- [x] Remove "Refresh prices". Prices update by themselves after Steam's daily change.
 - [ ] Accept custom profile names (`/id/name`) using Steam's `ResolveVanityURL`. Needs a free Steam Web API key.
-- [ ] Show the avatar and name with "Is this you?"
 
 Steam has no official search by display name, so that isn't planned.
+
+### Next: Handle the ITAD limit
+
+- [ ] Retry by itself when ITAD limits requests, with a message while waiting
+- [ ] Decide whether Vercel may briefly share public game prices between visitors. This changes "the server stores nothing".
 
 ### Phase 4: Price history chart
 

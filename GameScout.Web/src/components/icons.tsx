@@ -51,12 +51,16 @@ export const GripIcon = (p: IconProps) => (
   </Icon>
 )
 
-export const RefreshIcon = (p: IconProps) => (
+export const UserIcon = (p: IconProps) => (
   <Icon {...p}>
-    <path d="M20 11a8 8 0 0 0-14.9-3.9L4 9" />
-    <path d="M4 4v5h5" />
-    <path d="M4 13a8 8 0 0 0 14.9 3.9L20 15" />
-    <path d="M20 20v-5h-5" />
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </Icon>
+)
+
+export const ChevronDownIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m6 9 6 6 6-6" />
   </Icon>
 )
 
