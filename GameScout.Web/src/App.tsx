@@ -17,10 +17,10 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
-      <header className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4">
-        <img src="/favicon.svg" alt="" className="size-9" />
+      <header className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3">
+        <img src="/favicon.svg" alt="" className="size-8 sm:size-9" />
         <div className="mr-auto">
-          <h1 className="font-display text-xl font-extrabold text-ink-100 sm:text-2xl">GameScout</h1>
+          <h1 className="font-display text-lg font-extrabold text-ink-100 sm:text-2xl">GameScout</h1>
           <p className="hidden text-sm text-ink-400 sm:block">Know when a Steam sale is actually worth it</p>
         </div>
         <ProfileMenu steamId={steamId} onChange={changeSteamId} />

@@ -38,7 +38,7 @@ export function ProfileMenu({ steamId, onChange }: ProfileMenuProps) {
         type="button"
         aria-expanded={open !== null}
         onClick={() => setOpen(open ? null : steamId ? 'menu' : 'form')}
-        className="flex max-w-full items-center gap-2.5 rounded-lg border border-ink-700 bg-ink-900 py-1.5 pl-1.5 pr-3 text-sm font-medium text-ink-100 hover:border-ink-500"
+        className="flex max-w-full items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 py-1.5 pl-1.5 pr-2 text-sm font-medium text-ink-100 hover:border-ink-500"
       >
         {steamId ? <Profile steamId={steamId} /> : <Account name="Add Steam ID" avatarUrl={null} />}
         <ChevronDownIcon className={`size-4 shrink-0 text-ink-400 ${open ? 'rotate-180' : ''}`} />
