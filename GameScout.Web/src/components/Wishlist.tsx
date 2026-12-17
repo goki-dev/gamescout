@@ -13,6 +13,7 @@ import { useInsights, type WishlistState } from '../hooks/useGames'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
 import { useViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
+import { salesFirst } from '../lib/wishlist'
 import { RefreshIcon } from './icons'
 import { FreeGamesCheckbox } from './FreeGamesCheckbox'
 import { LoadMore } from './LoadMore'
@@ -39,10 +40,10 @@ export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
   const { games, error, isRefreshing } = wishlist
   const [shownCount, setShownCount] = useState(PAGE_SIZE)
   const showMore = useCallback(() => setShownCount((count) => count + PAGE_SIZE), [])
-  // Sort the whole wishlist first, so the best deals come first even if they weren't on screen yet.
+  // Sort the whole wishlist, not just the games on screen, so nothing better is hidden further down.
   const sorted = sortWishlist(games, sort)
   const free = sorted.filter((game) => game.isFree)
-  const paid = sorted.filter((game) => !game.isFree)
+  const paid = salesFirst(sorted.filter((game) => !game.isFree))
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
   const listed = showFree ? [...free, ...paid] : paid
   const displayed = useInsights(listed.slice(0, shownCount))

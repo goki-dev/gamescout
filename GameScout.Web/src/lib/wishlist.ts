@@ -1,4 +1,4 @@
-import type { SteamWishlistItem } from '../api/types'
+import type { Price, SteamWishlistItem } from '../api/types'
 
 /** Changes made in GameScout, kept in this browser on top of the Steam wishlist. */
 export interface LocalChanges {
@@ -22,6 +22,12 @@ export function mergeWishlist(steam: SteamWishlistItem[], { added, removed, orde
   const position = new Map(order.map((id, index) => [id, index]))
   const at = (id: number) => position.get(id) ?? order.length
   return ids.sort((a, b) => at(a) - at(b))
+}
+
+/** Moves games on sale to the front, keeping the order within both groups. */
+export function salesFirst<T extends { price: Price | null }>(games: T[]): T[] {
+  const onSale = (game: T) => (game.price?.discountPercent ?? 0) > 0
+  return [...games.filter(onSale), ...games.filter((game) => !onSale(game))]
 }
 
 export function addGame(changes: LocalChanges, appId: number): LocalChanges {

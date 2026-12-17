@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
 import { nextPriceUpdate } from '../src/lib/priceCache.ts'
 import { parseSteamId } from '../src/lib/steamId.ts'
-import { addGame, mergeWishlist, NO_CHANGES, removeGame } from '../src/lib/wishlist.ts'
+import { addGame, mergeWishlist, NO_CHANGES, removeGame, salesFirst } from '../src/lib/wishlist.ts'
 
 const next = (iso: string) => new Date(nextPriceUpdate(Date.parse(iso))).toISOString()
 
@@ -46,6 +46,15 @@ test('applies added, removed and reordered games', () => {
   const changes = { ...removeGame(addGame(NO_CHANGES, 9), 2), order: [9, 1] }
   assert.deepEqual(mergeWishlist(steam, changes), [9, 1, 3, 4])
   assert.ok(mergeWishlist(steam, addGame(changes, 2)).includes(2))
+})
+
+test('puts games on sale first without changing the order otherwise', () => {
+  const game = (id: number, discountPercent: number | null) => ({
+    id,
+    price: discountPercent === null ? null : { currency: 'PHP', finalCents: 1, initialCents: 1, discountPercent },
+  })
+  const games = [game(1, 0), game(2, 20), game(3, null), game(4, 90), game(5, 0)]
+  assert.deepEqual(salesFirst(games).map((g) => g.id), [2, 4, 1, 3, 5])
 })
 
 test('limits how many calls run at once, also after an error', async () => {
