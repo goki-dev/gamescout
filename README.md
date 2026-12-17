@@ -1,85 +1,41 @@
 # GameScout
 
-GameScout is a web application that helps users monitor Steam game prices and determine whether a current sale is worth buying.
+Know when a Steam sale is actually worth it. Enter your Steam ID, and GameScout shows your wishlist with current prices, all-time, 12-month and 6-month lows, and a verdict for each game.
 
-The application tracks wishlist games, compares historical pricing, and provides insights such as:
-
-- All-time lowest price
-- Lowest price in the last 6 months
-- Lowest price in the last 12 months
-- Buy recommendations
-- Steam store links
-
----
-
-## Tech Stack
-
-### Frontend
-
-- React
-- Vite
-- TypeScript
-- Tailwind CSS
-- TanStack Query
-
-### Backend
-
-- ASP.NET Core 10 Web API
-- Entity Framework Core
-- PostgreSQL
-
----
-
-## Architecture
-
-Layered Architecture
-
-Controller
-→ Service
-→ Repository
-→ PostgreSQL
-
----
+Your Steam **Game details** must be set to Public.
 
 ## Features
 
-### Version 1
+- Loads your Steam wishlist from your Steam ID
+- Current prices, discounts, sale end dates and bundle deals
+- Price history and buy verdicts
+- Steam game search, plus adding, removing and reordering games (saved in your browser)
 
-- Steam game search
-- Wishlist management
-- Drag-and-drop ordering
-- Current pricing
-- Discount information
-- Historical price insights
+### Verdicts
 
-### Version 2
+| Badge | Meaning |
+| --- | --- |
+| Legendary drop | On sale at the lowest price ever. |
+| Vendor price | Full price, and it has never sold for less. No sale to wait for yet. |
+| Rare drop | Cheapest in 12 months, but it has been cheaper before. |
+| Save your gold | It has been cheaper in the last 12 months. |
+| Scouting… | Less than 30 days of price history. |
+| Free loot | Free to play. |
+| Off the shelves | No current Steam price found. |
+| No verdict | The price history didn't load. Refresh prices to try again. |
 
-- Steam Login
-- Multiple wishlists
-- Email notifications
-- Discord notifications
-- Price history charts
-- Buy score
-- Dashboard
+## Tech stack
 
----
+- React, TypeScript, Vite, Tailwind CSS and TanStack Query
+- Vercel functions
+- Data from Steam and [IsThereAnyDeal](https://isthereanydeal.com)
 
-## Getting Started
+There is no database. Your Steam ID, wishlist changes and prices stay in your browser.
 
-### Clone
+## Run and deploy
 
-git clone https://github.com/goki-dev/GameScout.git
+See [GameScout.Web/README.md](GameScout.Web/README.md).
 
-### Run API
+## Roadmap
 
-dotnet restore
-
-dotnet build
-
-dotnet run --project GameScout.Api
-
----
-
-## Project Status
-
-🚧 In Development
+See [docs/ROADMAP.md](docs/ROADMAP.md).

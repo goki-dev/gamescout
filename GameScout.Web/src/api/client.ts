@@ -1,4 +1,4 @@
-import type { GameSearchResult, RefreshResult, WishlistItem } from './types'
+import type { GameSearchResult, PricePoint, SteamWishlistItem, StoreGame } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -9,46 +9,26 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function get<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`/api${path}`, {
-      ...init,
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...init?.headers },
-    })
+    response = await fetch(`/api/${path}?${new URLSearchParams(params)}`, { signal })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new ApiError(0, "Can't reach the GameScout API. Is it running?")
+    throw new ApiError(0, "Can't reach GameScout. Check your connection.")
   }
 
-  if (!response.ok) {
-    let message = `Request failed (${response.status})`
-    try {
-      // The API answers errors with RFC 7807 problem details.
-      const problem = await response.json()
-      message = problem.detail ?? problem.title ?? message
-    } catch {
-      // Not JSON; keep the generic message.
-    }
-    throw new ApiError(response.status, message)
+  const body = await response.json().catch(() => null)
+  if (!response.ok || body === null) {
+    throw new ApiError(response.status, body?.error ?? `Request failed (${response.status})`)
   }
-
-  return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
+  return body as T
 }
 
+/** The functions in /api. */
 export const api = {
-  searchGames: (query: string, signal?: AbortSignal) =>
-    request<GameSearchResult[]>(`/games/search?q=${encodeURIComponent(query)}`, { signal }),
-
-  getWishlist: () => request<WishlistItem[]>('/wishlist'),
-
-  addToWishlist: (appId: number) =>
-    request<WishlistItem>('/wishlist', { method: 'POST', body: JSON.stringify({ appId }) }),
-
-  removeFromWishlist: (appId: number) => request<void>(`/wishlist/${appId}`, { method: 'DELETE' }),
-
-  reorderWishlist: (appIds: number[]) =>
-    request<WishlistItem[]>('/wishlist/order', { method: 'PUT', body: JSON.stringify({ appIds }) }),
-
-  refreshPrices: () => request<RefreshResult>('/wishlist/refresh', { method: 'POST' }),
+  getWishlist: (steamId: string) => get<SteamWishlistItem[]>('wishlist', { steamid: steamId }),
+  getGames: (appIds: number[]) => get<StoreGame[]>('games', { appids: appIds.join(',') }),
+  getHistory: (itadId: string) => get<PricePoint[]>('history', { id: itadId }),
+  searchGames: (query: string, signal?: AbortSignal) => get<GameSearchResult[]>('search', { q: query }, signal),
 }

@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { calculateInsights, lowestSince } from '../src/lib/insights.ts'
+
+const NOW = new Date('2026-12-08T12:00:00Z')
+const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString()
+const at = (days: number, priceCents: number, currency = 'USD') => ({ at: daysAgo(days), priceCents, currency })
+const calc = (current: number | null, discountPercent: number, ...history: ReturnType<typeof at>[]) =>
+  calculateInsights(
+    { isFree: false, price: current === null ? null : { currency: 'USD', finalCents: current, discountPercent } },
+    history,
+    NOW,
+  )
+
+test('a price carried into the window counts', () => {
+  const since = new Date('2025-12-08T12:00:00Z')
+  assert.deepEqual(lowestSince([at(400, 500), at(100, 2000)], since), { priceCents: 500, seenAt: since.toISOString() })
+})
+
+test('ties go to the most recent sighting', () => {
+  assert.equal(lowestSince([at(300, 999), at(200, 1999), at(50, 999)])?.seenAt, daysAgo(50))
+})
+
+test('lows for each window are separate', () => {
+  const r = calc(2000, 0, at(700, 300), at(690, 2000), at(300, 800), at(290, 2000), at(60, 1200), at(50, 2000))
+  assert.equal(r.allTimeLow?.priceCents, 300)
+  assert.equal(r.low12Months?.priceCents, 800)
+  assert.equal(r.low6Months?.priceCents, 1200)
+  assert.equal(r.hasLimitedHistory, false)
+})
+
+test('at the all-time low on sale is BuyNow', () => {
+  assert.equal(calc(500, 75, at(400, 2000), at(200, 500), at(190, 2000)).recommendation.verdict, 'BuyNow')
+})
+
+test('full price that has never been cheaper is NeverDiscounted, not BuyNow', () => {
+  const { recommendation } = calc(2000, 0, at(400, 2000), at(200, 2000))
+  assert.equal(recommendation.verdict, 'NeverDiscounted')
+  assert.equal(recommendation.reason, "Full price, and it's never sold for less. No sale to wait for yet.")
+})
+
+test('a permanent price cut to a new low is NeverDiscounted', () => {
+  assert.equal(calc(2000, 0, at(400, 3000), at(100, 2000)).recommendation.verdict, 'NeverDiscounted')
+})
+
+test('full price after past sales is Wait', () => {
+  assert.equal(calc(2000, 0, at(400, 2000), at(100, 1000), at(90, 2000)).recommendation.verdict, 'Wait')
+})
+
+test('never discounted with short history is still NotEnoughData', () => {
+  assert.equal(calc(2000, 0, at(5, 2000)).recommendation.verdict, 'NotEnoughData')
+})
+
+test('lowest in a year but above the all-time low is GoodDeal', () => {
+  assert.equal(calc(800, 60, at(600, 2000), at(500, 300), at(490, 2000)).recommendation.verdict, 'GoodDeal')
+})
+
+test('a sale that was beaten recently is Wait', () => {
+  const { recommendation } = calc(1000, 50, at(300, 2000), at(100, 500), at(90, 2000))
+  assert.equal(recommendation.verdict, 'Wait')
+  assert.equal(recommendation.reason, 'It dropped to $5.00 in Aug 2026. This sale can be beaten.')
+})
+
+test('short history is NotEnoughData even at its low', () => {
+  const r = calc(500, 75, at(5, 2000))
+  assert.equal(r.hasLimitedHistory, true)
+  assert.equal(r.recommendation.verdict, 'NotEnoughData')
+})
+
+test('the current price counts toward lows', () => {
+  const r = calc(400, 80, at(400, 2000), at(200, 500), at(190, 2000))
+  assert.deepEqual(r.allTimeLow, { priceCents: 400, seenAt: NOW.toISOString() })
+  assert.equal(r.recommendation.verdict, 'BuyNow')
+})
+
+test('an ongoing sale reports when it started', () => {
+  const r = calc(3849, 45, at(400, 6999), at(5, 3849), at(0, 3849))
+  assert.deepEqual(r.allTimeLow, { priceCents: 3849, seenAt: daysAgo(5) })
+})
+
+test('repeated lows report the most recent stretch', () => {
+  assert.equal(lowestSince([at(300, 3599), at(290, 5999), at(60, 3599), at(50, 5999)])?.seenAt, daysAgo(60))
+})
+
+test('free and unavailable games', () => {
+  assert.equal(calculateInsights({ isFree: true, price: null }, [], NOW).recommendation.verdict, 'Free')
+  assert.equal(calc(null, 0, at(400, 2000)).recommendation.verdict, 'Unavailable')
+})
+
+test('prices in another currency are ignored', () => {
+  assert.equal(calc(1000, 0, at(400, 1, 'PHP'), at(300, 900)).allTimeLow?.priceCents, 900)
+})

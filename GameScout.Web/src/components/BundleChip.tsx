@@ -1,5 +1,5 @@
 import type { BundleDeal, Price } from '../api/types'
-import { formatCountdown, formatMoney } from '../lib/format'
+import { formatCountdown } from '../lib/format'
 import { BoxIcon } from './icons'
 import { Tooltip } from './Tooltip'
 
@@ -26,7 +26,7 @@ export function BundleChip({ deal, price, iconOnly = false }: BundleChipProps) {
           <span className="font-semibold">On sale in a bundle</span>
           <span className="mt-0.5 block text-slate-300">{deal.name}</span>
           <span className="block text-slate-300">
-            {formatMoney(deal.priceCents, deal.currency)} ({deal.discountPercent}% off)
+            {deal.priceText} ({deal.discountPercent}% off)
           </span>
           {bundleEnds && (
             <span className={`block ${bundleEnds.urgent ? 'text-amber-300' : 'text-slate-400'}`}>

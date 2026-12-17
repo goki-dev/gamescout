@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { WishlistItem } from '../api/types'
+import type { StoreGame } from '../api/types'
 
 export type SortKey = 'custom' | 'price' | 'discount'
 export type SortDirection = 'asc' | 'desc'
@@ -42,18 +42,18 @@ export function useSortMode() {
   return [sort, setSort] as const
 }
 
-function sortValue(item: WishlistItem, key: SortKey): number | null {
-  const price = item.game.price
+function sortValue(item: StoreGame, key: SortKey): number | null {
+  const price = item.price
   if (key === 'price') return price?.finalCents ?? null
   if (key === 'discount') return price ? price.discountPercent : null
-  return item.position
+  return null
 }
 
 /**
  * Returns the items in display order. Games without a price always go last, and ties keep the custom
  * (drag-and-drop) order because Array.prototype.sort is stable and the input is already in that order.
  */
-export function sortWishlist(items: WishlistItem[], { key, direction }: SortMode): WishlistItem[] {
+export function sortWishlist(items: StoreGame[], { key, direction }: SortMode): StoreGame[] {
   if (key === 'custom') return items
   const sign = direction === 'asc' ? 1 : -1
   return [...items].sort((a, b) => {

@@ -8,23 +8,28 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useRefreshPrices, useRemoveFromWishlist, useReorderWishlist, useWishlist } from '../hooks/useGames'
+import { useCallback, useState } from 'react'
+import { useInsights, type WishlistState } from '../hooks/useGames'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
 import { useViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
+import { salesFirst } from '../lib/wishlist'
 import { RefreshIcon } from './icons'
+import { FreeGamesCheckbox } from './FreeGamesCheckbox'
+import { LoadMore } from './LoadMore'
 import { SortControl } from './SortControl'
 import { ViewToggle } from './ViewToggle'
 import { WishlistCard } from './WishlistCard'
 import { CompactHeader, WishlistRow } from './WishlistRow'
 
-export function Wishlist() {
-  const wishlist = useWishlist()
+/** Games shown at first, and added each time the user reaches the end of the list. */
+const PAGE_SIZE = 10
+
+export function Wishlist({ wishlist }: { wishlist: WishlistState }) {
   const [viewMode, setViewMode] = useViewMode()
   const [sort, setSort] = useSortMode()
-  const remove = useRemoveFromWishlist()
-  const reorder = useReorderWishlist()
-  const refresh = useRefreshPrices()
+  // Not remembered on purpose: free games stay hidden until asked for on each visit.
+  const [showFree, setShowFree] = useState(false)
 
   const sensors = useSensors(
     // A small drag distance keeps plain clicks on the handle from starting a drag.
@@ -32,56 +37,81 @@ export function Wishlist() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
-  const items = wishlist.data ?? []
-  const displayed = sortWishlist(items, sort)
-  const ids = displayed.map((i) => i.game.appId)
+  const { games, error, isRefreshing } = wishlist
+  const [shownCount, setShownCount] = useState(PAGE_SIZE)
+  const showMore = useCallback(() => setShownCount((count) => count + PAGE_SIZE), [])
+  // Sort the whole wishlist, not just the games on screen, so nothing better is hidden further down.
+  const sorted = sortWishlist(games, sort)
+  const free = sorted.filter((game) => game.isFree)
+  const paid = salesFirst(sorted.filter((game) => !game.isFree))
+  // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
+  const listed = showFree ? [...free, ...paid] : paid
+  const displayed = useInsights(listed.slice(0, shownCount))
   // Dragging only makes sense in custom order; when sorted by price or discount, the sort decides.
   const canDrag = sort.key === 'custom'
 
-  const lastUpdated = items
-    .map((i) => i.game.priceUpdatedAt)
-    .filter((d): d is string => d !== null)
+  const lastUpdated = games
+    .map((i) => i.fetchedAt)
     .sort()
     .at(0)
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     if (!canDrag || !over || active.id === over.id) return
+    // Includes hidden games, so they keep their place.
+    const ids = sorted.map((game) => game.appId)
     const from = ids.indexOf(Number(active.id))
     const to = ids.indexOf(Number(over.id))
-    reorder.mutate(arrayMove(ids, from, to))
+    wishlist.reorder(arrayMove(ids, from, to))
   }
-
-  const mutationError = remove.error ?? reorder.error ?? refresh.error
 
   return (
     <section aria-labelledby="wishlist-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="wishlist-heading" className="text-lg font-semibold text-slate-100">
-            Wishlist {items.length > 0 && <span className="text-slate-500">({items.length})</span>}
+            Wishlist {games.length > 0 && <span className="text-slate-500">({listed.length})</span>}
           </h2>
           {lastUpdated && <p className="text-xs text-slate-500">Prices updated {formatRelative(lastUpdated)}</p>}
         </div>
-        {items.length > 0 && (
+        {games.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <SortControl sort={sort} onChange={setSort} />
+            <SortControl
+              sort={sort}
+              onChange={(next) => {
+                setSort(next)
+                setShownCount(PAGE_SIZE)
+              }}
+            />
+            {free.length > 0 && (
+              <FreeGamesCheckbox
+                count={free.length}
+                checked={showFree}
+                onChange={(next) => {
+                  setShowFree(next)
+                  setShownCount(PAGE_SIZE)
+                }}
+              />
+            )}
             <ViewToggle mode={viewMode} onChange={setViewMode} />
             <button
               type="button"
-              onClick={() => refresh.mutate()}
-              disabled={refresh.isPending}
+              onClick={() => {
+                setShownCount(PAGE_SIZE)
+                wishlist.refresh()
+              }}
+              disabled={isRefreshing}
               className="inline-flex items-center gap-2 rounded-md border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-500 hover:text-slate-100 disabled:opacity-60"
             >
-              <RefreshIcon className={`size-4 ${refresh.isPending ? 'animate-spin' : ''}`} />
-              {refresh.isPending ? 'Refreshing…' : 'Refresh prices'}
+              <RefreshIcon className={`size-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              {isRefreshing ? 'Refreshing…' : 'Refresh prices'}
             </button>
           </div>
         )}
       </div>
 
-      {mutationError && (
+      {error && games.length > 0 && (
         <p role="alert" className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
-          {mutationError.message}
+          {error.message}
         </p>
       )}
 
@@ -91,31 +121,41 @@ export function Wishlist() {
             <li key={i} className="h-40 animate-pulse rounded-xl border border-slate-800 bg-slate-900" />
           ))}
         </ul>
-      ) : wishlist.isError ? (
+      ) : error && games.length === 0 ? (
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-200">
-          <p>{wishlist.error.message}</p>
-          <button type="button" onClick={() => wishlist.refetch()} className="mt-3 font-medium underline">
+          <p>{error.message}</p>
+          <button type="button" onClick={() => wishlist.refresh()} className="mt-3 font-medium underline">
             Try again
           </button>
         </div>
-      ) : items.length === 0 ? (
+      ) : games.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-700 px-6 py-12 text-center">
-          <p className="font-medium text-slate-300">Your wishlist is empty</p>
-          <p className="mt-1 text-sm text-slate-500">Search for a game above to start tracking its price.</p>
+          <p className="font-medium text-slate-300">
+            {wishlist.isSteamListEmpty ? "Steam didn't return any games" : 'Your wishlist is empty'}
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            {wishlist.isSteamListEmpty
+              ? 'Your wishlist is empty or private. If it has games, set Game details to Public in your Steam privacy settings, then reload.'
+              : 'Search for a game above to start tracking its price.'}
+          </p>
         </div>
+      ) : listed.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-slate-700 px-6 py-12 text-center text-sm text-slate-400">
+          Every game here is free. Tick "Show free games" to see them.
+        </p>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={ids} strategy={verticalListSortingStrategy} disabled={!canDrag}>
+          <SortableContext items={displayed.map((game) => game.appId)} strategy={verticalListSortingStrategy} disabled={!canDrag}>
             {viewMode === 'compact' ? (
               <div className="overflow-hidden rounded-xl border border-slate-800">
                 <CompactHeader />
                 <ul className="divide-y divide-slate-800">
                   {displayed.map((item) => (
                     <WishlistRow
-                      key={item.game.appId}
-                      game={item.game}
+                      key={item.appId}
+                      game={item}
                       canDrag={canDrag}
-                      onRemove={() => remove.mutate(item.game.appId)}
+                      onRemove={() => wishlist.remove(item.appId)}
                     />
                   ))}
                 </ul>
@@ -124,10 +164,10 @@ export function Wishlist() {
               <ul className="flex flex-col gap-2">
                 {displayed.map((item) => (
                   <WishlistCard
-                    key={item.game.appId}
-                    game={item.game}
+                    key={item.appId}
+                    game={item}
                     canDrag={canDrag}
-                    onRemove={() => remove.mutate(item.game.appId)}
+                    onRemove={() => wishlist.remove(item.appId)}
                   />
                 ))}
               </ul>
@@ -135,6 +175,8 @@ export function Wishlist() {
           </SortableContext>
         </DndContext>
       )}
+
+      {displayed.length < listed.length && <LoadMore shown={displayed.length} total={listed.length} onLoadMore={showMore} />}
     </section>
   )
 }

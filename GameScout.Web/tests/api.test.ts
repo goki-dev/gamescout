@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict'
+import { afterEach, beforeEach, test } from 'node:test'
+import { GET as games } from '../api/games.js'
+import { GET as history } from '../api/history.js'
+import { GET as search } from '../api/search.js'
+import { GET as wishlist } from '../api/wishlist.js'
+
+const HADES = '018d937f-07fc-72ed-8517-d8e24cb1eb22'
+const realFetch = globalThis.fetch
+let calls: { url: URL; init?: RequestInit }[] = []
+
+function mockFetch(routes: Record<string, unknown>) {
+  globalThis.fetch = (async (input: string, init?: RequestInit) => {
+    const url = new URL(input)
+    calls.push({ url, init })
+    const body = routes[url.pathname]
+    return body instanceof Response ? body : Response.json(body ?? null, { status: body === undefined ? 404 : 200 })
+  }) as typeof fetch
+}
+const request = (path: string) => new Request(`https://x.test/api/${path}`, { headers: { 'x-vercel-ip-country': 'PH' } })
+
+beforeEach(() => {
+  calls = []
+  process.env.ITAD_API_KEY = 'secret'
+})
+afterEach(() => {
+  globalThis.fetch = realFetch
+})
+
+test('wishlist: returns games, and an empty list for private wishlists', async () => {
+  mockFetch({ '/IWishlistService/GetWishlist/v1/': { response: { items: [{ appid: 570, priority: 1, date_added: 1700000000 }] } } })
+  const response = await wishlist(request('wishlist?steamid=76561197960287930'))
+  assert.deepEqual(await response.json(), [{ appId: 570, priority: 1, addedAt: '2023-11-14T22:13:20.000Z' }])
+  assert.equal(response.headers.get('cache-control'), 'private, no-store')
+
+  mockFetch({ '/IWishlistService/GetWishlist/v1/': { response: {} } })
+  assert.deepEqual(await (await wishlist(request('wishlist?steamid=76561197960287930'))).json(), [])
+})
+
+test('invalid input is refused without calling anyone', async () => {
+  mockFetch({})
+  assert.equal((await wishlist(request('wishlist?steamid=1&x=2'))).status, 400)
+  assert.equal((await games(request('games?appids=1,abc'))).status, 400)
+  assert.equal((await games(request('games'))).status, 400)
+  assert.equal((await games(request(`games?appids=${Array(51).fill(1).join()}`))).status, 400)
+  assert.equal((await history(request('history?id=../x'))).status, 400)
+  assert.equal(calls.length, 0)
+})
+
+const steamItems = {
+  response: {
+    store_items: [
+      {
+        appid: 1145350,
+        name: 'Hades II',
+        assets: { asset_url_format: 'steam/apps/1145350/${FILENAME}?t=1', header: 'abc/header.jpg' },
+        release: { steam_release_date: 1758816089 },
+        best_purchase_option: { discount_pct: 20, active_discounts: [{ discount_end_date: 1797530400 }] },
+        purchase_options: [
+          { bundleid: 61368, purchase_option_name: 'Hades + Hades II', formatted_final_price: '₱2,110.50', discount_pct: 30 },
+        ],
+      },
+      { appid: 570, name: 'Dota 2', is_free: true },
+    ],
+  },
+}
+
+test('games: combines Steam details with ITAD prices for the visitor’s country', async () => {
+  mockFetch({
+    '/IStoreBrowseService/GetItems/v1/': steamItems,
+    '/lookup/id/shop/61/v1': { 'app/1145350': HADES, 'app/570': null, 'app/99': null },
+    '/games/prices/v3': [
+      {
+        id: HADES,
+        deals: [{ shop: { id: 61 }, price: { amount: 728, currency: 'PHP' }, regular: { amount: 910 }, cut: 20, expiry: null }],
+      },
+    ],
+  })
+  const [hades, dota, unknown] = await (await games(request('games?appids=1145350,570,99'))).json()
+
+  assert.equal(hades.name, 'Hades II')
+  assert.equal(hades.headerImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/abc/header.jpg?t=1')
+  assert.equal(hades.releaseDate, 'Sep 25, 2025')
+  assert.deepEqual(hades.price, { currency: 'PHP', finalCents: 72800, initialCents: 91000, discountPercent: 20 })
+  assert.equal(hades.saleEndsAt, '2026-12-17T18:00:00.000Z')
+  assert.equal(hades.bundleDeal.priceText, '₱2,110.50')
+  assert.deepEqual([dota.isFree, dota.price], [true, null])
+  assert.equal(unknown.name, 'App 99')
+
+  const prices = calls.find((c) => c.url.pathname === '/games/prices/v3')
+  assert.equal(prices?.url.searchParams.get('country'), 'PH')
+  assert.equal(prices?.init?.body, JSON.stringify([HADES]))
+})
+
+test('games: a regular price of 0 means free, but a giveaway keeps its price', async () => {
+  const OTHER = HADES.replace('018d', '018e')
+  const deal = (amount: number, regular: number, cut: number) => [
+    { shop: { id: 61 }, price: { amount, currency: 'PHP' }, regular: { amount: regular }, cut, expiry: null },
+  ]
+  mockFetch({
+    '/IStoreBrowseService/GetItems/v1/': { response: {} },
+    '/lookup/id/shop/61/v1': { 'app/1': HADES, 'app/2': OTHER },
+    '/games/prices/v3': [
+      { id: HADES, deals: deal(0, 0, 0) },
+      { id: OTHER, deals: deal(0, 500, 100) },
+    ],
+  })
+  const [free, giveaway] = await (await games(request('games?appids=1,2'))).json()
+  assert.deepEqual([free.isFree, free.price], [true, null])
+  assert.deepEqual([giveaway.isFree, giveaway.price.discountPercent], [false, 100])
+})
+
+test('history: sorted, oldest first', async () => {
+  const entry = (timestamp: string, amount: number) => ({ timestamp, deal: { price: { amount, currency: 'PHP' } } })
+  mockFetch({ '/games/history/v2': [entry('2026-05-01T17:00:00Z', 455), entry('2025-01-01T18:00:00+01:00', 910.5), { timestamp: 'x', deal: null }] })
+  assert.deepEqual(await (await history(request(`history?id=${HADES}`))).json(), [
+    { at: '2025-01-01T17:00:00.000Z', priceCents: 91050, currency: 'PHP' },
+    { at: '2026-05-01T17:00:00.000Z', priceCents: 45500, currency: 'PHP' },
+  ])
+})
+
+test('search: skips non-games and works out the discount', async () => {
+  mockFetch({
+    '/api/storesearch/': {
+      items: [
+        { type: 'app', id: 1, name: 'A', price: { currency: 'PHP', initial: 1000, final: 250 } },
+        { type: 'sub', id: 2, name: 'B' },
+      ],
+    },
+  })
+  const results = await (await search(request('search?q=ab'))).json()
+  assert.equal(results.length, 1)
+  assert.equal(results[0].price.discountPercent, 75)
+})
+
+test('errors are readable and never include the key', async (t) => {
+  const log = t.mock.method(console, 'error', () => {})
+  mockFetch({ '/games/history/v2': new Response('no', { status: 403 }) })
+  const denied = await history(request(`history?id=${HADES}`))
+  assert.deepEqual([denied.status, await denied.json()], [502, { error: 'IsThereAnyDeal returned an error (403).' }])
+  assert.ok(!JSON.stringify(log.mock.calls.map((c) => c.arguments)).includes('secret'))
+
+  mockFetch({ '/games/history/v2': Response.json({ reason_phrase: 'Bad key secret' }, { status: 403 }) })
+  assert.deepEqual(await (await history(request(`history?id=${HADES}`))).json(), {
+    error: 'IsThereAnyDeal returned an error (403: Bad key [key]).',
+  })
+
+  mockFetch({ '/games/history/v2': new Response('', { status: 429 }) })
+  assert.equal((await history(request(`history?id=${HADES}`))).status, 429)
+
+  delete process.env.ITAD_API_KEY
+  assert.deepEqual(await (await history(request(`history?id=${HADES}`))).json(), { error: 'ITAD_API_KEY is not set on the server.' })
+})

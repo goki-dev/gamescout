@@ -1,0 +1,95 @@
+# GameScout roadmap
+
+The plan for GameScout, written for me and for coding agents. Work **one phase at a time**: finish it, run the checks, summarize what changed, and stop for review before the next one.
+
+This replaces the earlier plan (ASP.NET API on Render, Neon Postgres, a scheduled GitHub Actions refresh), changed on 17 December 2026. The old version is in this file's Git history.
+
+## What GameScout is
+
+A website that shows a Steam wishlist and says whether each sale is worth buying, based on price history: all-time low, 12-month low and 6-month low. Anyone can use it by entering their Steam ID.
+
+## How it works
+
+```
+Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, names, images, bundles, search
+        <── results ──                 ──> ITAD    current prices and price history
+```
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Website | Vercel | React app in `GameScout.Web/src` |
+| Functions | Vercel | Plain JavaScript in `GameScout.Web/api` |
+| User data | The visitor's browser | Steam ID, and added, removed and reordered games |
+| Prices and verdicts | The visitor's browser | Kept until 10:05 AM Pacific, just after Steam's daily price change |
+| Code and CI | GitHub | Vercel deploys through its GitHub connection |
+
+### Decisions, and why
+
+- **The server stores nothing.** No database, and no user or game data in the repo. ITAD already keeps the price history.
+- **Functions are needed** because Steam blocks calls from other websites' pages and the ITAD key must stay secret. GitHub Pages can't run them, and GitHub Actions can't answer a visitor.
+- **Prices come from ITAD, wishlists from Steam.** ITAD doesn't accept Steam IDs. Taking current prices and history from one source keeps them in the same currency.
+- **No Steam login yet.** GameScout only reads public wishlists, so a Steam ID is enough.
+- **Prices follow the visitor's country**, and the Philippines when it's unknown.
+
+### Limits to remember
+
+- Wishlists only load when **Game details** is Public on Steam. Private and empty wishlists look the same.
+- ITAD allows 1,000 requests per 5 minutes by default, shared by every visitor. History takes one request per game.
+- Changes made in GameScout stay in that browser and don't change the Steam wishlist.
+- Vercel's free plan is for non-commercial use.
+
+## Ground rules
+
+- Never commit secrets. The ITAD key goes in `.env.local` locally and in Vercel's environment variables. Never give it a name starting with `VITE_`, which would publish it.
+- Check all input in the functions, and never return or log the key.
+- Keep pure logic in `src/lib` and test it in `tests`.
+- Before finishing a phase, run in `GameScout.Web`: `npm run lint`, `npm run build`, `npm test`.
+- If this file and the code disagree, trust the code, say so and propose a fix.
+- Keep everything free. Ask before adding a service that needs a credit card.
+
+## Phases
+
+### Phase 1: Vercel version (works locally, not yet deployed)
+
+- [x] Enter a Steam ID and load the wishlist
+- [x] Prices, history and verdicts from ITAD
+- [x] Prices kept in the browser until Steam's next daily update
+- [x] Search, add, remove and reorder
+- [x] Try it locally with a real Steam ID and ITAD key, and check that prices are in pesos
+- [ ] Deploy to Vercel and confirm the live site works
+
+### Phase 2: Remove the old version (done)
+
+- [x] Delete the ASP.NET API, its tests and the Docker and .NET tool files
+- [x] Remove the API and Docker jobs from CI
+- [x] Rewrite the main README for the new version
+
+### Phase 3: Easier ways to find your wishlist
+
+- [ ] Accept custom profile names (`/id/name`) using Steam's `ResolveVanityURL`. Needs a free Steam Web API key.
+- [ ] Show the avatar and name with "Is this you?"
+
+Steam has no official search by display name, so that isn't planned.
+
+### Phase 4: Price history chart
+
+- [ ] Step-line chart of a game's price, with the all-time, 12-month and 6-month lows marked
+- [ ] Load it only when opened. `/api/history` already returns the data.
+- [ ] Include a text summary for screen readers
+
+### Phase 5: Steam login (optional)
+
+Saves people from finding their Steam ID, but doesn't open private wishlists. Steam uses OpenID 2.0: a function must confirm each reply with Steam, accept only replies meant for this site, and use each one once.
+
+### Later: needs a database, ask first
+
+These don't fit "the server stores nothing", so each needs a new decision:
+
+- **Discord or email alerts:** need saved settings and a scheduled job.
+- **Wishlists synced between devices:** need Steam login and saved wishlists.
+
+### Other ideas
+
+- Buy score
+- Dashboard of the best deals and sales ending soon
+- A region picker
