@@ -16,7 +16,8 @@ interface WishlistCardProps {
   game: GameDetails
   /** False while the list is sorted by price or discount. */
   canDrag: boolean
-  onRemove: () => void
+  /** Leave out when games can't be removed, as in the top sales. */
+  onRemove?: () => void
   /** The large card for the first deal in the list. */
   featured?: boolean
 }
@@ -82,14 +83,16 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
           <GripIcon />
         </button>
       )}
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`Remove ${game.name} from wishlist`}
-        className="absolute right-2 top-2 rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 hover:text-rose-300"
-      >
-        <XIcon />
-      </button>
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${game.name} from wishlist`}
+          className="absolute right-2 top-2 rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 hover:text-rose-300"
+        >
+          <XIcon />
+        </button>
+      )}
 
       <VerdictBanner verdict={verdict} large={featured} />
 

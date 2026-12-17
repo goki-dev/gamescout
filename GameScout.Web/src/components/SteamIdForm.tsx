@@ -13,38 +13,35 @@ export function SteamIdForm({ onSubmit }: { onSubmit: (steamId: string) => void 
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mx-auto flex w-full max-w-lg flex-col gap-3 rounded-xl border border-ink-800 bg-ink-900 p-6">
-      <label htmlFor="steam-id" className="text-lg font-semibold text-ink-100">
-        Enter your Steam ID or friend code
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 p-4">
+      <label htmlFor="steam-id" className="font-semibold text-ink-100">
+        Steam ID or friend code
       </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          id="steam-id"
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value)
-            setInvalid(false)
-          }}
-          placeholder="Steam ID or friend code"
-          autoComplete="off"
-          spellCheck={false}
-          aria-invalid={invalid}
-          aria-describedby="steam-id-help"
-          className="min-w-0 flex-1 rounded-md border border-ink-700 bg-ink-950 px-3 py-2 text-ink-100 placeholder:text-ink-500 focus:border-gold-400/70 focus:outline-none"
-        />
-        <button type="submit" className="rounded-md bg-gold-500 px-4 py-2 font-semibold text-ink-950 hover:bg-gold-400">
-          Show my wishlist
-        </button>
-      </div>
+      <input
+        id="steam-id"
+        autoFocus
+        value={value}
+        onChange={(e) => {
+          setValue(e.target.value)
+          setInvalid(false)
+        }}
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={invalid}
+        aria-describedby="steam-id-help"
+        className="w-full rounded-md border border-ink-700 bg-ink-950 px-3 py-2 text-ink-100 focus:border-gold-400/70 focus:outline-none"
+      />
       {invalid && (
         <p role="alert" className="text-sm text-rose-300">
           That isn't a Steam ID or friend code. A Steam ID has 17 digits, and a friend code has up to 10.
         </p>
       )}
-      <p id="steam-id-help" className="text-sm text-ink-400">
-        Your friend code is in Steam under Friends → Add a Friend. Your Steam ID is under your account name → Account
-        details. In your Steam privacy settings, Game details must be Public. GameScout only remembers your ID in this
-        browser.
+      <button type="submit" className="rounded-md bg-gold-500 px-4 py-2 font-semibold text-ink-950 hover:bg-gold-400">
+        Show my wishlist
+      </button>
+      <p id="steam-id-help" className="text-xs leading-relaxed text-ink-400">
+        Find your friend code in Steam under Friends, then Add a Friend. Game details must be Public in your Steam
+        privacy settings. GameScout only remembers your ID in this browser.
       </p>
     </form>
   )

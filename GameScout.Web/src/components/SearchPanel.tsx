@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { GameSearchResult } from '../api/types'
+import { useClickOutside } from '../hooks/useClickOutside'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { MIN_QUERY_LENGTH, useGameSearch } from '../hooks/useGames'
 import { CheckIcon, PlusIcon, SearchIcon } from './icons'
@@ -7,24 +8,19 @@ import { PriceTag } from './PriceTag'
 
 interface SearchPanelProps {
   wishlistIds: number[]
+  /** Shown next to games that are already on it, e.g. "wishlist". */
+  listName: string
   onAdd: (appId: number) => void
 }
 
-export function SearchPanel({ wishlistIds, onAdd }: SearchPanelProps) {
+export function SearchPanel({ wishlistIds, listName, onAdd }: SearchPanelProps) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const debounced = useDebouncedValue(query, 300)
   const search = useGameSearch(debounced)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  // Close the results when clicking anywhere else.
-  useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [])
+  useClickOutside(containerRef, useCallback(() => setOpen(false), []))
 
   const showResults = open && debounced.trim().length >= MIN_QUERY_LENGTH
   const results = search.data ?? []
@@ -62,6 +58,7 @@ export function SearchPanel({ wishlistIds, onAdd }: SearchPanelProps) {
                 <SearchResultRow
                   key={game.appId}
                   game={game}
+                  listName={listName}
                   isOnWishlist={wishlistIds.includes(game.appId)}
                   onAdd={() => onAdd(game.appId)}
                 />
@@ -76,11 +73,12 @@ export function SearchPanel({ wishlistIds, onAdd }: SearchPanelProps) {
 
 interface SearchResultRowProps {
   game: GameSearchResult
+  listName: string
   isOnWishlist: boolean
   onAdd: () => void
 }
 
-function SearchResultRow({ game, isOnWishlist, onAdd }: SearchResultRowProps) {
+function SearchResultRow({ game, listName, isOnWishlist, onAdd }: SearchResultRowProps) {
   return (
     <li className="flex items-center gap-3 px-3 py-2.5">
       {game.imageUrl ? (
@@ -96,7 +94,7 @@ function SearchResultRow({ game, isOnWishlist, onAdd }: SearchResultRowProps) {
       </div>
       {isOnWishlist ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-gold-300">
-          <CheckIcon /> On wishlist
+          <CheckIcon /> On {listName}
         </span>
       ) : (
         <button

@@ -10,6 +10,11 @@ export interface LocalChanges {
 
 export const NO_CHANGES: LocalChanges = { added: [], removed: [], order: [] }
 
+/** Adds the games a visitor picked before entering their Steam ID. */
+export function addGuestGames(changes: LocalChanges, guest: LocalChanges): LocalChanges {
+  return guest.added.reduce(addGame, changes)
+}
+
 /** App ids to show, in display order. */
 export function mergeWishlist(steam: SteamWishlistItem[], { added, removed, order }: LocalChanges): number[] {
   const rank = (item: SteamWishlistItem) => item.priority || Infinity

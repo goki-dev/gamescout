@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
 import { GET as games } from '../api/games.js'
 import { GET as history } from '../api/history.js'
+import { GET as profile } from '../api/profile.js'
 import { GET as search } from '../api/search.js'
+import { GET as topSales } from '../api/topsales.js'
 import { GET as wishlist } from '../api/wishlist.js'
 
 const HADES = '018d937f-07fc-72ed-8517-d8e24cb1eb22'
@@ -40,6 +42,7 @@ test('wishlist: returns games, and an empty list for private wishlists', async (
 test('invalid input is refused without calling anyone', async () => {
   mockFetch({})
   assert.equal((await wishlist(request('wishlist?steamid=1&x=2'))).status, 400)
+  assert.equal((await profile(request('profile?steamid=../x'))).status, 400)
   assert.equal((await games(request('games?appids=1,abc'))).status, 400)
   assert.equal((await games(request('games'))).status, 400)
   assert.equal((await games(request(`games?appids=${Array(51).fill(1).join()}`))).status, 400)
@@ -118,6 +121,31 @@ test('history: sorted, oldest first', async () => {
     { at: '2025-01-01T17:00:00.000Z', priceCents: 91050, currency: 'PHP', discountPercent: 0 },
     { at: '2026-05-01T17:00:00.000Z', priceCents: 45500, currency: 'PHP', discountPercent: 50 },
   ])
+})
+
+test('profile: returns only the name and avatar', async () => {
+  const page = `<?xml version="1.0"?><profile><steamID64>76561197960287930</steamID64><steamID><![CDATA[Tom & <Jerry>]]></steamID>
+    <avatarIcon><![CDATA[https://avatars.test/a.jpg]]></avatarIcon><avatarMedium><![CDATA[https://avatars.test/a_medium.jpg]]></avatarMedium>
+    <realname><![CDATA[Private Person]]></realname></profile>`
+  const path = '/profiles/76561197960287930/'
+  mockFetch({ [path]: new Response(page) })
+  assert.deepEqual(await (await profile(request('profile?steamid=76561197960287930'))).json(), {
+    name: 'Tom & <Jerry>',
+    avatarUrl: 'https://avatars.test/a_medium.jpg',
+  })
+
+  mockFetch({ [path]: new Response('<html><title>Steam Community :: Error</title></html>') })
+  assert.equal((await profile(request('profile?steamid=76561197960287930'))).status, 404)
+})
+
+test('top sales: reads app ids from images, skips packages and asks for at most 50', async () => {
+  const logo = (path: string) => ({ name: 'x', logo: `https://shared.test/store_item_assets/steam/${path}/abc/capsule_sm_120.jpg?t=1` })
+  const many = Array.from({ length: 60 }, (_, i) => logo(`apps/${i + 100}`))
+  mockFetch({ '/search/results/': { items: [logo('apps/3240220'), logo('subs/1150220'), logo('apps/3240220'), {}, ...many] } })
+  const ids = await (await topSales(request('topsales'))).json()
+  assert.deepEqual(ids.slice(0, 2), [3240220, 100])
+  assert.equal(ids.length, 50)
+  assert.equal(calls[0].url.searchParams.get('cc'), 'PH')
 })
 
 test('search: skips non-games and works out the discount', async () => {

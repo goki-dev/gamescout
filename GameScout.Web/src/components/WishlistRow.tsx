@@ -53,7 +53,8 @@ interface WishlistRowProps {
   game: GameDetails
   /** False while the list is sorted by price or discount. */
   canDrag: boolean
-  onRemove: () => void
+  /** Leave out when games can't be removed, as in the top sales. */
+  onRemove?: () => void
 }
 
 export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
@@ -126,14 +127,18 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`Remove ${game.name} from wishlist`}
-        className="rounded p-1 text-ink-600 hover:bg-ink-800 hover:text-rose-300"
-      >
-        <XIcon />
-      </button>
+      {onRemove ? (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${game.name} from wishlist`}
+          className="rounded p-1 text-ink-600 hover:bg-ink-800 hover:text-rose-300"
+        >
+          <XIcon />
+        </button>
+      ) : (
+        <span />
+      )}
     </li>
   )
 }

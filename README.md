@@ -1,12 +1,13 @@
 # GameScout
 
-Know when a Steam sale is actually worth it. Enter your Steam ID, and GameScout shows your wishlist with current prices, all-time, 12-month and 6-month lows, and a verdict for each game.
+Know when a Steam sale is actually worth it. Add your Steam ID or friend code, and GameScout shows your wishlist with current prices, all-time, 12-month and 6-month lows, and a verdict for each game.
 
 Your Steam **Game details** must be set to Public.
 
 ## Features
 
-- Loads your Steam wishlist from your Steam ID
+- Loads your Steam wishlist from your Steam ID, with your Steam name and avatar
+- Shows Steam's best-selling games on sale when there's no Steam ID
 - Current prices, discounts, sale end dates and bundle deals
 - Price history and buy verdicts
 - Steam game search, plus adding, removing and reordering games (saved in your browser)
@@ -23,7 +24,7 @@ Your Steam **Game details** must be set to Public.
 | Scouting… | Less than 30 days of price history. |
 | Free loot | Free to play. |
 | Off the shelves | No current Steam price found. |
-| No verdict | The price history didn't load. Refresh prices to try again. |
+| No verdict | The price history didn't load. Reload the page to try again. |
 
 ## Tech stack
 
@@ -31,7 +32,7 @@ Your Steam **Game details** must be set to Public.
 - Vercel functions
 - Data from Steam and [IsThereAnyDeal](https://isthereanydeal.com)
 
-There is no database. Your Steam ID, wishlist changes and prices stay in your browser.
+There is no database. Your Steam ID, name, wishlist changes and prices stay in your browser.
 
 ## Run and deploy
 

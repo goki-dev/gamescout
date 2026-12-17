@@ -1,12 +1,12 @@
-import { keepPreviousData, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api/client'
 import type { GameDetails, PriceInsights, Recommendation, StoreGame } from '../api/types'
 import { calculateInsights } from '../lib/insights'
 import { limitConcurrency } from '../lib/limitConcurrency'
-import { cachedGames, cacheGames, cacheInsights, clearPriceCache, nextPriceUpdate } from '../lib/priceCache'
+import { cachedGames, cacheGames, cacheInsights, nextPriceUpdate } from '../lib/priceCache'
 import { load, save } from '../lib/storage'
-import { addGame, type LocalChanges, mergeWishlist, NO_CHANGES, removeGame } from '../lib/wishlist'
+import { addGame, addGuestGames, type LocalChanges, mergeWishlist, NO_CHANGES, removeGame } from '../lib/wishlist'
 
 export const MIN_QUERY_LENGTH = 2
 
@@ -62,17 +62,27 @@ function withoutInsights(recommendation: Recommendation): PriceInsights {
   }
 }
 const CHECKING = withoutInsights({ verdict: 'Checking', reason: 'Checking the price history…' })
-const FAILED = withoutInsights({ verdict: 'Failed', reason: "Couldn't load the price history. Refresh prices to try again." })
+const FAILED = withoutInsights({ verdict: 'Failed', reason: "Couldn't load the price history. Reload the page to try again." })
 
-/** Added, removed and reordered games, remembered in this browser per Steam ID. */
-function useLocalChanges(steamId: string) {
-  const key = `gamescout.wishlist.${steamId}`
-  const [changes, setChanges] = useState<LocalChanges>(() => ({ ...NO_CHANGES, ...(load(key) as LocalChanges | null) }))
+const changesKey = (steamId: string | null) => `gamescout.wishlist.${steamId ?? 'guest'}`
+const loadChanges = (steamId: string | null): LocalChanges => ({ ...NO_CHANGES, ...(load(changesKey(steamId)) as LocalChanges | null) })
+
+/** Added, removed and reordered games, remembered in this browser per Steam ID, or for a visitor without one. */
+function useLocalChanges(steamId: string | null) {
+  const [changes, setChanges] = useState(() => loadChanges(steamId))
   const update = (next: LocalChanges) => {
     setChanges(next)
-    save(key, next)
+    save(changesKey(steamId), next)
   }
   return [changes, update] as const
+}
+
+/** Moves the visitor's own list into the wishlist of the Steam ID they just entered. */
+export function moveGuestGames(steamId: string) {
+  const guest = loadChanges(null)
+  if (guest.added.length === 0) return
+  save(changesKey(steamId), addGuestGames(loadChanges(steamId), guest))
+  save(changesKey(null), null)
 }
 
 /**
@@ -93,49 +103,65 @@ export function useInsights(games: StoreGame[]): GameDetails[] {
   }))
 }
 
-/** The user's whole Steam wishlist with local changes and prices. */
-export function useWishlist(steamId: string) {
-  const queryClient = useQueryClient()
-  const [changes, setChanges] = useLocalChanges(steamId)
-  const [isRefreshing, setIsRefreshing] = useState(false)
+/** What GameList shows. */
+export interface GameListState {
+  /** In display order. Games still loading are left out. */
+  games: StoreGame[]
+  appIds: number[]
+  isPending: boolean
+  error: Error | null
+  retry: () => void
+}
 
-  const steam = useQuery({ queryKey: ['wishlist', steamId], queryFn: () => api.getWishlist(steamId) })
-  const appIds = steam.data ? mergeWishlist(steam.data, changes) : []
-
+/** Prices for a list of games. `source` is the query that the app ids came from; null when there isn't one. */
+function useGameList(appIds: number[], source: { isPending: boolean; error: Error | null; refetch: () => void } | null): GameListState {
   // Sorted, so dragging a game doesn't count as a different list.
   const gameIds = [...appIds].sort((a, b) => a - b)
-  const games = useQuery({
+  const prices = useQuery({
     queryKey: ['games', gameIds],
     queryFn: () => fetchGames(gameIds),
     enabled: appIds.length > 0,
     staleTime: ({ state }) => nextPriceUpdate(state.dataUpdatedAt) - state.dataUpdatedAt,
     placeholderData: keepPreviousData,
   })
-
-  const byId = new Map(games.data?.map((game) => [game.appId, game]))
+  const byId = new Map(prices.data?.map((game) => [game.appId, game]))
 
   return {
     games: appIds.flatMap((id) => byId.get(id) ?? []),
     appIds,
-    isPending: steam.isPending || (appIds.length > 0 && games.isPending),
-    /** True when Steam returned nothing, which is also what a private wishlist looks like. */
-    isSteamListEmpty: steam.data?.length === 0,
-    error: steam.error ?? games.error,
-    isRefreshing,
-    add: (appId: number) => setChanges(addGame(changes, appId)),
-    remove: (appId: number) => setChanges(removeGame(changes, appId)),
-    reorder: (order: number[]) => setChanges({ ...changes, order }),
-    /** Ignores the saved prices and fetches everything again. */
-    refresh: async () => {
-      setIsRefreshing(true)
-      clearPriceCache()
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['wishlist', steamId] }),
-        queryClient.invalidateQueries({ queryKey: ['games'] }),
-      ])
-      setIsRefreshing(false)
+    isPending: (source?.isPending ?? false) || (appIds.length > 0 && prices.isPending),
+    error: source?.error ?? prices.error,
+    retry: () => {
+      if (source?.error) source.refetch()
+      else prices.refetch()
     },
   }
 }
 
-export type WishlistState = ReturnType<typeof useWishlist>
+/** The Steam wishlist with local changes, or just the games a visitor without a Steam ID added. */
+export function useWishlist(steamId: string | null) {
+  const [changes, setChanges] = useLocalChanges(steamId)
+  const steam = useQuery({
+    queryKey: ['wishlist', steamId],
+    queryFn: () => api.getWishlist(steamId!),
+    enabled: steamId !== null,
+  })
+  const appIds = steam.data || !steamId ? mergeWishlist(steam.data ?? [], changes) : []
+
+  return {
+    list: useGameList(appIds, steamId ? steam : null),
+    /** True when Steam returned nothing, which is also what a private wishlist looks like. */
+    isSteamListEmpty: steam.data?.length === 0,
+    add: (appId: number) => setChanges(addGame(changes, appId)),
+    remove: (appId: number) => setChanges(removeGame(changes, appId)),
+    reorder: (order: number[]) => setChanges({ ...changes, order }),
+  }
+}
+
+/** Steam's best-selling games that are on sale. */
+export function useTopSales(): GameListState {
+  const steam = useQuery({ queryKey: ['topsales'], queryFn: api.getTopSales, staleTime: 30 * 60_000 })
+  const list = useGameList(steam.data ?? [], steam)
+  // A sale can end between Steam's list and the price check.
+  return { ...list, games: list.games.filter((game) => (game.price?.discountPercent ?? 0) > 0) }
+}

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
 import { nextPriceUpdate } from '../src/lib/priceCache.ts'
 import { parseSteamId } from '../src/lib/steamId.ts'
-import { addGame, mergeWishlist, NO_CHANGES, removeGame, salesFirst } from '../src/lib/wishlist.ts'
+import { addGame, addGuestGames, mergeWishlist, NO_CHANGES, removeGame, salesFirst } from '../src/lib/wishlist.ts'
 
 const next = (iso: string) => new Date(nextPriceUpdate(Date.parse(iso))).toISOString()
 
@@ -70,4 +70,11 @@ test('limits how many calls run at once, also after an error', async () => {
   const results = await Promise.allSettled([0, 1, 2, 3, 4, 5, 6, 7].map((n) => run(n)))
   assert.equal(most, 3)
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 7)
+})
+
+test("a visitor's own games join the wishlist of the Steam ID they add", () => {
+  const guest = { added: [9, 2], removed: [5], order: [2, 9] }
+  const changes = addGuestGames({ added: [7], removed: [9], order: [] }, guest)
+  assert.deepEqual(changes, { added: [7, 9, 2], removed: [], order: [] })
+  assert.deepEqual(mergeWishlist(steam, changes), [3, 2, 4, 1, 7, 9])
 })

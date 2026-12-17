@@ -11,12 +11,11 @@ export interface SortMode {
 /** Cheapest first and biggest discount first are what you usually want. */
 export const DEFAULT_DIRECTION: Record<SortKey, SortDirection> = { custom: 'asc', price: 'asc', discount: 'desc' }
 
-const STORAGE_KEY = 'gamescout.sort'
 const DEFAULT_SORT: SortMode = { key: 'custom', direction: 'asc' }
 
-function load(): SortMode {
+function load(storageKey: string): SortMode {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+    const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
     if (['custom', 'price', 'discount'].includes(stored?.key) && ['asc', 'desc'].includes(stored?.direction)) {
       return stored as SortMode
     }
@@ -26,14 +25,14 @@ function load(): SortMode {
   return DEFAULT_SORT
 }
 
-/** The wishlist sort order, remembered in this browser. */
-export function useSortMode() {
-  const [sort, setSortState] = useState<SortMode>(load)
+/** A list's sort order, remembered in this browser under `storageKey`. */
+export function useSortMode(storageKey: string) {
+  const [sort, setSortState] = useState<SortMode>(() => load(storageKey))
 
   const setSort = (next: SortMode) => {
     setSortState(next)
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      localStorage.setItem(storageKey, JSON.stringify(next))
     } catch {
       // Storage unavailable (private mode); the choice just won't persist.
     }
