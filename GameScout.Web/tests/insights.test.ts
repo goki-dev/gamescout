@@ -36,18 +36,20 @@ test('lows for each window are separate', () => {
 })
 
 test('a new record low of at least 50% off is BuyNow, and stays so for the whole sale', () => {
-  const past = [at(400, 2000), at(200, 1000), at(190, 2000)]
+  const past = [at(400, 2000), sale(200, 1000, 50), at(190, 2000)]
   const { recommendation } = calc(500, 75, ...past)
   assert.equal(recommendation.verdict, 'BuyNow')
-  assert.equal(recommendation.reason, '75% off, a new record low. It was never below $10.00 before.')
+  assert.equal(recommendation.reason, '75% off, a new record low. Previous best: $10.00.')
   assert.equal(calc(500, 75, ...past, at(6, 500), at(1, 500)).recommendation.verdict, 'BuyNow')
-  assert.equal(calc(1000, 50, at(400, 2000)).recommendation.verdict, 'BuyNow') // first sale ever
+  const firstSale = calc(1000, 50, at(400, 2000)).recommendation
+  assert.deepEqual(firstSale, { verdict: 'BuyNow', reason: '50% off, a new record low.' })
 })
 
 test('matching the all-time low is EpicDeal', () => {
-  const { recommendation } = calc(500, 75, at(400, 2000), at(200, 500), at(190, 2000), at(6, 500))
+  const past = [at(600, 500), at(590, 2000), at(400, 500), at(390, 2000), at(200, 500), at(190, 2000)]
+  const { recommendation } = calc(500, 75, ...past, at(6, 500))
   assert.equal(recommendation.verdict, 'EpicDeal')
-  assert.equal(recommendation.reason, '75% off, matching its lowest price ever.')
+  assert.equal(recommendation.reason, '75% off, matching its record low. Also this price in May 2026 and Nov 2025.')
 })
 
 test('a new record low under 50% off is EpicDeal', () => {

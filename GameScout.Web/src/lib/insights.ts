@@ -43,7 +43,7 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
     lastSale: findLastSale(points),
     historyStartsAt,
     hasLimitedHistory,
-    recommendation: recommend({ isFree, price }, allTimeLow, low12Months, lowBeforeNow(points), historyStartsAt, hasLimitedHistory),
+    recommendation: recommend({ isFree, price }, allTimeLow, low12Months, points, hasLimitedHistory),
   }
 }
 
@@ -99,6 +99,15 @@ function lowBeforeNow(sortedPoints: PricePoint[]): number | null {
   return lastOther === -1 ? null : Math.min(...sortedPoints.slice(0, lastOther + 1).map((p) => p.priceCents))
 }
 
+/** When the price dropped to `priceCents` before the current time it did, latest first. */
+function earlierDatesAt(priceCents: number, sortedPoints: PricePoint[]): string[] {
+  return sortedPoints
+    .filter((p, i) => p.priceCents === priceCents && sortedPoints[i - 1]?.priceCents !== priceCents)
+    .map((p) => p.at)
+    .reverse()
+    .slice(1)
+}
+
 /** Same day N months earlier, or that month's last day when it's shorter. */
 function monthsBefore(date: Date, months: number): Date {
   const result = new Date(date)
@@ -111,8 +120,7 @@ function recommend(
   { isFree, price }: CurrentPrice,
   allTime: PriceLow | null,
   low12: PriceLow | null,
-  previousLow: number | null,
-  historyStartsAt: string | null,
+  points: PricePoint[],
   limited: boolean,
 ): Recommendation {
   // Wording matches the gamer-style badges (Legendary drop, Epic drop, Save your gold, ...).
@@ -126,7 +134,7 @@ function recommend(
   const month = (iso: string) => date(iso, { month: 'short', year: 'numeric' })
 
   if (limited) {
-    const since = historyStartsAt ? date(historyStartsAt, { month: 'short', day: 'numeric' }) : 'today'
+    const since = points[0] ? date(points[0].at, { month: 'short', day: 'numeric' }) : 'today'
     return {
       verdict: 'NotEnoughData',
       reason:
@@ -140,11 +148,18 @@ function recommend(
     if (discount <= 0) {
       return { verdict: 'NeverDiscounted', reason: "Full price, and it's never sold for less. No sale to wait for yet." }
     }
+    const previousLow = lowBeforeNow(points)
     if (previousLow === null || current >= previousLow) {
-      return { verdict: 'EpicDeal', reason: `${discount}% off, matching its lowest price ever.` }
+      const months = [...new Set(earlierDatesAt(current, points).map(month))]
+      const also = months.length > 0 ? ` Also this price in ${months.slice(0, 2).join(' and ')}.` : ''
+      return { verdict: 'EpicDeal', reason: `${discount}% off, matching its record low.${also}` }
     }
-    const record = `${discount}% off, a new record low. It was never below ${money(previousLow)} before.`
-    return { verdict: discount >= LEGENDARY_DISCOUNT ? 'BuyNow' : 'EpicDeal', reason: record }
+    // On a first sale, the previous best is just the full price, which says nothing.
+    const previous = findLastSale(points) ? ` Previous best: ${money(previousLow)}.` : ''
+    return {
+      verdict: discount >= LEGENDARY_DISCOUNT ? 'BuyNow' : 'EpicDeal',
+      reason: `${discount}% off, a new record low.${previous}`,
+    }
   }
   if (current <= low12.priceCents) {
     return {
