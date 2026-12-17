@@ -60,7 +60,7 @@ Controller
 
 ### Next
 
-See the [roadmap](docs/ROADMAP.md): price history charts, Steam login, Steam wishlist import, Discord notifications, then buy score, dashboard, multiple wishlists and email notifications.
+See the [roadmap](docs/ROADMAP.md).
 
 ### Verdicts
 
@@ -165,7 +165,7 @@ GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the A
 
 ## Roadmap
 
-The plan for what comes next (free hosting, price-history chart, Steam login, wishlist import, Discord alerts) is in [docs/ROADMAP.md](docs/ROADMAP.md). Read it before making design decisions or starting new features.
+The plan for what comes next is in [docs/ROADMAP.md](docs/ROADMAP.md). Read it before making design decisions or starting new features.
 
 ---
 

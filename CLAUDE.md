@@ -1,15 +1,8 @@
 # GameScout: notes for Claude
 
-## Roadmap
+[docs/ROADMAP.md](docs/ROADMAP.md) is the plan and explains the main design decisions. Read it before building anything new, and follow its phases and ground rules (one phase at a time, stop for review after each).
 
-[docs/ROADMAP.md](docs/ROADMAP.md) is the plan for future development. Read it before deciding how to build anything new, and follow its phases and ground rules (one phase at a time, stop for review after each).
+- **Current version:** `GameScout.Web`, a React site plus Vercel functions in `GameScout.Web/api`. The server stores nothing.
+- **Old version:** `GameScout.Api`, `GameScout.Tests` and the Dockerfile. Don't extend them; they get deleted in Phase 2 of the roadmap.
 
-The roadmap was written before the `feature/deployment-ready` branch (commit 822a1d9), so parts of its "Current state" section are out of date. The repo now has:
-
-- A Dockerfile
-- CI
-- `/health`
-- `DATABASE_URL` support
-- One container that serves both the API and the website
-
-Its hosting plan also differs: the roadmap splits the frontend to Vercel and the API to Render and moves the price refresh to a scheduled GitHub Actions job. As the roadmap itself says, trust the code where the two disagree. Point out each conflict to the user and propose an adjustment instead of forcing either side.
+If the roadmap and the code disagree, trust the code, point out the conflict to the user and propose an adjustment.
