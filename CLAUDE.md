@@ -1,7 +1,29 @@
 # GameScout: notes for Claude
 
-[docs/ROADMAP.md](docs/ROADMAP.md) is the plan and explains the main design decisions. Read it before building anything new, and follow its phases and ground rules (one phase at a time, stop for review after each).
+GameScout is a React site with small Vercel functions, all in `GameScout.Web`. It's live: merging to `main` deploys it.
 
-Everything is in `GameScout.Web`: a React site plus Vercel functions in `GameScout.Web/api`. The server stores nothing.
+## Read first
 
-If the roadmap and the code disagree, trust the code, point out the conflict to the user and propose an adjustment.
+- [docs/ROADMAP.md](docs/ROADMAP.md): the plan, decisions and ground rules. Follow its phases one at a time.
+- [GameScout.Web/README.md](GameScout.Web/README.md): the functions in `api/` and how to run the site.
+- `gamescout-handoff.md` in the repo root, if it exists: the owner's notes from the last session. Git ignores it.
+
+If any of these disagree with the code, trust the code, point out the difference and propose a fix.
+
+## Rules
+
+- **The server stores nothing.** No database, and no user or game data in the repo or in secrets. Ask before changing this.
+- **Works for anyone.** Never hard-code a Steam ID.
+- **The ITAD key** goes only in `GameScout.Web/.env.local` and Vercel's environment variables, as `ITAD_API_KEY`. Never log it, commit it, or give it a name starting with `VITE_`.
+- **Keep it free.** Ask before adding anything that needs a credit card.
+- **One step at a time.** Work on a branch, open a pull request, and ask before merging.
+- Before each pull request, run `npm run lint`, `npm test` and `npm run build` in `GameScout.Web`. CI runs the same checks.
+
+## Easy to get wrong
+
+- Raise `VERSION` in `src/lib/priceCache.ts` whenever the saved data or the verdict rules change. Otherwise browsers keep showing old verdicts until Steam's next daily price change.
+- Keep `[overflow-anchor:none]` in `GameList.tsx`. Without it, the browser keeps the skeletons in view and the whole list loads by itself.
+- `/api/topsales` leaves out Steam's `ignore_preferences` option on purpose: adding it brings in adult-only games.
+- The Steam profile XML behind `/api/profile` includes personal details. Return only the name and avatar.
+- ITAD's API key and client secret are different. Using the secret gives a 403 error.
+- Private and empty Steam wishlists look the same. **Game details** must be Public on Steam.
