@@ -24,21 +24,21 @@ export function BundleChip({ deal, price, iconOnly = false }: BundleChipProps) {
       content={
         <>
           <span className="font-semibold">On sale in a bundle</span>
-          <span className="mt-0.5 block text-slate-300">{deal.name}</span>
-          <span className="block text-slate-300">
+          <span className="mt-0.5 block text-ink-300">{deal.name}</span>
+          <span className="block text-ink-300">
             {deal.priceText} ({deal.discountPercent}% off)
           </span>
           {bundleEnds && (
-            <span className={`block ${bundleEnds.urgent ? 'text-amber-300' : 'text-slate-400'}`}>
+            <span className={`block ${bundleEnds.urgent ? 'text-amber-300' : 'text-ink-400'}`}>
               Bundle sale ends {bundleEnds.text.startsWith('in ') ? bundleEnds.text : `on ${bundleEnds.text}`}
             </span>
           )}
           {others > 0 && (
-            <span className="mt-0.5 block text-slate-400">
+            <span className="mt-0.5 block text-ink-400">
               +{others} more bundle{others === 1 ? '' : 's'} on sale
             </span>
           )}
-          <span className="mt-1 block text-[11px] text-slate-500">Click to view on Steam</span>
+          <span className="mt-1 block text-[11px] text-ink-500">Click to view on Steam</span>
         </>
       }
     >

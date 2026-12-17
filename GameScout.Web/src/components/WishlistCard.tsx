@@ -2,18 +2,21 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
-import { ExternalIcon, GripIcon, XIcon } from './icons'
+import { isGoodDeal, rarityStyle } from '../lib/verdicts'
+import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
 import { InsightStats } from './InsightStats'
 import { PriceTag } from './PriceTag'
 import { SaleEnds } from './SaleEnds'
-import { VerdictBadge } from './VerdictBadge'
+import { VerdictBanner } from './VerdictBadge'
 
 interface WishlistCardProps {
   game: GameDetails
   /** False while the list is sorted by price or discount. */
   canDrag: boolean
   onRemove: () => void
+  /** The large card for the first deal in the list. */
+  featured?: boolean
 }
 
 function releaseLabel(game: GameDetails) {
@@ -21,21 +24,48 @@ function releaseLabel(game: GameDetails) {
   return game.isComingSoon ? `Coming ${game.releaseDate}` : `Released ${game.releaseDate}`
 }
 
-export function WishlistCard({ game, canDrag, onRemove }: WishlistCardProps) {
+export function WishlistCard({ game, canDrag, onRemove, featured = false }: WishlistCardProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: game.appId,
   })
   const release = releaseLabel(game)
   const { insights } = game
 
+  const { verdict, reason } = insights.recommendation
+
   return (
     <li
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`relative flex gap-2.5 rounded-lg border bg-slate-900 p-2.5 ${
-        isDragging ? 'z-10 border-teal-400/60 shadow-2xl shadow-black/60' : 'border-slate-800'
-      }`}
+      // Translate only: cards differ in size, and the default transform would stretch them while dragging.
+      style={{ ...rarityStyle(verdict), transform: CSS.Translate.toString(transform), transition }}
+      className={`loot-card relative flex min-w-0 flex-col overflow-hidden rounded-xl ${isGoodDeal(verdict) ? 'loot-glow' : ''} ${
+        featured ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
+      } ${isDragging ? 'z-10 opacity-90' : ''}`}
     >
+      <a
+        href={game.storeUrl}
+        target="_blank"
+        rel="noreferrer"
+        tabIndex={-1}
+        aria-hidden="true"
+        className={featured ? 'block lg:relative lg:min-h-52 lg:flex-1' : 'block'}
+      >
+        {game.headerImageUrl ? (
+          <picture>
+            {/* The featured card is tall on wide screens, where the poster fits better. */}
+            {featured && game.posterImageUrl && <source media="(min-width: 64rem)" srcSet={game.posterImageUrl} />}
+            <img
+              src={game.headerImageUrl}
+              alt=""
+              className={`aspect-[460/215] w-full object-cover ${featured ? 'lg:absolute lg:inset-0 lg:aspect-auto lg:h-full' : ''}`}
+              loading="lazy"
+            />
+          </picture>
+        ) : (
+          <div className="aspect-[460/215] w-full bg-ink-800" />
+        )}
+      </a>
+
       {canDrag && (
         <button
           type="button"
@@ -43,65 +73,53 @@ export function WishlistCard({ game, canDrag, onRemove }: WishlistCardProps) {
           {...attributes}
           {...listeners}
           aria-label={`Reorder ${game.name}`}
-          className="-ml-1 flex w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-slate-600 hover:bg-slate-800 hover:text-slate-300 active:cursor-grabbing"
+          className="absolute left-2 top-2 cursor-grab touch-none rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 active:cursor-grabbing"
         >
           <GripIcon />
         </button>
       )}
-
-      <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:gap-3">
-        <a href={game.storeUrl} target="_blank" rel="noreferrer" className="shrink-0 self-start">
-          {game.headerImageUrl ? (
-            <img src={game.headerImageUrl} alt="" className="aspect-[460/215] w-full max-w-48 rounded object-cover md:w-40" loading="lazy" />
-          ) : (
-            <div className="aspect-[460/215] w-40 rounded bg-slate-800" />
-          )}
-        </a>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-            <div className="min-w-0">
-              <a
-                href={game.storeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex max-w-full items-center gap-1.5 font-semibold text-slate-100 hover:text-teal-300"
-              >
-                <span className="truncate">{game.name}</span>
-                <ExternalIcon className="size-3.5 shrink-0 text-slate-500 group-hover:text-teal-300" />
-              </a>
-              {release && (
-                <p className={`text-xs ${game.isComingSoon ? 'text-sky-300' : 'text-slate-500'}`}>{release}</p>
-              )}
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <PriceTag price={game.price} isFree={game.isFree} size="lg" />
-                <BundleChip deal={game.bundleDeal} price={game.price} />
-              </div>
-              <SaleEnds endsAt={game.saleEndsAt} />
-            </div>
-            <VerdictBadge verdict={insights.recommendation.verdict} />
-          </div>
-
-          <p className="text-[13px] leading-snug text-slate-400">{insights.recommendation.reason}</p>
-          <InsightStats insights={insights} />
-
-          {insights.historyStartsAt && (
-            <p className="text-[11px] leading-tight text-slate-500">
-              Price history since {formatDate(insights.historyStartsAt)}
-              {insights.hasLimitedHistory && ' · limited history, lows will get more reliable over time'}
-            </p>
-          )}
-        </div>
-      </div>
-
       <button
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${game.name} from wishlist`}
-        className="absolute right-2 top-2 rounded p-1 text-slate-600 hover:bg-slate-800 hover:text-rose-300 sm:static sm:self-start"
+        className="absolute right-2 top-2 rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 hover:text-rose-300"
       >
         <XIcon />
       </button>
+
+      <VerdictBanner verdict={verdict} large={featured} />
+
+      <div className={`flex flex-1 flex-col ${featured ? 'gap-4 p-5 lg:flex-none' : 'gap-2.5 p-4'}`}>
+        <div className="flex flex-col gap-1">
+          <a
+            href={game.storeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={`font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
+              featured ? 'text-2xl lg:text-3xl' : 'line-clamp-2 text-lg'
+            }`}
+          >
+            {game.name}
+          </a>
+          {release && <p className={`text-xs ${game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}`}>{release}</p>}
+        </div>
+
+        <p className={`leading-snug text-ink-400 ${featured ? 'text-base' : 'text-sm'}`}>{reason}</p>
+
+        <div className="mt-auto flex flex-col gap-3 pt-1">
+          {!game.isFree && <InsightStats insights={insights} featured={featured} />}
+          <div className="flex flex-col gap-1">
+            <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'xl' : 'lg'} />
+            <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
+              <SaleEnds endsAt={game.saleEndsAt} />
+              <BundleChip deal={game.bundleDeal} price={game.price} />
+            </div>
+          </div>
+          {insights.hasLimitedHistory && insights.historyStartsAt && (
+            <p className="text-xs text-ink-500">Price history since {formatDate(insights.historyStartsAt)}</p>
+          )}
+        </div>
+      </div>
     </li>
   )
 }

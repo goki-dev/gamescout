@@ -93,9 +93,27 @@ export const BoxIcon = (p: IconProps) => (
   </Icon>
 )
 
-export const ExternalIcon = (p: IconProps) => (
+export const CrownIcon = (p: IconProps) => (
   <Icon {...p}>
-    <path d="M14 4h6v6M20 4l-9 9" />
-    <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    <path d="m3 7 4.5 5L12 5l4.5 7L21 7l-2 11H5L3 7Z" fill="currentColor" />
+  </Icon>
+)
+
+export const GemIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 4h10l4 6-9 11L3 10l4-6Z" fill="currentColor" />
+  </Icon>
+)
+
+export const CoinsIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <ellipse cx="12" cy="6" rx="8" ry="3" />
+    <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+  </Icon>
+)
+
+export const GiftIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5h8a2.5 2.5 0 0 0 0-5c-2.5 0-4 5-4 5" />
   </Icon>
 )

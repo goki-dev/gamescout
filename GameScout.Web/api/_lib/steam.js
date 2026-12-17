@@ -52,15 +52,17 @@ function toStoreItem(/** @type {any} */ item) {
   return {
     name: item.name ?? null,
     isFree: item.is_free === true,
-    headerImageUrl:
-      assets?.asset_url_format && assets.header
-        ? IMAGE_BASE + assets.asset_url_format.replace('${FILENAME}', assets.header)
-        : null,
+    headerImageUrl: imageUrl(assets, assets?.header),
+    posterImageUrl: imageUrl(assets, assets?.library_capsule),
     isComingSoon: release?.is_coming_soon === true,
     releaseDate: releaseText(release),
     saleEndsAt: best?.discount_pct > 0 ? discountEnd(best) : null,
     bundleDeal: bestBundle(item.purchase_options ?? []),
   }
+}
+
+function imageUrl(/** @type {any} */ assets, /** @type {string | undefined} */ file) {
+  return assets?.asset_url_format && file ? IMAGE_BASE + assets.asset_url_format.replace('${FILENAME}', file) : null
 }
 
 function releaseText(/** @type {any} */ release) {

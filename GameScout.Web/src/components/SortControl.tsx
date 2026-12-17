@@ -12,14 +12,14 @@ export function SortControl({ sort, onChange }: { sort: SortMode; onChange: (sor
   return (
     <div className="flex items-center gap-1 text-sm">
       <label className="flex items-center gap-2">
-        <span className="text-slate-400">Sort</span>
+        <span className="text-ink-400">Sort</span>
         <select
           value={sort.key}
           onChange={(e) => {
             const key = e.target.value as SortKey
             onChange({ key, direction: DEFAULT_DIRECTION[key] })
           }}
-          className="rounded-md border border-slate-700 bg-slate-900 py-1.5 pl-2 pr-7 text-slate-200 focus:border-teal-400/70 focus:outline-none"
+          className="rounded-md border border-ink-700 bg-ink-900 py-1.5 pl-2 pr-7 text-ink-200 focus:border-gold-400/70 focus:outline-none"
         >
           {(Object.keys(LABELS) as SortKey[]).map((key) => (
             <option key={key} value={key}>
@@ -34,7 +34,7 @@ export function SortControl({ sort, onChange }: { sort: SortMode; onChange: (sor
           onClick={() => onChange({ ...sort, direction: sort.direction === 'asc' ? 'desc' : 'asc' })}
           title={directionLabel(sort)}
           aria-label={`Sort direction: ${directionLabel(sort)}. Click to reverse.`}
-          className="rounded-md border border-slate-700 p-2 text-slate-300 hover:border-slate-500 hover:text-slate-100"
+          className="rounded-md border border-ink-700 p-2 text-ink-300 hover:border-ink-500 hover:text-ink-100"
         >
           {sort.direction === 'asc' ? <ArrowUpIcon /> : <ArrowDownIcon />}
         </button>

@@ -18,11 +18,11 @@ export function LoadMore({ shown, total, onLoadMore }: LoadMoreProps) {
   }, [shown, onLoadMore])
 
   return (
-    <div ref={ref} className="flex items-center justify-center gap-3 py-4 text-sm text-slate-500">
+    <div ref={ref} className="flex items-center justify-center gap-3 py-4 text-sm text-ink-500">
       <span>
         Showing {shown} of {total}
       </span>
-      <button type="button" onClick={onLoadMore} className="font-medium text-slate-300 underline hover:text-slate-100">
+      <button type="button" onClick={onLoadMore} className="font-medium text-ink-300 underline hover:text-ink-100">
         Show more
       </button>
     </div>

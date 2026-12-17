@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails, PriceLow } from '../api/types'
 import { formatDate, formatMoney } from '../lib/format'
+import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
 import { GripIcon, XIcon } from './icons'
 import { PriceTag } from './PriceTag'
@@ -14,11 +15,11 @@ import { VerdictBadge } from './VerdictBadge'
  * Below lg, rows collapse to handle · thumbnail · details · remove.
  */
 export const COMPACT_GRID =
-  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_9.5rem_4.75rem_4.75rem_4.75rem_7.5rem_1.5rem]'
+  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_4.75rem_4.75rem_4.75rem_9.75rem_1.5rem]'
 
 export function CompactHeader() {
   return (
-    <div className={`${COMPACT_GRID} hidden border-b border-slate-800 px-3 py-2 text-[11px] uppercase tracking-wide text-slate-500 lg:grid`}>
+    <div className={`${COMPACT_GRID} hidden border-b border-l-4 border-b-ink-800 border-l-transparent bg-ink-900 px-3 py-2 text-xs text-ink-400 lg:grid`}>
       <span />
       <span />
       <span>Game</span>
@@ -39,7 +40,7 @@ function lowText(low: PriceLow | null, currency: string | null) {
 function LowCell({ label, low, currency }: { label: string; low: PriceLow | null; currency: string | null }) {
   return (
     <span
-      className="hidden text-right text-sm tabular-nums text-slate-300 lg:block"
+      className="hidden text-right text-sm tabular-nums text-ink-300 lg:block"
       title={low ? `${label} low, ${formatDate(low.seenAt)}` : `No ${label.toLowerCase()} data`}
     >
       {lowText(low, currency)}
@@ -64,8 +65,8 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
   return (
     <li
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`${COMPACT_GRID} relative px-3 py-2 ${isDragging ? 'z-10 bg-slate-800 shadow-xl shadow-black/50' : 'bg-slate-900 hover:bg-slate-800/50'}`}
+      style={{ ...rarityStyle(insights.recommendation.verdict), transform: CSS.Transform.toString(transform), transition }}
+      className={`${COMPACT_GRID} relative border-l-4 border-l-(--rarity) px-3 py-2 ${isDragging ? 'z-10 bg-ink-800 shadow-xl shadow-black/50' : 'bg-ink-900 hover:bg-ink-800/50'}`}
     >
       {canDrag ? (
         <button
@@ -74,7 +75,7 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
           {...attributes}
           {...listeners}
           aria-label={`Reorder ${game.name}`}
-          className="flex h-8 cursor-grab touch-none items-center justify-center rounded text-slate-600 hover:text-slate-300 active:cursor-grabbing"
+          className="flex h-8 cursor-grab touch-none items-center justify-center rounded text-ink-600 hover:text-ink-300 active:cursor-grabbing"
         >
           <GripIcon />
         </button>
@@ -86,14 +87,14 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
         {game.headerImageUrl ? (
           <img src={game.headerImageUrl} alt="" className="aspect-[460/215] w-full rounded object-cover" loading="lazy" />
         ) : (
-          <div className="aspect-[460/215] w-full rounded bg-slate-800" />
+          <div className="aspect-[460/215] w-full rounded bg-ink-800" />
         )}
       </a>
 
       {/* On wide screens this wrapper disappears and its children become grid columns. */}
       <div className="flex min-w-0 flex-col gap-1 lg:contents">
         <div className="flex min-w-0 items-center gap-1.5">
-          <a href={game.storeUrl} target="_blank" rel="noreferrer" className="truncate text-sm font-medium text-slate-100 hover:text-teal-300">
+          <a href={game.storeUrl} target="_blank" rel="noreferrer" className="truncate text-sm font-medium text-ink-100 hover:text-gold-300">
             {game.name}
           </a>
           <BundleChip deal={game.bundleDeal} price={game.price} iconOnly />
@@ -109,7 +110,7 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
           </span>
         </div>
 
-        <p className="text-xs tabular-nums text-slate-500 lg:hidden">
+        <p className="text-xs tabular-nums text-ink-500 lg:hidden">
           Low: {lowText(insights.allTimeLow, currency)} all-time · {lowText(insights.low12Months, currency)} 12-mo ·{' '}
           {lowText(insights.low6Months, currency)} 6-mo
         </p>
@@ -127,7 +128,7 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${game.name} from wishlist`}
-        className="rounded p-1 text-slate-600 hover:bg-slate-800 hover:text-rose-300"
+        className="rounded p-1 text-ink-600 hover:bg-ink-800 hover:text-rose-300"
       >
         <XIcon />
       </button>

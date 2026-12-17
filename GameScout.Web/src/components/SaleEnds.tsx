@@ -14,7 +14,7 @@ export function SaleEnds({ endsAt, short = false }: SaleEndsProps) {
 
   return (
     <Tooltip content={<>Sale ends {countdown.exact}</>}>
-      <span className={`text-[11px] leading-tight ${countdown.urgent ? 'font-medium text-amber-300' : 'text-slate-500'}`}>
+      <span className={`text-[11px] leading-tight ${countdown.urgent ? 'font-medium text-amber-300' : 'text-ink-500'}`}>
         {short ? 'ends' : 'Sale ends'} {countdown.text}
       </span>
     </Tooltip>
