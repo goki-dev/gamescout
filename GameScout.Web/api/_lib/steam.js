@@ -1,0 +1,109 @@
+import { fetchJson } from './http.js'
+
+const IMAGE_BASE = 'https://shared.akamai.steamstatic.com/store_item_assets/'
+
+/** A user's public wishlist. Steam sends the same empty answer for private and empty wishlists. */
+export async function getWishlist(/** @type {string} */ steamId) {
+  const data = await fetchJson(`https://api.steampowered.com/IWishlistService/GetWishlist/v1/?steamid=${steamId}`, 'Steam')
+  return (data?.response?.items ?? []).map((/** @type {any} */ item) => ({
+    appId: item.appid,
+    /** 1 is the top of the list; 0 means the user never ranked it. */
+    priority: item.priority ?? 0,
+    addedAt: new Date((item.date_added ?? 0) * 1000).toISOString(),
+  }))
+}
+
+/** Names, images, release dates and bundle deals for many apps in one call. */
+export async function getStoreItems(/** @type {number[]} */ appIds, /** @type {string} */ country) {
+  const input = JSON.stringify({
+    ids: appIds.map((appid) => ({ appid })),
+    context: { language: 'english', country_code: country },
+    data_request: { include_assets: true, include_release: true, include_all_purchase_options: true },
+  })
+  const data = await fetchJson(
+    `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(input)}`,
+    'Steam',
+  )
+  return new Map((data?.response?.store_items ?? []).map((/** @type {any} */ item) => [item.appid ?? item.id, toStoreItem(item)]))
+}
+
+export async function searchStore(/** @type {string} */ term, /** @type {string} */ country) {
+  const params = new URLSearchParams({ term, l: 'english', cc: country })
+  const data = await fetchJson(`https://store.steampowered.com/api/storesearch/?${params}`, 'Steam')
+  return (data?.items ?? [])
+    .filter((/** @type {any} */ item) => item.type === 'app')
+    .map((/** @type {any} */ { id, name, tiny_image, price }) => ({
+      appId: id,
+      name,
+      imageUrl: tiny_image ?? null,
+      price: price
+        ? {
+            currency: price.currency,
+            finalCents: price.final,
+            initialCents: price.initial,
+            discountPercent: price.initial > price.final ? Math.round((1 - price.final / price.initial) * 100) : 0,
+          }
+        : null,
+    }))
+}
+
+function toStoreItem(/** @type {any} */ item) {
+  const { assets, release, best_purchase_option: best } = item
+  return {
+    name: item.name ?? null,
+    isFree: item.is_free === true,
+    headerImageUrl:
+      assets?.asset_url_format && assets.header
+        ? IMAGE_BASE + assets.asset_url_format.replace('${FILENAME}', assets.header)
+        : null,
+    isComingSoon: release?.is_coming_soon === true,
+    releaseDate: releaseText(release),
+    saleEndsAt: best?.discount_pct > 0 ? discountEnd(best) : null,
+    bundleDeal: bestBundle(item.purchase_options ?? []),
+  }
+}
+
+function releaseText(/** @type {any} */ release) {
+  if (!release) return null
+  if (release.is_coming_soon && release.custom_release_date_message) return release.custom_release_date_message
+  if (!release.steam_release_date) return null
+
+  const date = new Date(release.steam_release_date * 1000)
+  const format = (/** @type {Intl.DateTimeFormatOptions} */ options) =>
+    date.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', ...options })
+  if (release.is_coming_soon) {
+    // Steam stores a placeholder day for vague dates, so only show the part the developer announced.
+    switch (release.coming_soon_display) {
+      case 'date_month':
+        return format({ month: 'long' })
+      case 'date_quarter':
+        return `Q${Math.floor(date.getUTCMonth() / 3) + 1} ${date.getUTCFullYear()}`
+      case 'date_year':
+        return String(date.getUTCFullYear())
+      case 'text_comingsoon':
+      case 'text_tba':
+        return null
+    }
+  }
+  return format({ month: 'short', day: 'numeric' })
+}
+
+function bestBundle(/** @type {any[]} */ options) {
+  const deals = options.filter((o) => o.bundleid && o.discount_pct > 0).sort((a, b) => b.discount_pct - a.discount_pct)
+  const [best] = deals
+  if (!best) return null
+  return {
+    name: best.purchase_option_name ?? 'Bundle',
+    priceText: best.formatted_final_price,
+    discountPercent: best.discount_pct,
+    otherDealCount: deals.length - 1,
+    url: `https://store.steampowered.com/bundle/${best.bundleid}/`,
+    endsAt: discountEnd(best),
+  }
+}
+
+/** Discounts can stack; the price goes up as soon as the first one ends. */
+function discountEnd(/** @type {any} */ option) {
+  const ends = (option.active_discounts ?? []).map((/** @type {any} */ d) => d.discount_end_date).filter((/** @type {any} */ d) => d > 0)
+  return ends.length > 0 ? new Date(Math.min(...ends) * 1000).toISOString() : null
+}

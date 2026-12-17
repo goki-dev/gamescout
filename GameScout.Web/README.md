@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# GameScout.Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The GameScout site: a React app in `src/` and the Vercel functions it calls in `api/`.
 
-Currently, two official plugins are available:
+| Function | Does |
+|---|---|
+| `/api/wishlist?steamid=` | The user's public Steam wishlist |
+| `/api/games?appids=` | Names, images and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
+| `/api/history?id=` | One game's Steam price history from ITAD |
+| `/api/search?q=` | Steam store search |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The server stores nothing. The browser remembers the Steam ID, added, removed and reordered games, and keeps prices
+until Steam's next daily update (10:05 AM Pacific).
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Create `.env.local` in this folder (Git ignores it):
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+ITAD_API_KEY=your-key
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then, with Node 22.18 or newer:
+
+```
+npm install
+npm run dev
+```
+
+`npm test` runs the tests.
+
+## Deploy on Vercel
+
+1. Import the repository and set **Root Directory** to `GameScout.Web`.
+2. Add the environment variable `ITAD_API_KEY`. Don't start the name with `VITE_`: that would publish the key.
+
+Prices use the visitor's country, which Vercel detects, and the Philippines when it can't.

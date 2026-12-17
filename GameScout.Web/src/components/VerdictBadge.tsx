@@ -34,8 +34,18 @@ const styles: Record<Verdict, { label: string; tooltip: string; className: strin
   },
   Unavailable: {
     label: 'Off the shelves',
-    tooltip: 'No price on Steam',
+    tooltip: 'No Steam price found',
     className: 'bg-slate-500/15 text-slate-400 ring-slate-400/20',
+  },
+  Checking: {
+    label: 'Checking…',
+    tooltip: 'Loading price history',
+    className: 'animate-pulse bg-slate-500/15 text-slate-400 ring-slate-400/20',
+  },
+  Failed: {
+    label: 'No verdict',
+    tooltip: 'Price history didn\'t load',
+    className: 'bg-rose-500/15 text-rose-300 ring-rose-400/30',
   },
 }
 

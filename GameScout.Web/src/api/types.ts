@@ -1,4 +1,4 @@
-// Mirrors the DTOs in GameScout.Api/DTOs. All prices are in minor units (cents).
+// What the functions in /api return, plus the types built from it. Prices are in minor units (cents).
 
 export type Verdict =
   | 'BuyNow'
@@ -8,6 +8,8 @@ export type Verdict =
   | 'NotEnoughData'
   | 'Free'
   | 'Unavailable'
+  | 'Checking'
+  | 'Failed'
 
 export interface Price {
   currency: string
@@ -18,8 +20,8 @@ export interface Price {
 
 export interface BundleDeal {
   name: string
-  priceCents: number
-  currency: string
+  /** Already formatted by Steam, e.g. "₱2,110.50". */
+  priceText: string
   /** Versus buying everything in the bundle separately at regular price. */
   discountPercent: number
   otherDealCount: number
@@ -27,9 +29,21 @@ export interface BundleDeal {
   endsAt: string | null
 }
 
+/** "From `at`, the price was `priceCents`." */
+export interface PricePoint {
+  at: string
+  priceCents: number
+  currency: string
+}
+
 export interface PriceLow {
   priceCents: number
   seenAt: string
+}
+
+export interface Recommendation {
+  verdict: Verdict
+  reason: string
 }
 
 export interface PriceInsights {
@@ -39,7 +53,7 @@ export interface PriceInsights {
   low6Months: PriceLow | null
   historyStartsAt: string | null
   hasLimitedHistory: boolean
-  recommendation: { verdict: Verdict; reason: string }
+  recommendation: Recommendation
 }
 
 export interface GameSearchResult {
@@ -47,38 +61,34 @@ export interface GameSearchResult {
   name: string
   imageUrl: string | null
   price: Price | null
-  isOnWishlist: boolean
-  storeUrl: string
 }
 
-export interface GameDetails {
+export interface SteamWishlistItem {
+  appId: number
+  /** 1 is the top of the Steam wishlist; 0 means unranked. */
+  priority: number
+  addedAt: string
+}
+
+export interface StoreGame {
   appId: number
   name: string
   headerImageUrl: string | null
-  shortDescription: string | null
   isFree: boolean
-  /** As Steam displays it, e.g. "Jul 17, 2020" or "Q1 2027". */
+  /** Display text, e.g. "Jul 17, 2020" or "Q1 2027". */
   releaseDate: string | null
   isComingSoon: boolean
   price: Price | null
-  priceUpdatedAt: string | null
-  /** When the current discount ends; null when not on sale or Steam doesn't say. */
+  /** When the current discount ends; null when not on sale or unknown. */
   saleEndsAt: string | null
   /** Best discounted Steam bundle containing this game, if any. */
   bundleDeal: BundleDeal | null
   storeUrl: string
-  isOnWishlist: boolean
+  /** IsThereAnyDeal's id for the game; null when ITAD doesn't know it. */
+  itadId: string | null
+  fetchedAt: string
+}
+
+export interface GameDetails extends StoreGame {
   insights: PriceInsights
-}
-
-export interface WishlistItem {
-  position: number
-  addedAt: string
-  game: GameDetails
-}
-
-export interface RefreshResult {
-  gamesRefreshed: number
-  snapshotsRecorded: number
-  refreshedAt: string
 }

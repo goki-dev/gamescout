@@ -1,5 +1,9 @@
 # GameScout
 
+> **New version in progress.** The website no longer needs the API or the database: it runs on Vercel and keeps its
+> data in the browser. See [GameScout.Web](GameScout.Web/README.md). The API, Docker and deployment sections below
+> describe the old version and will go once the new one is confirmed working.
+
 GameScout is a web application that helps users monitor Steam game prices and determine whether a current sale is worth buying.
 
 The application tracks wishlist games, compares historical pricing, and provides insights such as:

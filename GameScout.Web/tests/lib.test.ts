@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
+import { nextPriceUpdate } from '../src/lib/priceCache.ts'
+import { parseSteamId } from '../src/lib/steamId.ts'
+import { addGame, mergeWishlist, NO_CHANGES, removeGame } from '../src/lib/wishlist.ts'
+
+const next = (iso: string) => new Date(nextPriceUpdate(Date.parse(iso))).toISOString()
+
+test('prices expire at 10:05 AM Pacific, in winter and summer', () => {
+  assert.equal(next('2026-12-17T08:00:00Z'), '2026-12-17T18:05:00.000Z')
+  assert.equal(next('2026-07-01T08:00:00Z'), '2026-07-01T17:05:00.000Z')
+  assert.equal(next('2026-12-17T18:05:00Z'), '2026-12-18T18:05:00.000Z')
+  assert.equal(next('2027-03-13T19:00:00Z'), '2027-03-14T17:05:00.000Z') // clocks change overnight
+})
+
+test('reads Steam IDs and profile links', () => {
+  const id = '76561197960287930'
+  assert.equal(parseSteamId(` ${id} `), id)
+  assert.equal(parseSteamId(`https://steamcommunity.com/profiles/${id}/`), id)
+  for (const bad of ['', 'gabe', '123', `${id}1`, 'https://steamcommunity.com/id/gabe']) assert.equal(parseSteamId(bad), null)
+})
+
+const steam = [
+  { appId: 1, priority: 0, addedAt: '2026-01-01T00:00:00Z' },
+  { appId: 2, priority: 2, addedAt: '2026-01-01T00:00:00Z' },
+  { appId: 3, priority: 1, addedAt: '2026-01-01T00:00:00Z' },
+  { appId: 4, priority: 0, addedAt: '2026-06-01T00:00:00Z' },
+]
+
+test('uses the Steam order, unranked games last', () => {
+  assert.deepEqual(mergeWishlist(steam, NO_CHANGES), [3, 2, 4, 1])
+})
+
+test('applies added, removed and reordered games', () => {
+  const changes = { ...removeGame(addGame(NO_CHANGES, 9), 2), order: [9, 1] }
+  assert.deepEqual(mergeWishlist(steam, changes), [9, 1, 3, 4])
+  assert.ok(mergeWishlist(steam, addGame(changes, 2)).includes(2))
+})
+
+test('limits how many calls run at once, also after an error', async () => {
+  let active = 0
+  let most = 0
+  const run = limitConcurrency(async (n: number) => {
+    most = Math.max(most, ++active)
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    active--
+    if (n === 1) throw new Error('boom')
+    return n
+  }, 3)
+  const results = await Promise.allSettled([0, 1, 2, 3, 4, 5, 6, 7].map((n) => run(n)))
+  assert.equal(most, 3)
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 7)
+})
