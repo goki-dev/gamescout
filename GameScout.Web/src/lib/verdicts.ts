@@ -4,28 +4,28 @@ import { CoinsIcon, CrownIcon, GemIcon, GiftIcon, SearchIcon, StarIcon } from '.
 
 interface VerdictInfo {
   label: string
-  tooltip: string
+  description: string
   /** Like item rarity in an RPG: the best deals stand out, and everything else stays quiet. */
   color: string
   Icon: ComponentType<SVGProps<SVGSVGElement>> | null
 }
 
 export const VERDICTS: Record<Verdict, VerdictInfo> = {
-  BuyNow: { label: 'Legendary drop', tooltip: 'New record low, at least 50% off', color: '#f2b632', Icon: CrownIcon },
-  EpicDeal: { label: 'Epic drop', tooltip: 'On sale at its lowest price ever', color: '#a35cf0', Icon: GemIcon },
-  GoodDeal: { label: 'Rare drop', tooltip: 'Cheapest in the past 12 months', color: '#3f8cf0', Icon: StarIcon },
-  Wait: { label: 'Save your gold', tooltip: "It's been cheaper recently", color: '#6f6682', Icon: CoinsIcon },
-  Free: { label: 'Free loot', tooltip: 'Free', color: '#3fae7c', Icon: GiftIcon },
+  BuyNow: { label: 'Legendary drop', description: 'New record low, at least 50% off', color: '#f2b632', Icon: CrownIcon },
+  EpicDeal: { label: 'Epic drop', description: 'On sale at its lowest price ever', color: '#a35cf0', Icon: GemIcon },
+  GoodDeal: { label: 'Rare drop', description: 'Cheapest in the past 12 months', color: '#3f8cf0', Icon: StarIcon },
+  Wait: { label: 'Save your gold', description: "It's been cheaper recently", color: '#6f6682', Icon: CoinsIcon },
+  Free: { label: 'Free loot', description: 'Free to play', color: '#3fae7c', Icon: GiftIcon },
   NeverDiscounted: {
     label: 'Vendor price',
-    tooltip: 'Full price, and it has never been cheaper',
+    description: 'Full price, and it has never been cheaper',
     color: '#858a96',
     Icon: null,
   },
-  NotEnoughData: { label: 'Scouting…', tooltip: 'Under 30 days of price history', color: '#5d5570', Icon: SearchIcon },
-  Unavailable: { label: 'Off the shelves', tooltip: 'No Steam price found', color: '#453a5c', Icon: null },
-  Checking: { label: 'Checking…', tooltip: 'Loading price history', color: '#453a5c', Icon: null },
-  Failed: { label: 'No verdict', tooltip: "Price history didn't load", color: '#b4475f', Icon: null },
+  NotEnoughData: { label: 'Scouting…', description: 'Under 30 days of price history', color: '#5d5570', Icon: SearchIcon },
+  Unavailable: { label: 'Off the shelves', description: 'No Steam price found', color: '#453a5c', Icon: null },
+  Checking: { label: 'Checking…', description: 'Loading price history', color: '#453a5c', Icon: null },
+  Failed: { label: 'No verdict', description: "Price history didn't load", color: '#b4475f', Icon: null },
 }
 
 /** Sets --rarity, which the loot-* and verdict-* styles in index.css use. */
