@@ -122,6 +122,11 @@ test('errors are readable and never include the key', async (t) => {
   assert.deepEqual([denied.status, await denied.json()], [502, { error: 'IsThereAnyDeal returned an error (403).' }])
   assert.ok(!JSON.stringify(log.mock.calls.map((c) => c.arguments)).includes('secret'))
 
+  mockFetch({ '/games/history/v2': Response.json({ reason_phrase: 'Bad key secret' }, { status: 403 }) })
+  assert.deepEqual(await (await history(request(`history?id=${HADES}`))).json(), {
+    error: 'IsThereAnyDeal returned an error (403: Bad key [key]).',
+  })
+
   mockFetch({ '/games/history/v2': new Response('', { status: 429 }) })
   assert.equal((await history(request(`history?id=${HADES}`))).status, 429)
 
