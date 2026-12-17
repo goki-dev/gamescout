@@ -76,7 +76,7 @@ Steam has no official search by display name, so that isn't planned.
 
 ### Next: Handle the ITAD limit
 
-- [ ] Retry by itself when ITAD limits requests, with a message while waiting
+- [x] Retry by itself when ITAD limits requests, with a message while waiting
 - [ ] Decide whether Vercel may briefly share public game prices between visitors. This changes "the server stores nothing".
 
 ### Phase 4: Price history chart

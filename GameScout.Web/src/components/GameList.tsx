@@ -81,7 +81,9 @@ export function GameList({
   const paid = salesFirst(sorted.filter((game) => !game.isFree))
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
   const listed = showFree ? [...free, ...paid] : paid
-  const displayed = useInsights(listed.slice(0, shownCount))
+  const insights = useInsights(listed.slice(0, shownCount))
+  const displayed = insights.games
+  const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
   const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
   const listRef = useRef<HTMLUListElement>(null)
   useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
@@ -138,6 +140,12 @@ export function GameList({
           </div>
         )}
       </div>
+
+      {isWaitingOnLimit && (
+        <p role="status" className="rounded-md border border-gold-400/30 bg-gold-400/10 px-3 py-2 text-sm text-gold-300">
+          Busy right now, retrying shortly. Prices and verdicts will fill in by themselves.
+        </p>
+      )}
 
       {error && games.length > 0 && (
         <p role="alert" className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
