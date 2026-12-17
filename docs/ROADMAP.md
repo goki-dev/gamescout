@@ -49,22 +49,20 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, names,
 
 ## Phases
 
-### Phase 1: Vercel version (code written, not yet confirmed)
+### Phase 1: Vercel version (works locally, not yet deployed)
 
 - [x] Enter a Steam ID and load the wishlist
 - [x] Prices, history and verdicts from ITAD
 - [x] Prices kept in the browser until Steam's next daily update
 - [x] Search, add, remove and reorder
-- [ ] Try it locally with a real Steam ID and ITAD key, and check that prices are in pesos
+- [x] Try it locally with a real Steam ID and ITAD key, and check that prices are in pesos
 - [ ] Deploy to Vercel and confirm the live site works
 
-### Phase 2: Remove the old version
+### Phase 2: Remove the old version (done)
 
-Only after Phase 1 is confirmed.
-
-- [ ] Delete `GameScout.Api`, `GameScout.Tests`, `GameScout.slnx`, `Dockerfile`, `.dockerignore` and `dotnet-tools.json`
-- [ ] Remove the API and Docker jobs from CI
-- [ ] Rewrite the main README for the new version
+- [x] Delete the ASP.NET API, its tests and the Docker and .NET tool files
+- [x] Remove the API and Docker jobs from CI
+- [x] Rewrite the main README for the new version
 
 ### Phase 3: Easier ways to find your wishlist
 
