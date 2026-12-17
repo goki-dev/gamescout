@@ -42,6 +42,9 @@ npm run dev
 ITAD allows 1,000 requests per 5 minutes by default, shared by every visitor. Prices for the whole wishlist take a few
 requests, but price history takes one per game, so verdicts load 10 games at a time as the user scrolls.
 
+When ITAD or Steam answers 429 (too many requests), the site says it's busy and retries only what failed, waiting
+about 15 seconds at first and up to 2 minutes, for a bit over 5 minutes in all (`src/lib/retry.ts`).
+
 ## Deploy on Vercel
 
 1. Import the repository and set **Root Directory** to `GameScout.Web`.

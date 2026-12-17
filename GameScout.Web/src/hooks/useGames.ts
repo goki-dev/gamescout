@@ -5,6 +5,7 @@ import type { GameDetails, PriceInsights, Recommendation, StoreGame } from '../a
 import { calculateInsights } from '../lib/insights'
 import { limitConcurrency } from '../lib/limitConcurrency'
 import { cachedGames, cacheGames, cacheInsights, nextPriceUpdate } from '../lib/priceCache'
+import { isWaitingOnLimit } from '../lib/retry'
 import { load, save } from '../lib/storage'
 import { addGame, addGuestGames, type LocalChanges, mergeWishlist, NO_CHANGES, removeGame } from '../lib/wishlist'
 
@@ -30,8 +31,13 @@ async function fetchGames(appIds: number[]): Promise<StoreGame[]> {
   const batches: number[][] = []
   for (let i = 0; i < missing.length; i += GAMES_PER_REQUEST) batches.push(missing.slice(i, i + GAMES_PER_REQUEST))
 
-  const fetched = (await Promise.all(batches.map(api.getGames))).flat()
-  if (fetched.length > 0) cacheGames(fetched)
+  // Each batch is saved as it arrives, so if another one fails, the retry only asks for what's still missing.
+  const fetchBatch = async (batch: number[]) => {
+    const games = await api.getGames(batch)
+    if (games.length > 0) cacheGames(games)
+    return games
+  }
+  const fetched = (await Promise.all(batches.map(fetchBatch))).flat()
 
   const byId = new Map(fetched.map((game) => [game.appId, game]))
   return appIds.flatMap((id) => byId.get(id) ?? cached[id]?.game ?? [])
@@ -87,9 +93,9 @@ export function moveGuestGames(steamId: string) {
 
 /**
  * Adds verdicts to the games on screen, filling in as they load. Only pass the games being shown: each one
- * costs an ITAD request, while prices for the whole wishlist take just a few.
+ * costs an ITAD request, while prices for the whole wishlist take just a few. Each game retries on its own.
  */
-export function useInsights(games: StoreGame[]): GameDetails[] {
+export function useInsights(games: StoreGame[]): { games: GameDetails[]; isWaitingOnLimit: boolean } {
   const insights = useQueries({
     queries: games.map((game) => ({
       queryKey: ['insights', game.appId, game.fetchedAt],
@@ -97,10 +103,13 @@ export function useInsights(games: StoreGame[]): GameDetails[] {
       staleTime: Infinity,
     })),
   })
-  return games.map((game, i) => ({
-    ...game,
-    insights: insights[i].data ?? (insights[i].isError ? FAILED : CHECKING),
-  }))
+  return {
+    games: games.map((game, i) => ({
+      ...game,
+      insights: insights[i].data ?? (insights[i].isError ? FAILED : CHECKING),
+    })),
+    isWaitingOnLimit: insights.some(isWaitingOnLimit),
+  }
 }
 
 /** What GameList shows. */
@@ -110,11 +119,21 @@ export interface GameListState {
   appIds: number[]
   isPending: boolean
   error: Error | null
+  /** Steam or ITAD is limiting requests, and the list will retry by itself. */
+  isWaitingOnLimit: boolean
   retry: () => void
 }
 
+interface SourceQuery {
+  isPending: boolean
+  error: Error | null
+  fetchStatus: string
+  failureReason: Error | null
+  refetch: () => void
+}
+
 /** Prices for a list of games. `source` is the query that the app ids came from; null when there isn't one. */
-function useGameList(appIds: number[], source: { isPending: boolean; error: Error | null; refetch: () => void } | null): GameListState {
+function useGameList(appIds: number[], source: SourceQuery | null): GameListState {
   // Sorted, so dragging a game doesn't count as a different list.
   const gameIds = [...appIds].sort((a, b) => a - b)
   const prices = useQuery({
@@ -131,6 +150,7 @@ function useGameList(appIds: number[], source: { isPending: boolean; error: Erro
     appIds,
     isPending: (source?.isPending ?? false) || (appIds.length > 0 && prices.isPending),
     error: source?.error ?? prices.error,
+    isWaitingOnLimit: (source !== null && isWaitingOnLimit(source)) || isWaitingOnLimit(prices),
     retry: () => {
       if (source?.error) source.refetch()
       else prices.refetch()
