@@ -1,4 +1,5 @@
 // Shared by the functions in /api. Vercel doesn't publish files in folders starting with "_".
+import { nextPriceUpdate } from './priceUpdate.js'
 
 export class HttpError extends Error {
   /** @param {number} status @param {string} message Shown to the user. */
@@ -8,17 +9,28 @@ export class HttpError extends Error {
   }
 }
 
-/** @param {unknown} data @param {number} [status] */
-function json(data, status = 200) {
-  // Nothing is stored on the server side; the browser keeps its own copy of prices.
-  return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
+/** @param {unknown} data @param {number} [status] @param {Record<string, string>} [headers] */
+function json(data, status = 200, headers = {}) {
+  // The browser keeps its own copy of prices, so it shouldn't also cache responses.
+  return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', ...headers } })
 }
 
-/** Wraps a function so errors become { error } JSON instead of a crash page. */
-export function handler(/** @type {(query: URLSearchParams, request: Request) => Promise<unknown>} */ run) {
+/** Lets Vercel give visitors from the same country the same response until Steam's next price change. */
+function sharedCacheHeaders() {
+  const seconds = Math.ceil((nextPriceUpdate() - Date.now()) / 1000)
+  return { 'Vercel-CDN-Cache-Control': `max-age=${seconds}`, Vary: 'X-Vercel-IP-Country' }
+}
+
+/**
+ * Wraps a function so errors become { error } JSON instead of a crash page. Errors are never shared.
+ * @param {(query: URLSearchParams, request: Request) => Promise<unknown>} run
+ * @param {{ shared?: boolean }} [options] Only set `shared` for public game data, never for anything about a user.
+ */
+export function handler(run, { shared = false } = {}) {
   return async (/** @type {Request} */ request) => {
     try {
-      return json(await run(new URL(request.url, 'http://localhost').searchParams, request))
+      const data = await run(new URL(request.url, 'http://localhost').searchParams, request)
+      return json(data, 200, shared ? sharedCacheHeaders() : {})
     } catch (error) {
       if (error instanceof HttpError) return json({ error: error.message }, error.status)
       console.error(error)

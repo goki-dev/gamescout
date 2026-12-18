@@ -25,7 +25,7 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, profil
 
 ### Decisions, and why
 
-- **The server stores nothing.** No database, and no user or game data in the repo. ITAD already keeps the price history.
+- **The server stores nothing.** No database, and no user or game data in the repo. ITAD already keeps the price history. The one exception: Vercel's cache keeps each game's public price history until Steam's next price change, so visitors share it. Nothing about a user is ever shared.
 - **Functions are needed** because Steam blocks calls from other websites' pages and the ITAD key must stay secret. GitHub Pages can't run them, and GitHub Actions can't answer a visitor.
 - **Prices come from ITAD, wishlists from Steam.** ITAD doesn't accept Steam IDs. Taking current prices and history from one source keeps them in the same currency.
 - **No Steam login yet.** GameScout only reads public wishlists, so a Steam ID is enough.
@@ -35,7 +35,7 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, profil
 ### Limits to remember
 
 - Wishlists only load when **Game details** is Public on Steam. Private and empty wishlists look the same.
-- ITAD allows 1,000 requests per 5 minutes by default, shared by every visitor. History takes one request per game.
+- ITAD allows 1,000 requests per 5 minutes by default, shared by every visitor. History takes one request per game, unless Vercel already has a copy for that country.
 - Changes made in GameScout stay in that browser and don't change the Steam wishlist.
 - Vercel's free plan is for non-commercial use.
 
@@ -77,7 +77,7 @@ Steam has no official search by display name, so that isn't planned.
 ### Next: Handle the ITAD limit
 
 - [x] Retry by itself when ITAD limits requests, with a message while waiting
-- [ ] Decide whether Vercel may briefly share public game prices between visitors. This changes "the server stores nothing".
+- [x] Share price histories between visitors from the same country until Steam's next price change
 
 ### Phase 4: Price history chart
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { nextPriceUpdate } from '../api/_lib/priceUpdate.js'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
-import { nextPriceUpdate } from '../src/lib/priceCache.ts'
 import { parseSteamId } from '../src/lib/steamId.ts'
 import { sortByRarity } from '../src/lib/rarity.ts'
 import { addGame, addGuestGames, mergeWishlist, NO_CHANGES, removeGame, salesFirst } from '../src/lib/wishlist.ts'

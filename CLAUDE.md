@@ -12,7 +12,7 @@ If any of these disagree with the code, trust the code, point out the difference
 
 ## Rules
 
-- **The server stores nothing.** No database, and no user or game data in the repo or in secrets. Ask before changing this.
+- **The server stores nothing.** No database, and no user or game data in the repo or in secrets. The one exception is Vercel's cache, which shares public price histories until Steam's next price change. Ask before sharing anything else, and never share anything about a user.
 - **Works for anyone.** Never hard-code a Steam ID.
 - **The ITAD key** goes only in `GameScout.Web/.env.local` and Vercel's environment variables, as `ITAD_API_KEY`. Never log it, commit it, or give it a name starting with `VITE_`.
 - **Keep it free.** Ask before adding anything that needs a credit card.

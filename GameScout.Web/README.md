@@ -11,7 +11,7 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/history?id=` | One game's Steam price history from ITAD |
 | `/api/search?q=` | Steam store search |
 
-The server stores nothing. The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
+The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
 
 Without a Steam ID, the page shows the top sales, and games added from search are kept in the browser. They join the
@@ -42,6 +42,11 @@ npm run dev
 ITAD allows 1,000 requests per 5 minutes by default, shared by every visitor. Prices for the whole wishlist take a few
 requests, but price history takes one per game, so verdicts load 10 games at a time as the user scrolls. Sorting by
 rarity is the exception: it needs the verdict of every game on sale, then keeps them until the next price change.
+
+Price histories are shared between visitors. Vercel's cache keeps each `/api/history` answer until Steam's next price
+change, with a separate copy for each country (`shared` in `api/_lib/http.js`). Errors aren't kept, and a new deployment
+starts with an empty cache. To check it, open a history request in the browser's network tools: `x-vercel-cache` is `HIT`
+when the copy was used.
 
 When ITAD or Steam answers 429 (too many requests), the site says it's busy and retries only what failed, waiting
 about 15 seconds at first and up to 2 minutes, for a bit over 5 minutes in all (`src/lib/retry.ts`).
