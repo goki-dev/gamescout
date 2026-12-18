@@ -41,7 +41,7 @@ npm run dev
 
 ITAD allows 1,000 requests per 5 minutes by default, shared by every visitor. Prices for the whole wishlist take a few
 requests, but price history takes one per game, so verdicts load 10 games at a time as the user scrolls. Sorting by
-rarity is the exception: it needs the verdict of every game on sale, then keeps them until the next price change.
+rarity works the same way: it starts from the biggest discounts and sorts each batch of 10 once its verdicts are in.
 
 Price histories are shared between visitors. Vercel's cache keeps each `/api/history` answer until Steam's next price
 change, with a separate copy for each country (`shared` in `api/_lib/http.js`). Errors aren't kept, and a new deployment

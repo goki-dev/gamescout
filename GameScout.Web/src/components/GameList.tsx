@@ -82,14 +82,9 @@ export function GameList({
   const paid = salesFirst(sorted.filter((game) => !game.isFree))
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
   const listed = showFree ? [...free, ...paid] : paid
-  const byRarity = sort.key === 'rarity'
-  // Sorting by rarity needs the verdict of every game on sale, not just the ones on screen.
-  const insights = useInsights(listed.filter((game, index) => index < shownCount || (byRarity && isOnSale(game))))
-  const onSale = byRarity ? insights.games.filter(isOnSale) : []
-  const checkedCount = onSale.filter((game) => game.insights.recommendation.verdict !== 'Checking').length
-  const isCheckingRarity = checkedCount < onSale.length
-  // Sort once, when every verdict is in, so cards don't keep moving while they load.
-  const displayed = (byRarity && !isCheckingRarity ? sortByRarity(insights.games, sort.direction) : insights.games).slice(0, shownCount)
+  const insights = useInsights(listed.slice(0, shownCount))
+  // Only sorts what's loaded: checking the whole list would cost an ITAD request per game.
+  const displayed = sort.key === 'rarity' ? sortByRarity(insights.games, sort.direction, PAGE_SIZE) : insights.games
   const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
   const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
   const listRef = useRef<HTMLUListElement>(null)
@@ -151,15 +146,6 @@ export function GameList({
       {isWaitingOnLimit && (
         <p role="status" className="rounded-md border border-gold-400/30 bg-gold-400/10 px-3 py-2 text-sm text-gold-300">
           Busy right now, retrying shortly. Prices and verdicts will fill in by themselves.
-        </p>
-      )}
-
-      {isCheckingRarity && (
-        <p role="status" className="rounded-md border border-ink-700 bg-ink-900 px-3 py-2 text-sm text-ink-300">
-          Checking the rarity of every game on sale. The list will sort itself when it's done.{' '}
-          <span aria-hidden="true" className="text-ink-400">
-            {checkedCount} of {onSale.length}
-          </span>
         </p>
       )}
 
