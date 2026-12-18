@@ -28,8 +28,8 @@ export async function getProfile(/** @type {string} */ steamId) {
   return { name, avatarUrl: avatarUrl.startsWith('https://') ? avatarUrl : null }
 }
 
-/** Must not exceed MAX_GAMES in api/games.js, so one request covers their prices. */
-const TOP_SALES = 50
+/** Kept short so the first page loads quickly for visitors without a Steam ID. */
+const TOP_SALES = 20
 
 /** Steam's store search, limited to discounted games, sorted by sales. Leaves out adult-only games by default. */
 export async function getTopSales(/** @type {string} */ country) {
@@ -40,7 +40,7 @@ export async function getTopSales(/** @type {string} */ country) {
     json: '1',
     l: 'english',
     cc: country,
-    count: '75', // Some results are packages, which are skipped below.
+    count: '40', // Some results are packages, which are skipped below.
   })
   const data = await fetchJson(`https://store.steampowered.com/search/results/?${params}`, 'Steam')
   // The results have no ids, but each image's address contains one.
