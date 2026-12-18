@@ -23,7 +23,7 @@ export function PriceTag({ price, isFree = false, size = 'sm' }: PriceTagProps) 
 
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-2 tabular-nums">
-      <span className={`text-ink-100 ${PRICE_CLASS[size]}`}>{formatMoney(price.finalCents, price.currency)}</span>
+      <span className={`price-now text-ink-100 ${PRICE_CLASS[size]}`}>{formatMoney(price.finalCents, price.currency)}</span>
       {onSale && (
         <>
           <span className={`text-ink-500 line-through ${size === 'sm' ? 'text-xs' : 'text-sm'}`}>

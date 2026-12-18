@@ -33,14 +33,13 @@ interface InsightStatsProps {
   isLoading: boolean
 }
 
-/** The three lows: one line in normal cards, a dated list in the featured one. */
+/** The price lows: one line in normal cards, a dated list in the featured one. */
 export function InsightStats({ insights, featured, isLoading }: InsightStatsProps) {
   const { currency } = insights
   const shared = { currency, featured, isLoading }
   return (
-    <dl className={featured ? 'flex flex-col gap-2' : 'grid grid-cols-3 gap-2'}>
+    <dl className={featured ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-2'}>
       <Stat label="All-time low" low={insights.allTimeLow} {...shared} />
-      <Stat label="12-month low" low={insights.low12Months} {...shared} />
       <Stat label="6-month low" low={insights.low6Months} {...shared} />
     </dl>
   )

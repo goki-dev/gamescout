@@ -6,7 +6,7 @@ This replaces the earlier plan (ASP.NET API on Render, Neon Postgres, a schedule
 
 ## What GameScout is
 
-A website that shows a Steam wishlist and says whether each sale is worth buying, based on price history: all-time low, 12-month low and 6-month low. Anyone can use it by adding their Steam ID. Without one, it shows Steam's top sales.
+A website that shows a Steam wishlist and says whether each sale is worth buying, based on price history: the all-time and 6-month lows, plus a verdict. Anyone can use it by adding their Steam ID. Without one, it shows Steam's top sales.
 
 ## How it works
 
@@ -81,7 +81,7 @@ Steam has no official search by display name, so that isn't planned.
 
 ### Phase 4: Price history chart
 
-- [ ] Step-line chart of a game's price, with the all-time, 12-month and 6-month lows marked
+- [ ] Step-line chart of a game's price, with the all-time and 6-month lows marked
 - [ ] Load it only when opened. `/api/history` already returns the data.
 - [ ] Include a text summary for screen readers
 
