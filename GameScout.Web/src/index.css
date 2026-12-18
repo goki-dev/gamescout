@@ -206,6 +206,28 @@ input[type='search']::-webkit-search-cancel-button {
   background: var(--color-ink-950);
 }
 
+/* Menus and lists that open under a button. */
+@utility popup {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--color-ink-900) 92%, transparent);
+  box-shadow: 0 1rem 2rem rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(20px);
+  transform-origin: top;
+  animation: popup 120ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes popup {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
 /* Background layers (Backdrop.tsx). */
 @utility backdrop-drift {
   animation: backdrop-drift 50s ease-in-out infinite alternate;
