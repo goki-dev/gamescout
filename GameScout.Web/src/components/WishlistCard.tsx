@@ -43,7 +43,8 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
       ref={setNodeRef}
       // Translate only: cards differ in size, and the default transform would stretch them while dragging.
       style={{ ...rarityStyle(verdict), transform: CSS.Translate.toString(transform), transition }}
-      className={`loot-card relative flex min-w-0 flex-col overflow-hidden rounded-xl ${verdict === 'BuyNow' ? 'loot-glow' : ''} ${
+      data-verdict={verdict}
+      className={`demo-card loot-card relative flex min-w-0 flex-col overflow-hidden rounded-xl ${verdict === 'BuyNow' ? 'loot-glow' : ''} ${
         featured ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
       } ${isDragging ? 'z-10 opacity-90' : ''}`}
     >
@@ -53,7 +54,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
         rel="noreferrer"
         tabIndex={-1}
         aria-hidden="true"
-        className={featured ? 'block lg:relative lg:min-h-52 lg:flex-1' : 'block'}
+        className={`demo-art ${featured ? 'block lg:relative lg:min-h-52 lg:flex-1' : 'block'}`}
       >
         {game.headerImageUrl ? (
           <picture>
