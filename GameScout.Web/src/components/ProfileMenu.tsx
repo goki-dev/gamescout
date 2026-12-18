@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useCallback, useRef, useState } from 'react'
 import { useClickOutside } from '../hooks/useClickOutside'
 import { useProfile } from '../hooks/useProfile'
+import { CopySteamId } from './CopySteamId'
 import { ChevronDownIcon, UserIcon } from './icons'
 import { SkeletonBar } from './Skeletons'
 import { SteamIdForm } from './SteamIdForm'
@@ -32,45 +33,48 @@ export function ProfileMenu({ steamId, onChange }: ProfileMenuProps) {
   }
 
   return (
-    <div ref={containerRef} onKeyDown={handleKeyDown} className="relative min-w-0">
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-expanded={open !== null}
-        onClick={() => setOpen(open ? null : steamId ? 'menu' : 'form')}
-        className="flex max-w-full items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 py-1.5 pl-1.5 pr-2 text-sm font-medium text-ink-100 hover:border-ink-500"
-      >
-        {steamId ? <Profile steamId={steamId} /> : <Account name="Add Steam ID" avatarUrl={null} />}
-        <ChevronDownIcon className={`size-4 shrink-0 text-ink-400 ${open ? 'rotate-180' : ''}`} />
-      </button>
+    <div className="flex min-w-0 flex-col items-end gap-0.5">
+      <div ref={containerRef} onKeyDown={handleKeyDown} className="relative max-w-full">
+        <button
+          ref={buttonRef}
+          type="button"
+          aria-expanded={open !== null}
+          onClick={() => setOpen(open ? null : steamId ? 'menu' : 'form')}
+          className="flex max-w-full items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 py-1.5 pl-1.5 pr-2 text-sm font-medium text-ink-100 hover:border-ink-500"
+        >
+          {steamId ? <Profile steamId={steamId} /> : <Account name="Add Steam ID" avatarUrl={null} />}
+          <ChevronDownIcon className={`size-4 shrink-0 text-ink-400 ${open ? 'rotate-180' : ''}`} />
+        </button>
 
-      {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-ink-700 bg-ink-900 shadow-2xl shadow-black/50">
-          {open === 'form' ? (
-            <SteamIdForm onSubmit={choose} />
-          ) : (
-            <>
-              <a href={`https://steamcommunity.com/profiles/${steamId}/`} target="_blank" rel="noreferrer" className={ITEM}>
-                View Steam profile
-              </a>
-              <button type="button" onClick={() => setOpen('form')} className={ITEM}>
-                Change account
-              </button>
-              <button type="button" onClick={() => choose(null)} className={ITEM}>
-                Remove Steam ID
-              </button>
-            </>
-          )}
-        </div>
-      )}
+        {open && (
+          <div className="absolute right-0 top-full z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-ink-700 bg-ink-900 shadow-2xl shadow-black/50">
+            {open === 'form' ? (
+              <SteamIdForm onSubmit={choose} />
+            ) : (
+              <>
+                <a href={`https://steamcommunity.com/profiles/${steamId}/`} target="_blank" rel="noreferrer" className={ITEM}>
+                  View Steam profile
+                </a>
+                <button type="button" onClick={() => setOpen('form')} className={ITEM}>
+                  Change account
+                </button>
+                <button type="button" onClick={() => choose(null)} className={ITEM}>
+                  Remove Steam ID
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      {steamId && <CopySteamId key={steamId} steamId={steamId} />}
     </div>
   )
 }
 
 function Profile({ steamId }: { steamId: string }) {
   const { data, isPending } = useProfile(steamId)
-  // The wishlist works without a profile, so if Steam won't send it, show the ID instead of an error.
-  return <Account name={data?.name ?? (isPending ? null : steamId)} avatarUrl={data?.avatarUrl ?? null} />
+  // The wishlist works without a profile, so if Steam won't send it, show a plain name instead of an error.
+  return <Account name={data?.name ?? (isPending ? null : 'Steam user')} avatarUrl={data?.avatarUrl ?? null} />
 }
 
 /** `name` is null while it loads. */
