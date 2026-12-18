@@ -1,17 +1,36 @@
-import { useEffect, useRef } from 'react'
-import { useHeroImage } from '../hooks/useHero'
+import { useEffect, useRef, useState } from 'react'
+import { useHeroGames } from '../hooks/useHero'
+
+const SLIDE_MS = 7000
 
 /**
- * Artwork of the top Legendary drop on Steam, behind the header and the top of the page. It scrolls much slower
- * than the page and fades out on the way, and shifts a little with the mouse. Also adds the space that shows it.
+ * Artwork of top games on sale, behind the header and the top of the page, fading from one to the next. It scrolls
+ * much slower than the page and fades out on the way, and shifts a little with the mouse. Also adds the space that
+ * shows it, with the game's title art.
  */
 export function Hero() {
-  const { data: imageUrl, isPending } = useHeroImage()
+  const { data: games = [], isPending } = useHeroGames()
+  const [currentId, setCurrentId] = useState<number | null>(null)
+  const [loaded, setLoaded] = useState<number[]>([])
+  const [failed, setFailed] = useState<number[]>([])
+  const [isPaused, setIsPaused] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+
+  const slides = games.filter((game) => !failed.includes(game.appId))
+  const current = slides.find((game) => game.appId === currentId) ?? slides[0]
+  const next = slides[(slides.indexOf(current) + 1) % slides.length]
+  const hasArt = slides.length > 0
+  const isNextReady = next !== current && loaded.includes(next.appId)
+
+  useEffect(() => {
+    if (!isNextReady || isPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setTimeout(() => setCurrentId(next.appId), SLIDE_MS)
+    return () => clearTimeout(timer)
+  }, [isNextReady, isPaused, next?.appId])
 
   useEffect(() => {
     const hero = ref.current
-    if (!hero || !imageUrl) return
+    if (!hero || !hasArt) return
 
     const onScroll = () => {
       const progress = Math.min(1, Math.max(0, window.scrollY) / hero.offsetHeight)
@@ -31,19 +50,54 @@ export function Hero() {
       window.removeEventListener('resize', onScroll)
       window.removeEventListener('pointermove', onPointerMove)
     }
-  }, [imageUrl])
+  }, [hasArt])
 
-  // The page works without the artwork, so leave it out if there's no Legendary drop or Steam doesn't answer.
-  if (!isPending && !imageUrl) return null
+  // The page works without the artwork, so leave it out if nothing is on sale or Steam doesn't answer.
+  if (!isPending && !hasArt) return null
   return (
     <>
-      {imageUrl && (
+      {hasArt && (
         <div ref={ref} aria-hidden="true" className="hero">
-          <img src={imageUrl} alt="" className="hero-art" />
+          {slides
+            // Artwork is large, so only the next one is loaded ahead.
+            .filter((game) => game === current || game === next || loaded.includes(game.appId))
+            .map((game) => (
+              <img
+                key={game.appId}
+                src={game.imageUrl}
+                alt=""
+                data-active={game === current || undefined}
+                onLoad={() => setLoaded((ids) => [...ids, game.appId])}
+                onError={() => setFailed((ids) => [...ids, game.appId])}
+                className="hero-art"
+              />
+            ))}
         </div>
       )}
       {/* Reserved while loading too, so the page doesn't jump when the artwork arrives. */}
-      <div className="h-32 sm:h-56" />
+      <div className="mx-auto grid h-32 max-w-6xl content-end justify-items-start px-4 sm:h-56">
+        {slides.map((game) => (
+          <a
+            key={game.appId}
+            href={game.storeUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-active={game === current || undefined}
+            // Holds still while someone is about to click it.
+            onPointerEnter={() => setIsPaused(true)}
+            onPointerLeave={() => setIsPaused(false)}
+            onFocus={() => setIsPaused(true)}
+            onBlur={() => setIsPaused(false)}
+            className="hero-title"
+          >
+            <img
+              src={game.logoUrl}
+              alt={`${game.name} on Steam`}
+              className="max-h-24 max-w-52 object-contain object-left-bottom sm:max-h-36 sm:max-w-80"
+            />
+          </a>
+        ))}
+      </div>
     </>
   )
 }

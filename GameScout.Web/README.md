@@ -14,8 +14,10 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
 
-The artwork at the top is from the best-selling Legendary drop on Steam, whatever is on the wishlist. The site checks top
-sales at 50% off or more one by one until it finds one, then keeps it in the browser until Steam's next price change.
+The artwork at the top fades between six games, whatever is on the wishlist: the best-selling Legendary drop on Steam,
+then five more best sellers on sale. Each shows the game's own title art, and games without any are skipped. To find the Legendary drop, the site checks top sales at 50% off or more one by one.
+The other five need no price history, so they cost no ITAD requests. The browser keeps all six until Steam's next price
+change.
 
 Without a Steam ID, the page shows the top sales. Search waits until the visitor stops typing, then shows matching games
 as cards. It doesn't add them to a list for now. Games that visitors added before December 2026 still show, and join the

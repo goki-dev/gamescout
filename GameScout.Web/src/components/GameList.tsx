@@ -112,8 +112,9 @@ export function GameList({
   return (
     // Without overflow-anchor: none, browsers scroll to keep the skeletons in view when new games are added above
     // them, and the whole list would load by itself.
-    <section aria-labelledby={headingId} className="flex flex-col gap-4 [overflow-anchor:none]">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section aria-labelledby={headingId} className="group/list flex flex-col gap-4 [overflow-anchor:none]">
+      {/* Under the search box, or a panel of its own when it isn't the first list. */}
+      <div className="panel flex flex-wrap items-end justify-between gap-3 rounded-b-xl border border-t-0 px-3 pb-3 pt-1 sm:px-4 sm:pb-4 group-not-first/list:rounded-t-xl group-not-first/list:border-t group-not-first/list:pt-3">
         <div>
           <h2 id={headingId} className="font-display text-xl font-bold text-ink-100">
             {title} {games.length > 0 && <span className="text-ink-500">({listed.length})</span>}
