@@ -4,16 +4,17 @@
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Montserrat', 'DM Sans', ui-sans-serif, sans-serif;
 
-  --color-ink-950: #120f19;
-  --color-ink-900: #1d1828;
-  --color-ink-800: #2d2540;
-  --color-ink-700: #453a5c;
-  --color-ink-600: #6d5f8a;
-  --color-ink-500: #9488a8;
-  --color-ink-400: #b3a8c6;
-  --color-ink-300: #cbc2da;
-  --color-ink-200: #ddd6e8;
-  --color-ink-100: #f4f0fa;
+  /* Neutral on purpose, so the only strong colors are the verdicts'. */
+  --color-ink-950: #151517;
+  --color-ink-900: #1f1f22;
+  --color-ink-800: #2c2c30;
+  --color-ink-700: #434348;
+  --color-ink-600: #6b6b72;
+  --color-ink-500: #8f8f95;
+  --color-ink-400: #adadb3;
+  --color-ink-300: #c8c8cd;
+  --color-ink-200: #dcdcdf;
+  --color-ink-100: #f4f4f5;
 
   --color-gold-300: #f7d27a;
   --color-gold-400: #f2b632;
@@ -26,7 +27,7 @@
 
 body {
   @apply bg-ink-950 text-ink-200 antialiased;
-  background-image: radial-gradient(60rem 36rem at 20% 8rem, #33270f, transparent);
+  background-image: radial-gradient(60rem 36rem at 20% 8rem, #24221d, transparent);
   background-repeat: no-repeat;
 }
 
