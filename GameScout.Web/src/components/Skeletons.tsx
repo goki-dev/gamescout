@@ -43,8 +43,7 @@ function SkeletonCard({ index }: { index: number }) {
         <Bar className="h-5 w-3/4" />
         <Bar className="h-3 w-1/3" />
         <Bar className="h-4 w-full" />
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <Bar className="h-8" />
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <Bar className="h-8" />
           <Bar className="h-8" />
         </div>
@@ -68,7 +67,6 @@ function SkeletonRow({ index }: { index: number }) {
       <Bar className="aspect-[460/215] w-full" />
       <Bar className="h-4 w-2/3" />
       <Bar className="hidden h-4 w-3/4 lg:block" />
-      <Bar className="hidden h-4 lg:block" />
       <Bar className="hidden h-4 lg:block" />
       <Bar className="hidden h-4 lg:block" />
       <Bar className="hidden h-6 w-4/5 rounded-full lg:block" />

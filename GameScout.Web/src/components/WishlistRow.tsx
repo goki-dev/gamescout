@@ -12,11 +12,11 @@ import { VerdictBadge } from './VerdictBadge'
 
 /**
  * Column layout shared by the header and every row so they line up on wide screens:
- * handle · thumbnail · title · price · all-time · 12-month · 6-month · verdict · remove.
+ * handle · thumbnail · title · price · all-time · 6-month · verdict · remove.
  * Below lg, rows collapse to handle · thumbnail · details · remove.
  */
 export const COMPACT_GRID =
-  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_4.75rem_4.75rem_4.75rem_9.75rem_1.5rem]'
+  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_4.75rem_4.75rem_9.75rem_1.5rem]'
 
 export function CompactHeader() {
   return (
@@ -26,7 +26,6 @@ export function CompactHeader() {
       <span>Game</span>
       <span>Price</span>
       <span className="text-right">All-time</span>
-      <span className="text-right">12-mo</span>
       <span className="text-right">6-mo</span>
       <span>Verdict</span>
       <span />
@@ -114,12 +113,10 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
         </div>
 
         <p className="text-xs tabular-nums text-ink-500 lg:hidden">
-          Low: {lowText(insights.allTimeLow, currency)} all-time · {lowText(insights.low12Months, currency)} 12-mo ·{' '}
-          {lowText(insights.low6Months, currency)} 6-mo
+          Low: {lowText(insights.allTimeLow, currency)} all-time · {lowText(insights.low6Months, currency)} 6-mo
         </p>
 
         <LowCell label="All-time" low={insights.allTimeLow} currency={currency} />
-        <LowCell label="12-month" low={insights.low12Months} currency={currency} />
         <LowCell label="6-month" low={insights.low6Months} currency={currency} />
 
         <span className="hidden lg:block">
