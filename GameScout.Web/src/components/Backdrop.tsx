@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
 
-/** Soft glows, far to near. Sizes and positions are shares of the screen; `speed` is pixels moved per pixel scrolled. */
+/**
+ * Soft patches of lighter blue and near-black, far to near. Sizes and positions are shares of the screen; `speed` is
+ * pixels moved per pixel scrolled.
+ */
 const GLOWS = [
-  { color: 'rgb(37 99 235 / 0.30)', size: 1.1, left: -0.35, top: -0.3, speed: 0.06, drift: '46s' },
-  { color: 'rgb(124 58 237 / 0.24)', size: 1, left: 0.5, top: 0.15, speed: 0.12, drift: '58s' },
-  { color: 'rgb(14 116 200 / 0.20)', size: 0.8, left: 0.1, top: 0.9, speed: 0.2, drift: '39s' },
+  { color: 'rgb(24 62 160 / 0.32)', size: 1.1, left: -0.35, top: -0.3, speed: 0.06, drift: '46s' },
+  { color: 'rgb(1 2 6 / 0.95)', size: 1.15, left: 0.4, top: 0.05, speed: 0.12, drift: '58s' },
+  { color: 'rgb(14 70 150 / 0.22)', size: 0.8, left: 0.1, top: 0.9, speed: 0.2, drift: '39s' },
 ]
 
 /** Floating dots, far to near. `tile` is the height of the image in pixels, which repeats. */
@@ -15,7 +18,7 @@ const PARTICLES = [
 ]
 
 /**
- * The page background: blue and purple glows that drift slowly over navy, and dots that float upward. Every layer
+ * The page background: patches of light and shadow that drift slowly over dark blue, and dots that float upward. Every layer
  * also moves at its own speed while scrolling. It all stays still when the device is set to reduce motion.
  */
 export function Backdrop() {

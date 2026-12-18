@@ -39,15 +39,6 @@ export function handler(run, { shared = false } = {}) {
   }
 }
 
-/** The Steam app ids in `appids`, without duplicates. */
-export function appIdsOf(/** @type {URLSearchParams} */ query, /** @type {number} */ max) {
-  const raw = (query.get('appids') ?? '').split(',')
-  if (raw.length > max || !raw.every((id) => /^[1-9]\d{0,9}$/.test(id))) {
-    throw new HttpError(400, `appids must be 1 to ${max} Steam app ids.`)
-  }
-  return [...new Set(raw.map(Number))]
-}
-
 /** The steamid in the query. */
 export function steamIdOf(/** @type {URLSearchParams} */ query) {
   const steamId = query.get('steamid') ?? ''

@@ -22,13 +22,12 @@ export default function App() {
       <Backdrop />
       <header className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3">
         <img src="/favicon.svg" alt="" className="size-8 sm:size-9" />
-        <div className="mr-auto">
+        <div className="mr-auto [text-shadow:0_1px_4px_rgb(0_0_0/0.8)]">
           <h1 className="font-display text-lg font-extrabold text-ink-100 sm:text-2xl">GameScout</h1>
-          <p className="hidden text-sm text-ink-400 sm:block">Know when a Steam sale is actually worth it</p>
+          <p className="hidden text-sm text-ink-200 sm:block">Know when a Steam sale is actually worth it</p>
         </div>
         <ProfileMenu steamId={steamId} onChange={changeSteamId} />
       </header>
-
       <Hero />
 
       <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-8">

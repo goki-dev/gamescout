@@ -4,11 +4,11 @@
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Montserrat', 'DM Sans', ui-sans-serif, sans-serif;
 
-  /* Navy, kept low in color so the verdicts stand out. */
-  --color-ink-950: #0a1020;
-  --color-ink-900: #121a2f;
-  --color-ink-800: #1f2a47;
-  --color-ink-700: #323f68;
+  /* Dark blue, kept low in color so the verdicts stand out. */
+  --color-ink-950: #050d24;
+  --color-ink-900: #0e1833;
+  --color-ink-800: #1a2648;
+  --color-ink-700: #2c3a66;
   --color-ink-600: #566594;
   --color-ink-500: #8693b8;
   --color-ink-400: #a8b3d0;
@@ -94,74 +94,54 @@ input[type='search']::-webkit-search-cancel-button {
   }
 }
 
-/* The hero banner. Closed panels are strips; the open one takes the rest. */
+/* Artwork behind the top of the page (Hero.tsx): solid at the top, gone at the bottom. --progress goes from 0 to 1
+   as the page scrolls past it. */
 @utility hero {
-  --strip: 3.25rem;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -10;
+  height: 24rem;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: calc((1 - var(--progress, 0)) * (1 - var(--progress, 0)));
+  transition: opacity 250ms ease-out;
+  mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.85) 30%, rgb(0 0 0 / 0.4) 68%, transparent);
 
-  @media (min-width: 64rem) {
-    --strip: 9rem;
+  @media (min-width: 40rem) {
+    height: 36rem;
+  }
+
+  /* Keeps the site name and profile readable over bright artwork. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 9rem;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-950) 70%, transparent), transparent);
   }
 }
 
-@utility hero-panel {
-  flex: 0 0 var(--strip);
-  transition: flex-grow 500ms ease-in-out;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-@utility hero-panel-open {
-  flex-grow: 1;
-}
-
-/* As wide as the banner whatever the panel's width, so it doesn't resize while panels open. The extra size leaves
-   room to move. */
+/* Larger than its frame, to leave room to move. */
 @utility hero-art {
   position: absolute;
-  top: -8%;
-  left: 50%;
-  width: calc(100vw + 4rem);
+  top: -5%;
+  left: -2rem;
+  width: calc(100% + 4rem);
   max-width: none;
-  height: 116%;
+  height: 125%;
   object-fit: cover;
-  translate: -50% 0;
+  object-position: 50% 30%;
+  animation: hero-in 900ms ease-out;
 
   @media (prefers-reduced-motion: no-preference) {
-    translate: calc(-50% + var(--px, 0) * -14px) calc(var(--py, 0) * -10px + var(--scrolled, 0px) * 0.3);
-    transition: translate 120ms ease-out;
+    translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px - var(--progress, 0) * 15%);
+    transition: translate 350ms ease-out;
   }
 }
 
-@utility hero-shade {
-  background:
-    linear-gradient(to right, color-mix(in srgb, var(--color-ink-950) 94%, transparent), transparent 80%),
-    linear-gradient(to top, color-mix(in srgb, var(--color-ink-950) 55%, transparent), transparent 35%);
-}
-
-/* A fixed width, so the text doesn't reflow while its panel opens. */
-@utility hero-text {
-  width: min(44rem, 100vw - 2 * var(--strip));
-  animation: hero-text-in 500ms ease-out 150ms backwards;
-
-  /* The first panel starts at the screen's edge, so line its text up with the rest of the page. */
-  @media (min-width: 72rem) {
-    .hero-panel:first-child & {
-      width: 52rem;
-      padding-left: calc((100vw - 72rem) / 2 + 1rem);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@keyframes hero-text-in {
+@keyframes hero-in {
   from {
     opacity: 0;
-    translate: -0.75rem 0;
   }
 }
 

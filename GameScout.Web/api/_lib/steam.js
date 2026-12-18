@@ -51,85 +51,18 @@ export async function getTopSales(/** @type {string} */ country) {
   return [...new Set(ids)].slice(0, TOP_SALES)
 }
 
-/** Raw store data for many apps in one call. */
-async function getItems(/** @type {number[]} */ appIds, /** @type {string} */ country, /** @type {Record<string, unknown>} */ dataRequest) {
+/** Names, images, release dates and bundle deals for many apps in one call. */
+export async function getStoreItems(/** @type {number[]} */ appIds, /** @type {string} */ country) {
   const input = JSON.stringify({
     ids: appIds.map((appid) => ({ appid })),
     context: { language: 'english', country_code: country },
-    data_request: { include_assets: true, ...dataRequest },
+    data_request: { include_assets: true, include_release: true, include_all_purchase_options: true },
   })
   const data = await fetchJson(
     `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(input)}`,
     'Steam',
   )
-  return /** @type {any[]} */ (data?.response?.store_items ?? [])
-}
-
-/** Names, images, release dates and bundle deals. */
-export async function getStoreItems(/** @type {number[]} */ appIds, /** @type {string} */ country) {
-  const items = await getItems(appIds, country, { include_release: true, include_all_purchase_options: true })
-  return new Map(items.map((item) => [item.appid ?? item.id, toStoreItem(item)]))
-}
-
-/** Store tags that name a genre. Others describe a mood or feature, such as "Story Rich" or "Singleplayer". */
-const GENRES = new Map([
-  [9, 'Strategy'],
-  [19, 'Action'],
-  [21, 'Adventure'],
-  [122, 'RPG'],
-  [128, 'Massively Multiplayer'],
-  [597, 'Casual'],
-  [599, 'Simulation'],
-  [699, 'Racing'],
-  [701, 'Sports'],
-  [1625, 'Platformer'],
-  [1628, 'Metroidvania'],
-  [1645, 'Tower Defense'],
-  [1646, 'Hack and Slash'],
-  [1662, 'Survival'],
-  [1663, 'FPS'],
-  [1664, 'Puzzle'],
-  [1666, 'Card Game'],
-  [1667, 'Horror'],
-  [1676, 'RTS'],
-  [1695, 'Open World'],
-  [1708, 'Tactical'],
-  [1716, 'Roguelike'],
-  [1741, 'Turn-Based Strategy'],
-  [1743, 'Fighting'],
-  [1754, 'MMORPG'],
-  [1774, 'Shooter'],
-  [3799, 'Visual Novel'],
-  [3810, 'Sandbox'],
-  [3814, 'Third-Person Shooter'],
-  [3959, 'Roguelite'],
-  [3978, 'Survival Horror'],
-  [4106, 'Action-Adventure'],
-  [4231, 'Action RPG'],
-  [4328, 'City Builder'],
-  [4434, 'JRPG'],
-  [4474, 'CRPG'],
-  [10235, 'Life Sim'],
-  [16598, 'Space Sim'],
-  [21725, 'Tactical RPG'],
-  [29482, 'Souls-like'],
-  [42804, 'Action Roguelike'],
-  [87918, 'Farming Sim'],
-  [176981, 'Battle Royale'],
-  [353880, 'Looter Shooter'],
-  [1199779, 'Extraction Shooter'],
-])
-
-/** Wide artwork, up to 3 genres and a short description. */
-export async function getStoreDetails(/** @type {number[]} */ appIds, /** @type {string} */ country) {
-  const items = await getItems(appIds, country, { include_basic_info: true, include_tag_count: 20 })
-  return items.map((item) => ({
-    appId: item.appid ?? item.id,
-    description: item.basic_info?.short_description ?? '',
-    // Steam lists the most-used tags first.
-    genres: (item.tags ?? []).flatMap((/** @type {any} */ tag) => GENRES.get(tag.tagid) ?? []).slice(0, 3),
-    heroImageUrl: imageUrl(item.assets, item.assets?.library_hero),
-  }))
+  return new Map((data?.response?.store_items ?? []).map((/** @type {any} */ item) => [item.appid ?? item.id, toStoreItem(item)]))
 }
 
 export async function searchStore(/** @type {string} */ term, /** @type {string} */ country) {
@@ -159,6 +92,7 @@ function toStoreItem(/** @type {any} */ item) {
     isFree: item.is_free === true,
     headerImageUrl: imageUrl(assets, assets?.header),
     posterImageUrl: imageUrl(assets, assets?.library_capsule),
+    heroImageUrl: imageUrl(assets, assets?.library_hero),
     isComingSoon: release?.is_coming_soon === true,
     releaseDate: releaseText(release),
     saleEndsAt: best?.discount_pct > 0 ? discountEnd(best) : null,

@@ -1,72 +1,45 @@
 import { type QueryClient, useQuery } from '@tanstack/react-query'
 import { nextPriceUpdate } from '../../api/_lib/priceUpdate.js'
-import { api } from '../api/client'
-import type { StoreDetails, StoreGame } from '../api/types'
 import { LEGENDARY_DISCOUNT } from '../lib/insights'
 import { load, save } from '../lib/storage'
 import { gamesQuery, insightsQuery, topSalesQuery } from './useGames'
 
-const STORAGE_KEY = 'gamescout.hero'
-const HERO_GAMES = 3
+const STORAGE_KEY = 'gamescout.heroImage'
 
-export interface HeroGame extends StoreDetails {
-  game: StoreGame
-  reason: string
-}
 interface SavedHero {
   savedAt: number
-  games: HeroGame[]
+  imageUrl: string
 }
 
-/** The best-selling Legendary drops on Steam, whatever is on the user's wishlist. */
-async function fetchHero(client: QueryClient): Promise<HeroGame[]> {
+/** Wide artwork of the best-selling Legendary drop on Steam, whatever is on the user's wishlist. */
+async function fetchHeroImage(client: QueryClient): Promise<string | null> {
   const appIds = await client.fetchQuery(topSalesQuery)
-  if (appIds.length === 0) return []
+  if (appIds.length === 0) return null
   const byId = new Map((await client.fetchQuery(gamesQuery(appIds))).map((game) => [game.appId, game]))
-  // Smaller discounts can't be Legendary, so don't spend requests on them.
-  const candidates = appIds
-    .flatMap((id) => byId.get(id) ?? [])
-    .filter((game) => (game.price?.discountPercent ?? 0) >= LEGENDARY_DISCOUNT)
 
-  const found: { game: StoreGame; reason: string }[] = []
-  // A few at a time, stopping as soon as there are enough: each one can cost an ITAD request.
-  for (let i = 0; i < candidates.length && found.length < HERO_GAMES; i += HERO_GAMES) {
-    const batch = candidates.slice(i, i + HERO_GAMES)
-    const insights = await Promise.allSettled(batch.map((game) => client.fetchQuery(insightsQuery(game))))
-    insights.forEach((result, j) => {
-      if (result.status !== 'fulfilled') return
-      const { verdict, reason } = result.value.recommendation
-      if (verdict === 'BuyNow') found.push({ game: batch[j], reason })
-    })
-  }
-  const top = found.slice(0, HERO_GAMES)
-  if (top.length === 0) return []
-
-  const details = new Map((await api.getDetails(top.map(({ game }) => game.appId))).map((item) => [item.appId, item]))
-  const games = top.map(({ game, reason }) => {
-    const item = details.get(game.appId)
-    return {
-      game,
-      reason,
-      appId: game.appId,
-      description: item?.description ?? '',
-      genres: item?.genres ?? [],
-      heroImageUrl: item?.heroImageUrl ?? game.headerImageUrl,
+  for (const appId of appIds) {
+    const game = byId.get(appId)
+    // Smaller discounts can't be Legendary, so don't spend requests on them.
+    if (!game?.heroImageUrl || (game.price?.discountPercent ?? 0) < LEGENDARY_DISCOUNT) continue
+    // One at a time, stopping at the first: each verdict can cost an ITAD request.
+    const insights = await client.fetchQuery(insightsQuery(game))
+    if (insights.recommendation.verdict === 'BuyNow') {
+      save(STORAGE_KEY, { savedAt: Date.now(), imageUrl: game.heroImageUrl } satisfies SavedHero)
+      return game.heroImageUrl
     }
-  })
-  save(STORAGE_KEY, { savedAt: Date.now(), games } satisfies SavedHero)
-  return games
+  }
+  return null
 }
 
 /** Kept in this browser until Steam's next price change, so most visits need no requests. */
-export function useHero() {
+export function useHeroImage() {
   const saved = load(STORAGE_KEY) as SavedHero | null
   const isCurrent = saved !== null && nextPriceUpdate(saved.savedAt) > Date.now()
   return useQuery({
-    queryKey: ['hero'],
-    queryFn: ({ client }) => fetchHero(client),
+    queryKey: ['heroImage'],
+    queryFn: ({ client }) => fetchHeroImage(client),
     staleTime: ({ state }) => nextPriceUpdate(state.dataUpdatedAt) - state.dataUpdatedAt,
-    initialData: isCurrent ? saved.games : undefined,
+    initialData: isCurrent ? saved.imageUrl : undefined,
     initialDataUpdatedAt: isCurrent ? saved.savedAt : undefined,
   })
 }

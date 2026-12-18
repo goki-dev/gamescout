@@ -7,7 +7,6 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/wishlist?steamid=` | The user's public Steam wishlist |
 | `/api/profile?steamid=` | The user's Steam name and avatar |
 | `/api/topsales` | Steam's best-selling games on sale |
-| `/api/details?appids=` | Wide artwork, genres and descriptions for the hero banner |
 | `/api/games?appids=` | Names, images and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
 | `/api/history?id=` | One game's Steam price history from ITAD |
 | `/api/search?q=` | Steam store search |
@@ -15,8 +14,8 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
 
-The banner shows the 3 best-selling Legendary drops on Steam, whatever is on the wishlist. It checks top sales at 50% off
-or more, 3 at a time, until it has enough, then keeps them in the browser until Steam's next price change.
+The artwork at the top is from the best-selling Legendary drop on Steam, whatever is on the wishlist. The site checks top
+sales at 50% off or more one by one until it finds one, then keeps it in the browser until Steam's next price change.
 
 Without a Steam ID, the page shows the top sales, and games added from search are kept in the browser. They join the
 wishlist when the visitor adds a Steam ID. Profiles and top sales come from Steam pages that aren't documented, so they
