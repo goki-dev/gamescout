@@ -271,16 +271,16 @@ input[type='search']::-webkit-search-cancel-button {
   }
 }
 
-/* Verdict labels: a dark tint with lettering in the rarity color, so the game's name stays the strongest text. */
-@utility verdict-label {
-  --tint: 9%;
-  background: color-mix(in srgb, var(--rarity) var(--tint), var(--color-ink-900));
-  color: color-mix(in srgb, var(--rarity) 65%, white);
+/* Verdict labels. Small lettering keeps the game's name the strongest text. */
+@utility verdict-quiet {
+  background: color-mix(in srgb, var(--rarity) 48%, var(--color-ink-900));
+  color: color-mix(in srgb, var(--rarity) 22%, white);
 }
 
-/* A little stronger for deals worth buying. */
-@utility verdict-good {
-  --tint: 20%;
+/* Full color for deals worth buying: a half-strength gold would look brown. */
+@utility verdict-bright {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rarity) 82%, white), var(--rarity) 70%);
+  color: var(--color-ink-950);
 }
 
 /* Loading placeholders: a soft band of light sweeps across, then rests. Delay it per item with --shimmer-delay. */

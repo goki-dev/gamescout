@@ -3,7 +3,7 @@ import { isGoodDeal, rarityStyle, VERDICTS } from '../lib/verdicts'
 import { Tooltip } from './Tooltip'
 
 function labelClass(verdict: Verdict) {
-  return `verdict-label font-loot font-bold tracking-wider ${isGoodDeal(verdict) ? 'verdict-good' : ''} ${verdict === 'Checking' ? 'animate-pulse' : ''}`
+  return `font-loot font-bold tracking-wider ${isGoodDeal(verdict) ? 'verdict-bright' : 'verdict-quiet'} ${verdict === 'Checking' ? 'animate-pulse' : ''}`
 }
 
 /** Full-width banner for cards. A tooltip explains the verdict; the game's own reason is printed below the banner. */
