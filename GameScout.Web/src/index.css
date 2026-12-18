@@ -173,6 +173,23 @@ input[type='search']::-webkit-search-cancel-button {
   }
 }
 
+/* The profile menu grows out of its button. */
+@utility menu-in {
+  transform-origin: top right;
+  animation: menu-in 140ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
 /* Background layers (Backdrop.tsx). */
 @utility backdrop-drift {
   animation: backdrop-drift 50s ease-in-out infinite alternate;
