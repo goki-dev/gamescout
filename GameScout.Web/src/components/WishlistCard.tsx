@@ -51,93 +51,96 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
       }`}
     >
       {/* The <li> stays put while this lifts, so the card doesn't slip out from under the pointer at its edge. */}
-      <div
-        className={`loot-card relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl ${verdict === 'BuyNow' ? 'loot-glow' : ''}`}
-      >
-        <a
-          href={game.storeUrl}
-          target="_blank"
-          rel="noreferrer"
-          tabIndex={-1}
-          aria-hidden="true"
-          className={`block overflow-hidden ${featured ? 'lg:relative lg:min-h-52 lg:flex-1' : ''}`}
+      <div className="loot-lift relative flex min-w-0 flex-1">
+        <div aria-hidden="true" className="loot-trail" />
+        <div
+          className={`loot-card relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl ${verdict === 'BuyNow' ? 'loot-glow' : ''}`}
         >
-          {game.headerImageUrl ? (
-            <picture>
-              {/* The featured card is tall on wide screens, where the poster fits better. */}
-              {featured && game.posterImageUrl && <source media="(min-width: 64rem)" srcSet={game.posterImageUrl} />}
-              <img
-                src={game.headerImageUrl}
-                alt=""
-                className={`aspect-[460/215] w-full object-cover ${featured ? 'lg:absolute lg:inset-0 lg:aspect-auto lg:h-full' : ''}`}
-                loading="lazy"
-              />
-            </picture>
-          ) : (
-            <div className="aspect-[460/215] w-full bg-ink-800" />
-          )}
-        </a>
-
-        {canDrag && (
-          <button
-            type="button"
-            ref={setActivatorNodeRef}
-            {...attributes}
-            {...listeners}
-            aria-label={`Reorder ${game.name}`}
-            className="absolute left-2 top-2 cursor-grab touch-none rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 active:cursor-grabbing"
+          <a
+            href={game.storeUrl}
+            target="_blank"
+            rel="noreferrer"
+            tabIndex={-1}
+            aria-hidden="true"
+            className={`block overflow-hidden ${featured ? 'lg:relative lg:min-h-52 lg:flex-1' : ''}`}
           >
-            <GripIcon />
-          </button>
-        )}
-        {onRemove && (
-          <button
-            type="button"
-            onClick={onRemove}
-            aria-label={`Remove ${game.name} from wishlist`}
-            className="absolute right-2 top-2 rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 hover:text-rose-300"
-          >
-            <XIcon />
-          </button>
-        )}
-
-        <VerdictBanner verdict={verdict} large={featured} />
-
-        <div className={`flex flex-1 flex-col ${featured ? 'gap-4 p-5 lg:flex-none' : 'gap-2.5 p-4'}`}>
-          <div className="flex flex-col gap-1">
-            <a
-              href={game.storeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={`font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
-                featured ? 'text-2xl lg:text-3xl' : 'line-clamp-2 text-lg'
-              }`}
-            >
-              {game.name}
-            </a>
-            {release && <p className={`text-xs ${game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}`}>{release}</p>}
-          </div>
-
-          {isChecking ? (
-            <SkeletonBar className="h-4 w-full" />
-          ) : (
-            <p className={`leading-snug text-ink-400 ${featured ? 'text-base' : 'text-sm'}`}>{reason}</p>
-          )}
-
-          <div className="mt-auto flex flex-col gap-3 pt-1">
-            {!game.isFree && <InsightStats insights={insights} featured={featured} isLoading={isChecking} />}
-            {isChecking && !game.isFree && <SkeletonBar className="h-3.5 w-4/5" />}
-            {lastSale && <p className={`text-ink-400 ${featured ? 'text-sm' : 'text-xs'}`}>{lastSale}</p>}
-            <div className="flex flex-col gap-1">
-              <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'xl' : 'lg'} />
-              <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
-                <SaleEnds endsAt={game.saleEndsAt} />
-                <BundleChip deal={game.bundleDeal} price={game.price} />
-              </div>
-            </div>
-            {insights.hasLimitedHistory && insights.historyStartsAt && (
-              <p className="text-xs text-ink-500">Price history since {formatDate(insights.historyStartsAt)}</p>
+            {game.headerImageUrl ? (
+              <picture>
+                {/* The featured card is tall on wide screens, where the poster fits better. */}
+                {featured && game.posterImageUrl && <source media="(min-width: 64rem)" srcSet={game.posterImageUrl} />}
+                <img
+                  src={game.headerImageUrl}
+                  alt=""
+                  className={`aspect-[460/215] w-full object-cover ${featured ? 'lg:absolute lg:inset-0 lg:aspect-auto lg:h-full' : ''}`}
+                  loading="lazy"
+                />
+              </picture>
+            ) : (
+              <div className="aspect-[460/215] w-full bg-ink-800" />
             )}
+          </a>
+
+          {canDrag && (
+            <button
+              type="button"
+              ref={setActivatorNodeRef}
+              {...attributes}
+              {...listeners}
+              aria-label={`Reorder ${game.name}`}
+              className="absolute left-2 top-2 cursor-grab touch-none rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 active:cursor-grabbing"
+            >
+              <GripIcon />
+            </button>
+          )}
+          {onRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              aria-label={`Remove ${game.name} from wishlist`}
+              className="absolute right-2 top-2 rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 hover:text-rose-300"
+            >
+              <XIcon />
+            </button>
+          )}
+
+          <VerdictBanner verdict={verdict} large={featured} />
+
+          <div className={`flex flex-1 flex-col ${featured ? 'gap-4 p-5 lg:flex-none' : 'gap-2.5 p-4'}`}>
+            <div className="flex flex-col gap-1">
+              <a
+                href={game.storeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={`font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
+                  featured ? 'text-2xl lg:text-3xl' : 'line-clamp-2 text-lg'
+                }`}
+              >
+                {game.name}
+              </a>
+              {release && <p className={`text-xs ${game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}`}>{release}</p>}
+            </div>
+
+            {isChecking ? (
+              <SkeletonBar className="h-4 w-full" />
+            ) : (
+              <p className={`leading-snug text-ink-400 ${featured ? 'text-base' : 'text-sm'}`}>{reason}</p>
+            )}
+
+            <div className="mt-auto flex flex-col gap-3 pt-1">
+              {!game.isFree && <InsightStats insights={insights} featured={featured} isLoading={isChecking} />}
+              {isChecking && !game.isFree && <SkeletonBar className="h-3.5 w-4/5" />}
+              {lastSale && <p className={`text-ink-400 ${featured ? 'text-sm' : 'text-xs'}`}>{lastSale}</p>}
+              <div className="flex flex-col gap-1">
+                <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'xl' : 'lg'} />
+                <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
+                  <SaleEnds endsAt={game.saleEndsAt} />
+                  <BundleChip deal={game.bundleDeal} price={game.price} />
+                </div>
+              </div>
+              {insights.hasLimitedHistory && insights.historyStartsAt && (
+                <p className="text-xs text-ink-500">Price history since {formatDate(insights.historyStartsAt)}</p>
+              )}
+            </div>
           </div>
         </div>
       </div>

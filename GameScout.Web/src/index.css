@@ -43,17 +43,43 @@ input[type='search']::-webkit-search-cancel-button {
   box-shadow: 0 0 2rem color-mix(in srgb, var(--rarity) 32%, transparent);
 }
 
-/* Goes on the <li> around a .loot-card. With a mouse over it, the card lifts and tilts toward the pointer, and its
-   artwork shifts the other way. --px and --py come from lib/pointer.ts. */
+/* Where the light on a hovered card's edge is. Registered, or browsers couldn't animate it smoothly. */
+@property --trail {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes loot-trail {
+  to {
+    --trail: 360deg;
+  }
+}
+
+/* Soft glow around the card, brightest where the light is. Shown by loot-hover. */
+@utility loot-trail {
+  position: absolute;
+  inset: -5px;
+  border-radius: 1rem;
+  background: var(--trail-light);
+  filter: blur(11px);
+  opacity: 0;
+  transition: opacity 350ms ease-out;
+}
+
+/* Goes on the <li>. With a mouse over it, the card lifts and tilts toward the pointer, its artwork shifts the other
+   way, and two lights trickle around its edge. --px and --py come from lib/pointer.ts. */
 @utility loot-hover {
   perspective: 60rem;
 
-  & > .loot-card {
+  & > .loot-lift {
     transition:
       translate 200ms ease-out,
       scale 200ms ease-out,
-      transform 200ms ease-out,
-      box-shadow 200ms ease-out;
+      transform 200ms ease-out;
+  }
+  & .loot-card {
+    transition: box-shadow 200ms ease-out;
   }
   & img {
     transition:
@@ -68,11 +94,30 @@ input[type='search']::-webkit-search-cancel-button {
   @media (hover: hover) {
     &:hover {
       z-index: 10;
+      --edge: color-mix(in srgb, var(--rarity) 25%, var(--color-ink-950));
+      --head: color-mix(in srgb, var(--rarity) 45%, white);
+      --trail-light: conic-gradient(
+        from var(--trail),
+        var(--edge),
+        var(--edge) 12%,
+        var(--rarity) 38%,
+        var(--head) 47%,
+        var(--edge) 50%,
+        var(--edge) 62%,
+        var(--rarity) 88%,
+        var(--head) 97%,
+        var(--edge)
+      );
     }
-    &:hover > .loot-card {
-      box-shadow:
-        0 0 1.5rem color-mix(in srgb, var(--rarity) 55%, transparent),
-        0 1.5rem 2rem -0.5rem rgb(0 0 0 / 0.7);
+    &:hover .loot-trail {
+      opacity: 1;
+    }
+    &:hover .loot-card {
+      border-color: transparent;
+      background:
+        linear-gradient(color-mix(in srgb, var(--rarity) 20%, var(--color-ink-900)), var(--color-ink-900) 75%) padding-box,
+        var(--trail-light) border-box;
+      box-shadow: 0 1.5rem 2rem -0.5rem rgb(0 0 0 / 0.7);
     }
     &:hover img {
       filter: brightness(1.15);
@@ -82,7 +127,10 @@ input[type='search']::-webkit-search-cancel-button {
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    &:hover > .loot-card {
+    &:hover {
+      animation: loot-trail 4s linear infinite;
+    }
+    &:hover > .loot-lift {
       translate: 0 -7px;
       scale: 1.02;
       transform: rotateX(calc(var(--py, 0) * -2.5deg)) rotateY(calc(var(--px, 0) * 2.5deg));
