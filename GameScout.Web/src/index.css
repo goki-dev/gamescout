@@ -3,7 +3,7 @@
 @theme {
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Montserrat', 'DM Sans', ui-sans-serif, sans-serif;
-  /* Carved capitals for the site name and the verdicts. Only weight 900 is loaded. */
+  /* Carved capitals for the site name and the verdicts. Loaded in 700 and 900. */
   --font-loot: 'Cinzel', Georgia, serif;
 
   /* Nearly black with a little blue, so the verdicts stand out. */
@@ -271,14 +271,16 @@ input[type='search']::-webkit-search-cancel-button {
   }
 }
 
-@utility verdict-bright {
-  background: linear-gradient(100deg, color-mix(in srgb, var(--rarity) 60%, white), var(--rarity) 65%);
-  color: var(--color-ink-950);
+/* Verdict labels: a dark tint with lettering in the rarity color, so the game's name stays the strongest text. */
+@utility verdict-label {
+  --tint: 9%;
+  background: color-mix(in srgb, var(--rarity) var(--tint), var(--color-ink-900));
+  color: color-mix(in srgb, var(--rarity) 65%, white);
 }
 
-@utility verdict-quiet {
-  background: color-mix(in srgb, var(--rarity) 50%, var(--color-ink-950));
-  color: color-mix(in srgb, var(--rarity) 20%, white);
+/* A little stronger for deals worth buying. */
+@utility verdict-good {
+  --tint: 20%;
 }
 
 /* Loading placeholders: a soft band of light sweeps across, then rests. Delay it per item with --shimmer-delay. */

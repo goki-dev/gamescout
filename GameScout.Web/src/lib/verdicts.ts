@@ -33,7 +33,7 @@ export function rarityStyle(verdict: Verdict) {
   return { '--rarity': VERDICTS[verdict].color } as CSSProperties
 }
 
-/** Deals worth buying get a bright banner. Only Legendary drops glow, to keep them special. */
+/** Deals worth buying get a stronger label. Only Legendary drops glow, to keep them special. */
 export function isGoodDeal(verdict: Verdict) {
   return verdict === 'BuyNow' || verdict === 'EpicDeal' || verdict === 'GoodDeal'
 }
