@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
 import { nextPriceUpdate } from '../src/lib/priceCache.ts'
 import { parseSteamId } from '../src/lib/steamId.ts'
+import { sortByRarity } from '../src/lib/rarity.ts'
 import { addGame, addGuestGames, mergeWishlist, NO_CHANGES, removeGame, salesFirst } from '../src/lib/wishlist.ts'
 
 const next = (iso: string) => new Date(nextPriceUpdate(Date.parse(iso))).toISOString()
@@ -77,4 +78,22 @@ test("a visitor's own games join the wishlist of the Steam ID they add", () => {
   const changes = addGuestGames({ added: [7], removed: [9], order: [] }, guest)
   assert.deepEqual(changes, { added: [7, 9, 2], removed: [], order: [] })
   assert.deepEqual(mergeWishlist(steam, changes), [3, 2, 4, 1, 7, 9])
+})
+
+test('rarity sort: best verdict first, then biggest discount, with full-price games left in place', () => {
+  const game = (name: string, verdict: string, discountPercent: number) =>
+    ({ name, price: { discountPercent }, insights: { recommendation: { verdict } } }) as unknown as GameDetails
+  const games = [
+    game('wait', 'Wait', 90),
+    game('failed', 'Failed', 95),
+    game('epic 50', 'EpicDeal', 50),
+    game('new', 'NotEnoughData', 10),
+    game('legendary', 'BuyNow', 60),
+    game('rare', 'GoodDeal', 40),
+    game('epic 80', 'EpicDeal', 80),
+    game('full price', 'Checking', 0),
+  ]
+  const names = (direction: 'asc' | 'desc') => sortByRarity(games, direction).map((g) => g.name)
+  assert.deepEqual(names('desc'), ['legendary', 'epic 80', 'epic 50', 'rare', 'new', 'wait', 'failed', 'full price'])
+  assert.deepEqual(names('asc'), ['wait', 'new', 'rare', 'epic 80', 'epic 50', 'legendary', 'failed', 'full price'])
 })

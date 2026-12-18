@@ -40,7 +40,8 @@ npm run dev
 ## Saving ITAD requests
 
 ITAD allows 1,000 requests per 5 minutes by default, shared by every visitor. Prices for the whole wishlist take a few
-requests, but price history takes one per game, so verdicts load 10 games at a time as the user scrolls.
+requests, but price history takes one per game, so verdicts load 10 games at a time as the user scrolls. Sorting by
+rarity is the exception: it needs the verdict of every game on sale, then keeps them until the next price change.
 
 When ITAD or Steam answers 429 (too many requests), the site says it's busy and retries only what failed, waiting
 about 15 seconds at first and up to 2 minutes, for a bit over 5 minutes in all (`src/lib/retry.ts`).

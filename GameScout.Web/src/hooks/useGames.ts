@@ -47,9 +47,6 @@ async function fetchGames(appIds: number[]): Promise<StoreGame[]> {
 const getHistory = limitConcurrency(api.getHistory, 6)
 
 async function fetchInsights(game: StoreGame): Promise<PriceInsights> {
-  const cached = cachedGames()[game.appId]
-  if (cached?.insights && cached.game.fetchedAt === game.fetchedAt) return cached.insights
-
   const insights = calculateInsights(game, game.itadId && !game.isFree ? await getHistory(game.itadId) : [])
   cacheInsights(game, insights)
   return insights
@@ -92,14 +89,23 @@ export function moveGuestGames(steamId: string) {
 }
 
 /**
- * Adds verdicts to the games on screen, filling in as they load. Only pass the games being shown: each one
- * costs an ITAD request, while prices for the whole wishlist take just a few. Each game retries on its own.
+ * Adds verdicts to games, filling in as they load. Only pass the games that need one: each costs an ITAD request,
+ * while prices for the whole wishlist take just a few. Each game retries on its own.
  */
 export function useInsights(games: StoreGame[]): { games: GameDetails[]; isWaitingOnLimit: boolean } {
+  // Saved verdicts are there from the first render, so a list sorted by rarity doesn't jump on every visit.
+  let saved: ReturnType<typeof cachedGames> | undefined
+  const savedInsights = (game: StoreGame) => {
+    saved ??= cachedGames()
+    const cached = saved[game.appId]
+    return cached?.game.fetchedAt === game.fetchedAt ? (cached.insights ?? undefined) : undefined
+  }
+
   const insights = useQueries({
     queries: games.map((game) => ({
       queryKey: ['insights', game.appId, game.fetchedAt],
       queryFn: () => fetchInsights(game),
+      initialData: () => savedInsights(game),
       staleTime: Infinity,
     })),
   })

@@ -1,9 +1,10 @@
 import { DEFAULT_DIRECTION, type SortKey, type SortMode } from '../hooks/useSortMode'
 import { ArrowDownIcon, ArrowUpIcon } from './icons'
 
-const LABELS = { price: 'Price', discount: 'Discount' }
+const LABELS = { rarity: 'Rarity', price: 'Price', discount: 'Discount' }
 
 function directionLabel({ key, direction }: SortMode) {
+  if (key === 'rarity') return direction === 'desc' ? 'Rarest first' : 'Most common first'
   if (key === 'price') return direction === 'asc' ? 'Cheapest first' : 'Most expensive first'
   return direction === 'desc' ? 'Biggest discount first' : 'Smallest discount first'
 }
