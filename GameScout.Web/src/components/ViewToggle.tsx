@@ -8,7 +8,7 @@ const OPTIONS: { mode: ViewMode; label: string; Icon: typeof CardsIcon }[] = [
 
 export function ViewToggle({ mode, onChange }: { mode: ViewMode; onChange: (mode: ViewMode) => void }) {
   return (
-    <div className="flex overflow-hidden rounded-md border border-ink-700 text-sm" role="group" aria-label="Wishlist layout">
+    <div className="flex overflow-hidden rounded-lg border border-ink-700 text-sm" role="group" aria-label="Wishlist layout">
       {OPTIONS.map(({ mode: option, label, Icon }) => (
         <button
           key={option}

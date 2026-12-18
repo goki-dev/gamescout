@@ -2,7 +2,7 @@ import { type KeyboardEvent, useCallback, useRef, useState } from 'react'
 import { useClickOutside } from '../hooks/useClickOutside'
 import { useProfile } from '../hooks/useProfile'
 import { CopySteamId } from './CopySteamId'
-import { ChevronDownIcon, UserIcon } from './icons'
+import { ChevronDownIcon, ExternalLinkIcon, LogOutIcon, SwitchIcon, UserIcon } from './icons'
 import { SkeletonBar } from './Skeletons'
 import { SteamIdForm } from './SteamIdForm'
 
@@ -11,7 +11,8 @@ interface ProfileMenuProps {
   onChange: (steamId: string | null) => void
 }
 
-const ITEM = 'block w-full px-4 py-2.5 text-left text-sm text-ink-200 hover:bg-ink-800 hover:text-ink-100'
+const ITEM =
+  'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm text-ink-200 hover:bg-white/10 hover:text-ink-100 focus-visible:bg-white/10 focus-visible:outline-none'
 
 /** Top-right corner: asks for a Steam ID, then shows whose wishlist this is. */
 export function ProfileMenu({ steamId, onChange }: ProfileMenuProps) {
@@ -49,19 +50,24 @@ export function ProfileMenu({ steamId, onChange }: ProfileMenuProps) {
         </button>
 
         {open && (
-          <div className="absolute right-0 top-full z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-ink-700 bg-ink-900 shadow-2xl shadow-black/50">
+          <div
+            className={`popup absolute right-0 top-full z-30 mt-1.5 ${
+              open === 'form' ? 'w-[min(20rem,calc(100vw-2rem))]' : 'w-48 p-1'
+            }`}
+          >
             {open === 'form' ? (
               <SteamIdForm onSubmit={choose} />
             ) : (
               <>
                 <a href={`https://steamcommunity.com/profiles/${steamId}/`} target="_blank" rel="noreferrer" className={ITEM}>
-                  View Steam profile
+                  <ExternalLinkIcon className="size-4 text-ink-400" /> Steam profile
                 </a>
                 <button type="button" onClick={() => setOpen('form')} className={ITEM}>
-                  Change account
+                  <SwitchIcon className="size-4 text-ink-400" /> Change account
                 </button>
-                <button type="button" onClick={() => choose(null)} className={ITEM}>
-                  Remove Steam ID
+                <div className="-mx-1 my-1 border-t border-white/10" />
+                <button type="button" onClick={() => choose(null)} className={`${ITEM} hover:text-rose-300`}>
+                  <LogOutIcon className="size-4 text-ink-400" /> Remove Steam ID
                 </button>
               </>
             )}
