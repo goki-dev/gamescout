@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 
-const GRAINS_PER_SECOND = 120
+const GRAINS_PER_SECOND = 70
 /** How far the canvas reaches past the card, in pixels: room for dust beside and below it. */
 const SIDE = 24
-const BELOW = 200
+const BELOW = 80
 
 interface Grain {
   x: number
@@ -29,21 +29,21 @@ function createGrain(width: number, height: number): Grain {
   return {
     x: SIDE + (fromSide ? (isLeft ? between(-4, 3) : width + between(-3, 4)) : between(0, width)),
     y: fromSide ? between(height * 0.15, height) : height - between(4, 12),
-    fall: between(14, 46),
+    fall: between(8, 22),
     drift: fromSide ? between(2, 8) * (isLeft ? -1 : 1) : between(-6, 6),
-    size: Math.random() ** 2 * 1.7 + 0.6,
+    size: Math.random() ** 2 * 0.7 + 0.35,
     age: 0,
-    life: between(1.6, 3.2),
+    life: between(1.2, 2.4),
     phase: between(0, Math.PI * 2),
-    isGlint: Math.random() < 0.12,
+    isGlint: Math.random() < 0.06,
   }
 }
 
 function draw(ctx: CanvasRenderingContext2D, grain: Grain, color: string) {
   const { phase, size, age, life, isGlint } = grain
-  const x = grain.x + Math.sin(age * 1.8 + phase) * 5
+  const x = grain.x + Math.sin(age * 1.8 + phase) * 3
   const fade = Math.min(1, age / 0.25) * (1 - age / life) ** 0.7
-  const alpha = fade * (0.65 + 0.35 * Math.sin(age * 9 + phase))
+  const alpha = fade * (0.5 + 0.3 * Math.sin(age * 9 + phase))
   const circle = (radius: number) => {
     ctx.beginPath()
     ctx.arc(x, grain.y, radius, 0, Math.PI * 2)
@@ -58,9 +58,9 @@ function draw(ctx: CanvasRenderingContext2D, grain: Grain, color: string) {
   ctx.fillStyle = '#fff8dc'
   circle(size * 0.55)
   if (isGlint) {
-    const arm = size * 2 + 3
-    ctx.fillRect(x - arm, grain.y - 0.35, arm * 2, 0.7)
-    ctx.fillRect(x - 0.35, grain.y - arm, 0.7, arm * 2)
+    const arm = size * 2 + 1.5
+    ctx.fillRect(x - arm, grain.y - 0.25, arm * 2, 0.5)
+    ctx.fillRect(x - 0.25, grain.y - arm, 0.5, arm * 2)
   }
 }
 
@@ -96,7 +96,7 @@ export function Stardust() {
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
       for (const grain of grains) {
         grain.age += seconds
-        grain.fall += seconds * 14
+        grain.fall += seconds * 5
         grain.y += grain.fall * seconds
         grain.x += grain.drift * seconds
         if (grain.age < grain.life) draw(ctx, grain, color)
