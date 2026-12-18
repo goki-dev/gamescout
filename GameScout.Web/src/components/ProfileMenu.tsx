@@ -40,10 +40,12 @@ export function ProfileMenu({ steamId, onChange }: ProfileMenuProps) {
           type="button"
           aria-expanded={open !== null}
           onClick={() => setOpen(open ? null : steamId ? 'menu' : 'form')}
-          className="flex max-w-full items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 py-1.5 pl-1.5 pr-2 text-sm font-medium text-ink-100 hover:border-ink-500"
+          className={`flex max-w-full items-center gap-2 rounded-lg border py-1.5 pl-1.5 text-sm font-medium text-ink-100 [text-shadow:0_1px_3px_rgb(0_0_0/0.9)] hover:bg-white/10 ${
+            steamId ? 'border-transparent pr-0.5' : 'border-white/30 pr-2'
+          }`}
         >
           {steamId ? <Profile steamId={steamId} /> : <Account name="Add Steam ID" avatarUrl={null} />}
-          <ChevronDownIcon className={`size-4 shrink-0 text-ink-400 ${open ? 'rotate-180' : ''}`} />
+          <ChevronDownIcon className={`size-4 shrink-0 text-ink-200 ${open ? 'rotate-180' : ''}`} />
         </button>
 
         {open && (
@@ -84,7 +86,7 @@ function Account({ name, avatarUrl }: { name: string | null; avatarUrl: string |
       {avatarUrl ? (
         <img src={avatarUrl} alt="" className="size-8 shrink-0 rounded" />
       ) : (
-        <span className="grid size-8 shrink-0 place-items-center rounded bg-ink-800 text-ink-400">
+        <span className="grid size-8 shrink-0 place-items-center rounded bg-white/10 text-ink-200">
           <UserIcon className="size-5" />
         </span>
       )}

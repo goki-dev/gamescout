@@ -52,7 +52,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
     >
       {/* The <li> stays put while this lifts, so the card doesn't slip out from under the pointer at its edge. */}
       <div className="loot-lift relative flex min-w-0 flex-1">
-        <div aria-hidden="true" className="loot-trail" />
+        <div aria-hidden="true" className="loot-breath" />
         <div
           className={`loot-card relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl ${verdict === 'BuyNow' ? 'loot-glow' : ''}`}
         >

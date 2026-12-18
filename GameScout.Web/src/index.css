@@ -4,11 +4,11 @@
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Montserrat', 'DM Sans', ui-sans-serif, sans-serif;
 
-  /* Dark blue, kept low in color so the verdicts stand out. */
-  --color-ink-950: #050d24;
-  --color-ink-900: #0e1833;
-  --color-ink-800: #1a2648;
-  --color-ink-700: #2c3a66;
+  /* Nearly black with a little blue, so the verdicts stand out. */
+  --color-ink-950: #02050d;
+  --color-ink-900: #0a1020;
+  --color-ink-800: #151d33;
+  --color-ink-700: #27314f;
   --color-ink-600: #566594;
   --color-ink-500: #8693b8;
   --color-ink-400: #a8b3d0;
@@ -43,32 +43,30 @@ input[type='search']::-webkit-search-cancel-button {
   box-shadow: 0 0 2rem color-mix(in srgb, var(--rarity) 32%, transparent);
 }
 
-/* Where the light on a hovered card's edge is. Registered, or browsers couldn't animate it smoothly. */
-@property --trail {
-  syntax: '<angle>';
-  inherits: true;
-  initial-value: 0deg;
+/* A glow in the rarity color behind the card. loot-hover shows it and makes it breathe. Only its opacity changes,
+   which is cheaper to animate than a shadow. */
+@utility loot-breath {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0 1rem color-mix(in srgb, var(--rarity) 70%, transparent),
+    0 0 2.75rem color-mix(in srgb, var(--rarity) 55%, transparent);
+  opacity: 0;
+  transition: opacity 400ms ease-out;
 }
 
-@keyframes loot-trail {
+@keyframes loot-breath {
+  from {
+    opacity: 0.3;
+  }
   to {
-    --trail: 360deg;
+    opacity: 1;
   }
 }
 
-/* Soft glow around the card, brightest where the light is. Shown by loot-hover. */
-@utility loot-trail {
-  position: absolute;
-  inset: -5px;
-  border-radius: 1rem;
-  background: var(--trail-light);
-  filter: blur(11px);
-  opacity: 0;
-  transition: opacity 350ms ease-out;
-}
-
 /* Goes on the <li>. With a mouse over it, the card lifts and tilts toward the pointer, its artwork shifts the other
-   way, and two lights trickle around its edge. --px and --py come from lib/pointer.ts. */
+   way, and a glow in its rarity color breathes around it. --px and --py come from lib/pointer.ts. */
 @utility loot-hover {
   perspective: 60rem;
 
@@ -94,29 +92,11 @@ input[type='search']::-webkit-search-cancel-button {
   @media (hover: hover) {
     &:hover {
       z-index: 10;
-      --edge: color-mix(in srgb, var(--rarity) 25%, var(--color-ink-950));
-      --head: color-mix(in srgb, var(--rarity) 45%, white);
-      --trail-light: conic-gradient(
-        from var(--trail),
-        var(--edge),
-        var(--edge) 12%,
-        var(--rarity) 38%,
-        var(--head) 47%,
-        var(--edge) 50%,
-        var(--edge) 62%,
-        var(--rarity) 88%,
-        var(--head) 97%,
-        var(--edge)
-      );
     }
-    &:hover .loot-trail {
-      opacity: 1;
+    &:hover .loot-breath {
+      opacity: 0.7;
     }
     &:hover .loot-card {
-      border-color: transparent;
-      background:
-        linear-gradient(color-mix(in srgb, var(--rarity) 20%, var(--color-ink-900)), var(--color-ink-900) 75%) padding-box,
-        var(--trail-light) border-box;
       box-shadow: 0 1.5rem 2rem -0.5rem rgb(0 0 0 / 0.7);
     }
     &:hover img {
@@ -127,8 +107,8 @@ input[type='search']::-webkit-search-cancel-button {
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    &:hover {
-      animation: loot-trail 4s linear infinite;
+    &:hover .loot-breath {
+      animation: loot-breath 1.6s ease-in-out infinite alternate;
     }
     &:hover > .loot-lift {
       translate: 0 -7px;
