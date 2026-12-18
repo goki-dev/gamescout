@@ -49,17 +49,17 @@ export function useSortMode(storageKey: string) {
 function sortValue(item: StoreGame, key: SortKey): number | null {
   const price = item.price
   if (key === 'price') return price?.finalCents ?? null
-  if (key === 'discount') return price ? price.discountPercent : null
+  if (key === 'discount' || key === 'rarity') return price ? price.discountPercent : null
   return null
 }
 
 /**
  * Returns the items in display order. Games without a price always go last, and ties keep the custom
- * (drag-and-drop) order because Array.prototype.sort is stable and the input is already in that order. Sorting
- * by rarity needs verdicts, so GameList does that with sortByRarity once they've loaded.
+ * (drag-and-drop) order because Array.prototype.sort is stable and the input is already in that order. Rarity
+ * starts from the discount, so the likeliest rare games load first. GameList then sorts each batch with sortByRarity.
  */
 export function sortWishlist(items: StoreGame[], { key, direction }: SortMode): StoreGame[] {
-  if (key === 'custom' || key === 'rarity') return items
+  if (key === 'custom') return items
   const sign = direction === 'asc' ? 1 : -1
   return [...items].sort((a, b) => {
     const av = sortValue(a, key)
