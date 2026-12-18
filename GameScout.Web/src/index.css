@@ -66,7 +66,8 @@ input[type='search']::-webkit-search-cancel-button {
 }
 
 /* Goes on the <li>. With a mouse over it, the card lifts and tilts toward the pointer, its artwork shifts the other
-   way, and a glow in its rarity color breathes around it. --px and --py come from lib/pointer.ts. */
+   way, and a glow in its rarity color breathes around it. Legendary
+   cards glow steadily (loot-steady) and shed dust instead (Stardust.tsx). --px and --py come from lib/pointer.ts. */
 @utility loot-hover {
   perspective: 60rem;
 
@@ -107,7 +108,7 @@ input[type='search']::-webkit-search-cancel-button {
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    &:hover .loot-breath {
+    &:hover .loot-breath:not(.loot-steady) {
       animation: loot-breath 1.6s ease-in-out infinite alternate;
     }
     &:hover > .loot-lift {

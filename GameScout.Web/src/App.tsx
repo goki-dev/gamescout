@@ -24,7 +24,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh">
+    // Clipped, so stardust below the last card doesn't make the page longer.
+    <div className="min-h-dvh overflow-clip">
       <Backdrop />
       <header className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3">
         <img src="/favicon.svg" alt="" className="size-8 sm:size-9" />
