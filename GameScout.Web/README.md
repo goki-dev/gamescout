@@ -15,7 +15,7 @@ The server stores nothing, apart from a temporary copy of price histories (see b
 until Steam's next daily update (10:05 AM Pacific).
 
 The artwork at the top fades between six games, whatever is on the wishlist: the best-selling Legendary drop on Steam,
-then five more best sellers on sale. To find the Legendary drop, the site checks top sales at 50% off or more one by one.
+then five more best sellers on sale. Each shows the game's own title art, and games without any are skipped. To find the Legendary drop, the site checks top sales at 50% off or more one by one.
 The other five need no price history, so they cost no ITAD requests. The browser keeps all six until Steam's next price
 change.
 

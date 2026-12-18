@@ -122,29 +122,21 @@ input[type='search']::-webkit-search-cancel-button {
   }
 }
 
-/* Artwork behind the top of the page (Hero.tsx): solid at the top, gone before the list. --progress goes from 0 to 1
-   as the page scrolls past it, and --end is where the space for it ends. */
+/* Artwork behind the top of the page (Hero.tsx): solid at the top, gone at the bottom. --progress goes from 0 to 1
+   as the page scrolls past it. */
 @utility hero {
   position: fixed;
   inset: 0 0 auto;
   z-index: -10;
-  height: 20rem;
+  height: 24rem;
   overflow: hidden;
   pointer-events: none;
   opacity: calc((1 - var(--progress, 0)) * (1 - var(--progress, 0)));
   transition: opacity 250ms ease-out;
-  /* 4rem below the space is inside the search box, which has its own background. */
-  --fade-end: calc(var(--end, 12rem) + 4rem);
-  mask-image: linear-gradient(
-    to bottom,
-    #000,
-    rgb(0 0 0 / 0.9) calc(var(--fade-end) * 0.45),
-    rgb(0 0 0 / 0.45) calc(var(--fade-end) * 0.75),
-    transparent var(--fade-end)
-  );
+  mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.85) 30%, rgb(0 0 0 / 0.4) 68%, transparent);
 
   @media (min-width: 40rem) {
-    height: 28rem;
+    height: 36rem;
   }
 
   /* Keeps the site name and profile readable over bright artwork. */
@@ -192,7 +184,7 @@ input[type='search']::-webkit-search-cancel-button {
   align-self: end;
   opacity: 0;
   visibility: hidden;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8), 0 2px 16px rgb(0 0 0 / 0.7);
+  filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.6));
   transition: opacity 400ms ease-out, visibility 0s 400ms;
 
   &[data-active] {
@@ -206,6 +198,12 @@ input[type='search']::-webkit-search-cancel-button {
   from {
     opacity: 0;
   }
+}
+
+/* Plain background for the search box and a list's title and controls, so artwork doesn't show through. */
+@utility panel {
+  border-color: rgb(255 255 255 / 0.07);
+  background: var(--color-ink-950);
 }
 
 /* Background layers (Backdrop.tsx). */

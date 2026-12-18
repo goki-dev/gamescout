@@ -6,7 +6,7 @@ const SLIDE_MS = 7000
 /**
  * Artwork of top games on sale, behind the header and the top of the page, fading from one to the next. It scrolls
  * much slower than the page and fades out on the way, and shifts a little with the mouse. Also adds the space that
- * shows it, with the game's title.
+ * shows it, with the game's title art.
  */
 export function Hero() {
   const { data: games = [], isPending } = useHeroGames()
@@ -15,7 +15,6 @@ export function Hero() {
   const [failed, setFailed] = useState<number[]>([])
   const [isPaused, setIsPaused] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const spaceRef = useRef<HTMLDivElement>(null)
 
   const slides = games.filter((game) => !failed.includes(game.appId))
   const current = slides.find((game) => game.appId === currentId) ?? slides[0]
@@ -31,14 +30,11 @@ export function Hero() {
 
   useEffect(() => {
     const hero = ref.current
-    const space = spaceRef.current
-    if (!hero || !space || !hasArt) return
+    if (!hero || !hasArt) return
 
     const onScroll = () => {
       const progress = Math.min(1, Math.max(0, window.scrollY) / hero.offsetHeight)
       hero.style.setProperty('--progress', progress.toFixed(4))
-      // The artwork ends behind the search box, so it's never behind the list, wherever the page is scrolled.
-      hero.style.setProperty('--end', `${Math.round(space.getBoundingClientRect().bottom)}px`)
     }
     const onPointerMove = ({ pointerType, clientX, clientY }: PointerEvent) => {
       if (pointerType !== 'mouse') return
@@ -79,7 +75,7 @@ export function Hero() {
         </div>
       )}
       {/* Reserved while loading too, so the page doesn't jump when the artwork arrives. */}
-      <div ref={spaceRef} className="mx-auto grid h-32 max-w-6xl content-end justify-items-start px-4 sm:h-56">
+      <div className="mx-auto grid h-32 max-w-6xl content-end justify-items-start px-4 sm:h-56">
         {slides.map((game) => (
           <a
             key={game.appId}
@@ -92,9 +88,13 @@ export function Hero() {
             onPointerLeave={() => setIsPaused(false)}
             onFocus={() => setIsPaused(true)}
             onBlur={() => setIsPaused(false)}
-            className="hero-title line-clamp-2 font-display text-xl font-extrabold text-ink-100 hover:text-gold-300 sm:text-3xl"
+            className="hero-title"
           >
-            {game.name}
+            <img
+              src={game.logoUrl}
+              alt={`${game.name} on Steam`}
+              className="max-h-24 max-w-52 object-contain object-left-bottom sm:max-h-36 sm:max-w-80"
+            />
           </a>
         ))}
       </div>

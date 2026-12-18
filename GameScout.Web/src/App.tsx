@@ -36,7 +36,7 @@ export default function App() {
       </header>
       <Hero />
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-8">
+      <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
         <Home key={steamId} steamId={steamId} />
       </main>
     </div>
@@ -54,8 +54,15 @@ function Home({ steamId }: { steamId: string | null }) {
 
   return (
     <>
-      <SearchBox value={typed} onChange={setTyped} />
-      {query && <SearchResults query={query} viewMode={viewMode} onViewModeChange={setViewMode} />}
+      {/* The first list's title and controls join this panel from below. */}
+      <div className="panel rounded-t-xl border border-b-0 p-3 sm:px-4 sm:pt-4">
+        <SearchBox value={typed} onChange={setTyped} />
+      </div>
+      {query && (
+        <div>
+          <SearchResults query={query} viewMode={viewMode} onViewModeChange={setViewMode} />
+        </div>
+      )}
       {/* Hidden instead of removed, so the list is as it was after a search. */}
       <div className={query ? 'hidden' : 'flex flex-col gap-8'}>
         {(steamId || list.appIds.length > 0) && (
