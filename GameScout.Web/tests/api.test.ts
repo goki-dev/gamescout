@@ -123,6 +123,20 @@ test('history: sorted, oldest first', async () => {
   ])
 })
 
+test('only a successful price history is shared between visitors, per country, until the next price change', async () => {
+  const sharedFor = (response: Response) => response.headers.get('vercel-cdn-cache-control')
+  mockFetch({ '/games/history/v2': [], '/IWishlistService/GetWishlist/v1/': { response: {} } })
+  const response = await history(request(`history?id=${HADES}`))
+  const seconds = Number(/^max-age=(\d+)$/.exec(sharedFor(response) ?? '')?.[1])
+  assert.ok(seconds > 0 && seconds <= 25 * 3600)
+  assert.equal(response.headers.get('vary'), 'X-Vercel-IP-Country')
+  assert.equal(response.headers.get('cache-control'), 'private, no-store')
+  assert.equal(sharedFor(await wishlist(request('wishlist?steamid=76561197960287930'))), null)
+
+  mockFetch({ '/games/history/v2': new Response('', { status: 429 }) })
+  assert.equal(sharedFor(await history(request(`history?id=${HADES}`))), null)
+})
+
 test('profile: returns only the name and avatar', async () => {
   const page = `<?xml version="1.0"?><profile><steamID64>76561197960287930</steamID64><steamID><![CDATA[Tom & <Jerry>]]></steamID>
     <avatarIcon><![CDATA[https://avatars.test/a.jpg]]></avatarIcon><avatarMedium><![CDATA[https://avatars.test/a_medium.jpg]]></avatarMedium>
