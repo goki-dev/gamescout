@@ -15,6 +15,7 @@ export function Hero() {
   const [failed, setFailed] = useState<number[]>([])
   const [isPaused, setIsPaused] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const spaceRef = useRef<HTMLDivElement>(null)
 
   const slides = games.filter((game) => !failed.includes(game.appId))
   const current = slides.find((game) => game.appId === currentId) ?? slides[0]
@@ -30,11 +31,14 @@ export function Hero() {
 
   useEffect(() => {
     const hero = ref.current
-    if (!hero || !hasArt) return
+    const space = spaceRef.current
+    if (!hero || !space || !hasArt) return
 
     const onScroll = () => {
       const progress = Math.min(1, Math.max(0, window.scrollY) / hero.offsetHeight)
       hero.style.setProperty('--progress', progress.toFixed(4))
+      // The artwork ends behind the search box, so it's never behind the list, wherever the page is scrolled.
+      hero.style.setProperty('--end', `${Math.round(space.getBoundingClientRect().bottom)}px`)
     }
     const onPointerMove = ({ pointerType, clientX, clientY }: PointerEvent) => {
       if (pointerType !== 'mouse') return
@@ -75,7 +79,7 @@ export function Hero() {
         </div>
       )}
       {/* Reserved while loading too, so the page doesn't jump when the artwork arrives. */}
-      <div className="mx-auto grid h-32 max-w-6xl content-end justify-items-start px-4 sm:h-56">
+      <div ref={spaceRef} className="mx-auto grid h-32 max-w-6xl content-end justify-items-start px-4 sm:h-56">
         {slides.map((game) => (
           <a
             key={game.appId}
