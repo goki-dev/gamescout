@@ -1,5 +1,6 @@
 import { DEFAULT_DIRECTION, type SortKey, type SortMode } from '../hooks/useSortMode'
 import { ArrowDownIcon, ArrowUpIcon } from './icons'
+import { Select } from './Select'
 
 const LABELS = { price: 'Price', discount: 'Discount', rarity: 'Rarity' }
 
@@ -20,30 +21,22 @@ export function SortControl({ sort, onChange, customLabel }: SortControlProps) {
   const labels: Record<SortKey, string> = { custom: customLabel, ...LABELS }
   return (
     <div className="flex items-center gap-1 text-sm">
-      <label className="flex items-center gap-2">
-        <span className="text-ink-400">Sort</span>
-        <select
-          value={sort.key}
-          onChange={(e) => {
-            const key = e.target.value as SortKey
-            onChange({ key, direction: DEFAULT_DIRECTION[key] })
-          }}
-          className="rounded-md border border-ink-700 bg-ink-900 py-1.5 pl-2 pr-7 text-ink-200 focus:border-gold-400/70 focus:outline-none"
-        >
-          {(Object.keys(labels) as SortKey[]).map((key) => (
-            <option key={key} value={key}>
-              {labels[key]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <span aria-hidden="true" className="mr-1 text-ink-400">
+        Sort
+      </span>
+      <Select
+        label="Sort"
+        value={sort.key}
+        options={(Object.keys(labels) as SortKey[]).map((key) => ({ value: key, label: labels[key] }))}
+        onChange={(key) => onChange({ key, direction: DEFAULT_DIRECTION[key] })}
+      />
       {sort.key !== 'custom' && (
         <button
           type="button"
           onClick={() => onChange({ ...sort, direction: sort.direction === 'asc' ? 'desc' : 'asc' })}
           title={directionLabel(sort)}
           aria-label={`Sort direction: ${directionLabel(sort)}. Click to reverse.`}
-          className="rounded-md border border-ink-700 p-2 text-ink-300 hover:border-ink-500 hover:text-ink-100"
+          className="rounded-lg border border-ink-700 p-2 text-ink-300 hover:border-ink-500 hover:text-ink-100"
         >
           {sort.direction === 'asc' ? <ArrowUpIcon /> : <ArrowDownIcon />}
         </button>
