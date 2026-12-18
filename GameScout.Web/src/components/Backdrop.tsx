@@ -1,16 +1,16 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Background layers, far to near. `speed` is how far each one moves per pixel scrolled; the cards move 1.
- * `tile` is the height in pixels at which its pattern repeats, and must match its size in index.css.
+ * Star layers, far to near. `speed` is how far each one moves per pixel scrolled; the cards move 1. `tile` is the
+ * height of its image in pixels, which repeats.
  */
 const LAYERS = [
-  { className: 'backdrop-glow', speed: 0.17, tile: 1440 },
-  { className: 'backdrop-specks-far', speed: 0.35, tile: 500 },
-  { className: 'backdrop-specks-near', speed: 0.7, tile: 700 },
+  { image: '/stars-far.svg', speed: 0.06, tile: 900 },
+  { image: '/stars-mid.svg', speed: 0.125, tile: 1100 },
+  { image: '/stars-near.svg', speed: 0.25, tile: 1300 },
 ]
 
-/** A glow and gold specks behind the page that drift slower than the cards while scrolling. */
+/** A star field behind the page that drifts slower than the cards while scrolling. */
 export function Backdrop() {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -35,8 +35,12 @@ export function Backdrop() {
 
   return (
     <div ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      {LAYERS.map(({ className, tile }) => (
-        <div key={className} className={`absolute inset-x-0 top-0 ${className}`} style={{ height: `calc(100lvh + ${tile}px)` }} />
+      {LAYERS.map(({ image, tile }) => (
+        <div
+          key={image}
+          className="absolute inset-x-0 top-0"
+          style={{ height: `calc(100lvh + ${tile}px)`, backgroundImage: `url(${image})` }}
+        />
       ))}
     </div>
   )
