@@ -29,10 +29,13 @@ export function mergeWishlist(steam: SteamWishlistItem[], { added, removed, orde
   return ids.sort((a, b) => at(a) - at(b))
 }
 
+export function isOnSale(game: { price: Price | null }): boolean {
+  return (game.price?.discountPercent ?? 0) > 0
+}
+
 /** Moves games on sale to the front, keeping the order within both groups. */
 export function salesFirst<T extends { price: Price | null }>(games: T[]): T[] {
-  const onSale = (game: T) => (game.price?.discountPercent ?? 0) > 0
-  return [...games.filter(onSale), ...games.filter((game) => !onSale(game))]
+  return [...games.filter(isOnSale), ...games.filter((game) => !isOnSale(game))]
 }
 
 export function addGame(changes: LocalChanges, appId: number): LocalChanges {

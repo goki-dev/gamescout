@@ -14,7 +14,8 @@ import { useLoadOnPause } from '../hooks/useLoadOnPause'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
 import type { ViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
-import { salesFirst } from '../lib/wishlist'
+import { sortByRarity } from '../lib/rarity'
+import { isOnSale, salesFirst } from '../lib/wishlist'
 import { FreeGamesCheckbox } from './FreeGamesCheckbox'
 import { LoadMore } from './LoadMore'
 import { Skeletons } from './Skeletons'
@@ -81,13 +82,19 @@ export function GameList({
   const paid = salesFirst(sorted.filter((game) => !game.isFree))
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
   const listed = showFree ? [...free, ...paid] : paid
-  const insights = useInsights(listed.slice(0, shownCount))
-  const displayed = insights.games
+  const byRarity = sort.key === 'rarity'
+  // Sorting by rarity needs the verdict of every game on sale, not just the ones on screen.
+  const insights = useInsights(listed.filter((game, index) => index < shownCount || (byRarity && isOnSale(game))))
+  const onSale = byRarity ? insights.games.filter(isOnSale) : []
+  const checkedCount = onSale.filter((game) => game.insights.recommendation.verdict !== 'Checking').length
+  const isCheckingRarity = checkedCount < onSale.length
+  // Sort once, when every verdict is in, so cards don't keep moving while they load.
+  const displayed = (byRarity && !isCheckingRarity ? sortByRarity(insights.games, sort.direction) : insights.games).slice(0, shownCount)
   const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
   const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
   const listRef = useRef<HTMLUListElement>(null)
   useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
-  // Dragging only makes sense in custom order; when sorted by price or discount, the sort decides.
+  // Dragging only makes sense in custom order; with any other sort, the sort decides.
   const canDrag = onReorder !== undefined && sort.key === 'custom'
 
   const lastUpdated = games
@@ -147,6 +154,15 @@ export function GameList({
         </p>
       )}
 
+      {isCheckingRarity && (
+        <p role="status" className="rounded-md border border-ink-700 bg-ink-900 px-3 py-2 text-sm text-ink-300">
+          Checking the rarity of every game on sale. The list will sort itself when it's done.{' '}
+          <span aria-hidden="true" className="text-ink-400">
+            {checkedCount} of {onSale.length}
+          </span>
+        </p>
+      )}
+
       {error && games.length > 0 && (
         <p role="alert" className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
           {error.message}
@@ -194,7 +210,7 @@ export function GameList({
                   <WishlistCard
                     key={item.appId}
                     game={item}
-                    featured={index === 0 && listed.length >= MIN_FOR_FEATURED && (item.price?.discountPercent ?? 0) > 0}
+                    featured={index === 0 && listed.length >= MIN_FOR_FEATURED && isOnSale(item)}
                     canDrag={canDrag}
                     onRemove={onRemove && (() => onRemove(item.appId))}
                   />

@@ -1,22 +1,27 @@
 import { useState } from 'react'
 import type { StoreGame } from '../api/types'
 
-export type SortKey = 'custom' | 'price' | 'discount'
+export type SortKey = 'custom' | 'rarity' | 'price' | 'discount'
 export type SortDirection = 'asc' | 'desc'
 export interface SortMode {
   key: SortKey
   direction: SortDirection
 }
 
-/** Cheapest first and biggest discount first are what you usually want. */
-export const DEFAULT_DIRECTION: Record<SortKey, SortDirection> = { custom: 'asc', price: 'asc', discount: 'desc' }
+/** Rarest first, cheapest first and biggest discount first are what you usually want. */
+export const DEFAULT_DIRECTION: Record<SortKey, SortDirection> = {
+  custom: 'asc',
+  rarity: 'desc',
+  price: 'asc',
+  discount: 'desc',
+}
 
 const DEFAULT_SORT: SortMode = { key: 'custom', direction: 'asc' }
 
 function load(storageKey: string): SortMode {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
-    if (['custom', 'price', 'discount'].includes(stored?.key) && ['asc', 'desc'].includes(stored?.direction)) {
+    if (Object.hasOwn(DEFAULT_DIRECTION, stored?.key) && ['asc', 'desc'].includes(stored?.direction)) {
       return stored as SortMode
     }
   } catch {
@@ -50,10 +55,11 @@ function sortValue(item: StoreGame, key: SortKey): number | null {
 
 /**
  * Returns the items in display order. Games without a price always go last, and ties keep the custom
- * (drag-and-drop) order because Array.prototype.sort is stable and the input is already in that order.
+ * (drag-and-drop) order because Array.prototype.sort is stable and the input is already in that order. Sorting
+ * by rarity needs verdicts, so GameList does that with sortByRarity once they've loaded.
  */
 export function sortWishlist(items: StoreGame[], { key, direction }: SortMode): StoreGame[] {
-  if (key === 'custom') return items
+  if (key === 'custom' || key === 'rarity') return items
   const sign = direction === 'asc' ? 1 : -1
   return [...items].sort((a, b) => {
     const av = sortValue(a, key)
