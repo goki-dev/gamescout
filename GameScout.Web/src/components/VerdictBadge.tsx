@@ -13,8 +13,8 @@ export function VerdictBanner({ verdict, large = false }: { verdict: Verdict; la
     <Tooltip content={description} className="block">
       <span
         style={rarityStyle(verdict)}
-        className={`flex cursor-help items-center font-display font-extrabold ${fillClass(verdict)} ${
-          large ? 'gap-3 px-5 py-3 text-2xl' : 'gap-2 px-4 py-2 text-lg'
+        className={`flex cursor-help items-center font-loot font-black leading-7 ${fillClass(verdict)} ${
+          large ? 'gap-3 px-5 py-3 text-[1.6rem]' : 'gap-2 px-4 py-2 text-[1.2rem]'
         }`}
       >
         {Icon && <Icon className={large ? 'size-7' : 'size-5'} />}
@@ -39,7 +39,7 @@ export function VerdictBadge({ verdict, reason, note }: { verdict: Verdict; reas
     >
       <span
         style={rarityStyle(verdict)}
-        className={`inline-flex cursor-help items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-display text-xs font-bold ${fillClass(verdict)}`}
+        className={`inline-flex cursor-help items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-loot text-[0.8rem] font-black leading-4 ${fillClass(verdict)}`}
       >
         {Icon && <Icon className="size-3.5" />}
         {label}

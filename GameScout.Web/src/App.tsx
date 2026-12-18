@@ -28,10 +28,10 @@ export default function App() {
     <div className="min-h-dvh overflow-clip">
       <Backdrop />
       <header className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3">
-        <img src="/favicon.svg" alt="" className="size-8 sm:size-9" />
-        <div className="mr-auto [text-shadow:0_1px_4px_rgb(0_0_0/0.8)]">
-          <h1 className="font-display text-lg font-extrabold text-ink-100 sm:text-2xl">GameScout</h1>
-          <p className="hidden text-sm text-ink-200 sm:block">Know when a Steam sale is actually worth it</p>
+        <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_1px_4px_rgb(0_0_0/0.7)] sm:size-11" />
+        <div className="mr-auto">
+          <h1 className="site-title font-loot text-xl font-black leading-tight sm:text-[1.75rem]">GameScout</h1>
+          <p className="hidden text-sm text-ink-200 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] sm:block">Know when a Steam sale is actually worth it</p>
         </div>
         <ProfileMenu steamId={steamId} onChange={changeSteamId} />
       </header>
