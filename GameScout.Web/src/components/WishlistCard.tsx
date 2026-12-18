@@ -11,6 +11,7 @@ import { InsightStats } from './InsightStats'
 import { PriceTag } from './PriceTag'
 import { SaleEnds } from './SaleEnds'
 import { SkeletonBar } from './Skeletons'
+import { Stardust } from './Stardust'
 import { VerdictBanner } from './VerdictBadge'
 
 interface WishlistCardProps {
@@ -50,9 +51,10 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
         featured ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
       }`}
     >
+      {verdict === 'BuyNow' && <Stardust />}
       {/* The <li> stays put while this lifts, so the card doesn't slip out from under the pointer at its edge. */}
       <div className="loot-lift relative flex min-w-0 flex-1">
-        <div aria-hidden="true" className="loot-breath" />
+        <div aria-hidden="true" className={`loot-breath ${verdict === 'BuyNow' ? 'loot-steady' : ''}`} />
         <div
           className={`loot-card relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl ${verdict === 'BuyNow' ? 'loot-glow' : ''}`}
         >
