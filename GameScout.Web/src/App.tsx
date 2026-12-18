@@ -1,3 +1,4 @@
+import { Backdrop } from './components/Backdrop'
 import { GameList } from './components/GameList'
 import { ProfileMenu } from './components/ProfileMenu'
 import { SearchPanel } from './components/SearchPanel'
@@ -17,6 +18,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
+      <Backdrop />
       <header className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3">
         <img src="/favicon.svg" alt="" className="size-8 sm:size-9" />
         <div className="mr-auto">
