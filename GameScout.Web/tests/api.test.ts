@@ -163,18 +163,16 @@ test('top sales: reads app ids from images, skips packages and asks for at most 
   assert.equal(calls[0].url.searchParams.get('cc'), 'PH')
 })
 
-test('search: skips non-games and works out the discount', async () => {
+test('search: returns only games, best match first', async () => {
   mockFetch({
-    '/api/storesearch/': {
-      items: [
-        { type: 'app', id: 1, name: 'A', price: { currency: 'PHP', initial: 1000, final: 250 } },
-        { type: 'sub', id: 2, name: 'B' },
-      ],
-    },
+    '/api/storesearch/': { items: [{ type: 'app', id: 3 }, { type: 'app', id: 1 }, { type: 'sub', id: 2 }, { type: 'app', id: 9 }] },
+    '/IStoreBrowseService/GetItems/v1/': { response: { store_items: [{ appid: 1, type: 0 }, { appid: 3, type: 0 }, { appid: 9, type: 4 }] } },
   })
-  const results = await (await search(request('search?q=ab'))).json()
-  assert.equal(results.length, 1)
-  assert.equal(results[0].price.discountPercent, 75)
+  assert.deepEqual(await (await search(request('search?q=ab'))).json(), [3, 1])
+
+  mockFetch({ '/api/storesearch/': { items: [] } })
+  assert.deepEqual(await (await search(request('search?q=zzz'))).json(), [])
+  assert.equal(calls.filter((c) => c.url.pathname.includes('GetItems')).length, 1)
 })
 
 test('errors are readable and never include the key', async (t) => {

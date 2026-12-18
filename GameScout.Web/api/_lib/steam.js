@@ -51,38 +51,43 @@ export async function getTopSales(/** @type {string} */ country) {
   return [...new Set(ids)].slice(0, TOP_SALES)
 }
 
-/** Names, images, release dates and bundle deals for many apps in one call. */
-export async function getStoreItems(/** @type {number[]} */ appIds, /** @type {string} */ country) {
+/** Steam's app type for games. DLC is 4, for example. */
+const GAME = 0
+
+/** Raw store data for many apps in one call. */
+async function getItems(
+  /** @type {number[]} */ appIds,
+  /** @type {string} */ country,
+  /** @type {Record<string, boolean>} */ dataRequest = {},
+) {
   const input = JSON.stringify({
     ids: appIds.map((appid) => ({ appid })),
     context: { language: 'english', country_code: country },
-    data_request: { include_assets: true, include_release: true, include_all_purchase_options: true },
+    data_request: dataRequest,
   })
   const data = await fetchJson(
     `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(input)}`,
     'Steam',
   )
-  return new Map((data?.response?.store_items ?? []).map((/** @type {any} */ item) => [item.appid ?? item.id, toStoreItem(item)]))
+  return /** @type {any[]} */ (data?.response?.store_items ?? [])
 }
 
+/** Names, images, release dates and bundle deals. */
+export async function getStoreItems(/** @type {number[]} */ appIds, /** @type {string} */ country) {
+  const items = await getItems(appIds, country, { include_assets: true, include_release: true, include_all_purchase_options: true })
+  return new Map(items.map((item) => [item.appid ?? item.id, toStoreItem(item)]))
+}
+
+/** App ids of games whose titles match, best match first. Leaves out DLC, soundtracks and software. */
 export async function searchStore(/** @type {string} */ term, /** @type {string} */ country) {
   const params = new URLSearchParams({ term, l: 'english', cc: country })
   const data = await fetchJson(`https://store.steampowered.com/api/storesearch/?${params}`, 'Steam')
-  return (data?.items ?? [])
-    .filter((/** @type {any} */ item) => item.type === 'app')
-    .map((/** @type {any} */ { id, name, tiny_image, price }) => ({
-      appId: id,
-      name,
-      imageUrl: tiny_image ?? null,
-      price: price
-        ? {
-            currency: price.currency,
-            finalCents: price.final,
-            initialCents: price.initial,
-            discountPercent: price.initial > price.final ? Math.round((1 - price.final / price.initial) * 100) : 0,
-          }
-        : null,
-    }))
+  const appIds = /** @type {any[]} */ (data?.items ?? []).filter((item) => item.type === 'app').map((item) => Number(item.id))
+  if (appIds.length === 0) return []
+  // The search doesn't say what kind of app each one is, but the store data does.
+  const items = await getItems(appIds, country)
+  const games = new Set(items.filter((item) => item.type === GAME).map((item) => item.appid ?? item.id))
+  return appIds.filter((id) => games.has(id))
 }
 
 function toStoreItem(/** @type {any} */ item) {

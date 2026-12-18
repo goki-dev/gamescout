@@ -67,13 +67,6 @@ export interface PriceInsights {
   recommendation: Recommendation
 }
 
-export interface GameSearchResult {
-  appId: number
-  name: string
-  imageUrl: string | null
-  price: Price | null
-}
-
 export interface SteamProfile {
   name: string
   avatarUrl: string | null

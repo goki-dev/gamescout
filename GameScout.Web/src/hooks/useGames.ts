@@ -8,23 +8,10 @@ import { limitConcurrency } from '../lib/limitConcurrency'
 import { cachedGames, cacheGames, cacheInsights } from '../lib/priceCache'
 import { isWaitingOnLimit } from '../lib/retry'
 import { load, save } from '../lib/storage'
-import { addGame, addGuestGames, type LocalChanges, mergeWishlist, NO_CHANGES, removeGame } from '../lib/wishlist'
-
-export const MIN_QUERY_LENGTH = 2
+import { addGuestGames, type LocalChanges, mergeWishlist, NO_CHANGES, removeGame } from '../lib/wishlist'
 
 /** Must not exceed MAX_GAMES in api/games.js. */
 const GAMES_PER_REQUEST = 50
-
-export function useGameSearch(query: string) {
-  const trimmed = query.trim()
-  return useQuery({
-    queryKey: ['search', trimmed],
-    queryFn: ({ signal }) => api.searchGames(trimmed, signal),
-    enabled: trimmed.length >= MIN_QUERY_LENGTH,
-    staleTime: 60_000,
-    placeholderData: keepPreviousData,
-  })
-}
 
 async function fetchGames(appIds: number[]): Promise<StoreGame[]> {
   const cached = cachedGames()
@@ -159,11 +146,14 @@ interface SourceQuery {
 function useGameList(appIds: number[], source: SourceQuery | null): GameListState {
   const prices = useQuery({ ...gamesQuery(appIds), enabled: appIds.length > 0, placeholderData: keepPreviousData })
   const byId = new Map(prices.data?.map((game) => [game.appId, game]))
+  const games = appIds.flatMap((id) => byId.get(id) ?? [])
+  // While a new list loads, the query still has the previous one's games, which may not be in this list at all.
+  const isLoadingPrices = prices.isPending || (prices.isPlaceholderData && games.length === 0)
 
   return {
-    games: appIds.flatMap((id) => byId.get(id) ?? []),
+    games,
     appIds,
-    isPending: (source?.isPending ?? false) || (appIds.length > 0 && prices.isPending),
+    isPending: (source?.isPending ?? false) || (appIds.length > 0 && isLoadingPrices),
     error: source?.error ?? prices.error,
     isWaitingOnLimit: (source !== null && isWaitingOnLimit(source)) || isWaitingOnLimit(prices),
     retry: () => {
@@ -187,7 +177,6 @@ export function useWishlist(steamId: string | null) {
     list: useGameList(appIds, steamId ? steam : null),
     /** True when Steam returned nothing, which is also what a private wishlist looks like. */
     isSteamListEmpty: steam.data?.length === 0,
-    add: (appId: number) => setChanges(addGame(changes, appId)),
     remove: (appId: number) => setChanges(removeGame(changes, appId)),
     reorder: (order: number[]) => setChanges({ ...changes, order }),
   }
@@ -199,4 +188,14 @@ export function useTopSales(): GameListState {
   const list = useGameList(steam.data ?? [], steam)
   // A sale can end between Steam's list and the price check.
   return { ...list, games: list.games.filter((game) => (game.price?.discountPercent ?? 0) > 0) }
+}
+
+/** Games on Steam whose titles match. */
+export function useGameSearch(query: string): GameListState {
+  const steam = useQuery({
+    queryKey: ['search', query],
+    queryFn: ({ signal }) => api.searchGames(query, signal),
+    staleTime: 10 * 60_000,
+  })
+  return useGameList(steam.data ?? [], steam)
 }

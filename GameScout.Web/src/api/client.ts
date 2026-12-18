@@ -1,4 +1,4 @@
-import type { GameSearchResult, PricePoint, SteamWishlistItem, SteamProfile, StoreGame } from './types'
+import type { PricePoint, SteamWishlistItem, SteamProfile, StoreGame } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -32,5 +32,5 @@ export const api = {
   getTopSales: () => get<number[]>('topsales', {}),
   getGames: (appIds: number[]) => get<StoreGame[]>('games', { appids: appIds.join(',') }),
   getHistory: (itadId: string) => get<PricePoint[]>('history', { id: itadId }),
-  searchGames: (query: string, signal?: AbortSignal) => get<GameSearchResult[]>('search', { q: query }, signal),
+  searchGames: (query: string, signal?: AbortSignal) => get<number[]>('search', { q: query }, signal),
 }

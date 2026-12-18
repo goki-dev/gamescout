@@ -68,7 +68,9 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, profil
 ### Phase 3: Easier ways to find your wishlist
 
 - [x] Show the avatar and name in the top right, where the Steam ID is added, changed or removed. There's no login page.
-- [x] Without a Steam ID, show Steam's top sales. Games added from search are kept in the browser and join the wishlist later.
+- [x] Without a Steam ID, show Steam's top sales
+- [x] Search shows matching games as cards
+- [ ] Bring back adding games from search. It was removed in December 2026; games added before then still show.
 - [x] Remove "Refresh prices". Prices update by themselves after Steam's daily change.
 - [ ] Accept custom profile names (`/id/name`) using Steam's `ResolveVanityURL`. Needs a free Steam Web API key.
 

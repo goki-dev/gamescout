@@ -10,7 +10,8 @@ Your Steam **Game details** must be set to Public.
 - Shows Steam's best-selling games on sale when there's no Steam ID
 - Current prices, discounts, sale end dates and bundle deals
 - Price history and buy verdicts
-- Steam game search, plus adding, removing and reordering games (saved in your browser)
+- Steam game search with the same cards and verdicts
+- Removing and reordering games (saved in your browser)
 
 ### Verdicts
 
