@@ -1,47 +1,87 @@
 import { useEffect, useRef } from 'react'
 
-/**
- * Star layers, far to near. `speed` is how far each one moves per pixel scrolled; the cards move 1. `tile` is the
- * height of its image in pixels, which repeats.
- */
-const LAYERS = [
-  { image: '/stars-far.svg', speed: 0.06, tile: 900 },
-  { image: '/stars-mid.svg', speed: 0.125, tile: 1100 },
-  { image: '/stars-near.svg', speed: 0.25, tile: 1300 },
+/** Soft glows, far to near. Sizes and positions are shares of the screen; `speed` is pixels moved per pixel scrolled. */
+const GLOWS = [
+  { color: 'rgb(37 99 235 / 0.30)', size: 1.1, left: -0.35, top: -0.3, speed: 0.06, drift: '46s' },
+  { color: 'rgb(124 58 237 / 0.24)', size: 1, left: 0.5, top: 0.15, speed: 0.12, drift: '58s' },
+  { color: 'rgb(14 116 200 / 0.20)', size: 0.8, left: 0.1, top: 0.9, speed: 0.2, drift: '39s' },
 ]
 
-/** A star field behind the page that drifts slower than the cards while scrolling. */
+/** Floating dots, far to near. `tile` is the height of the image in pixels, which repeats. */
+const PARTICLES = [
+  { image: '/particles-small.svg', tile: 700, speed: 0.08, rise: '110s' },
+  { image: '/particles-medium.svg', tile: 800, speed: 0.18, rise: '85s' },
+  { image: '/particles-large.svg', tile: 900, speed: 0.32, rise: '65s' },
+]
+
+/**
+ * The page background: blue and purple glows that drift slowly over navy, and dots that float upward. Every layer
+ * also moves at its own speed while scrolling. It all stays still when the device is set to reduce motion.
+ */
 export function Backdrop() {
-  const ref = useRef<HTMLDivElement>(null)
+  const glowsRef = useRef<HTMLDivElement>(null)
+  const particlesRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
     const update = () => {
       const scrolled = reducedMotion.matches ? 0 : Math.max(0, window.scrollY)
-      LAYERS.forEach(({ speed, tile }, i) => {
-        const layer = ref.current?.children[i] as HTMLElement | undefined
-        // Each layer is one tile taller than the screen, so it can jump back a whole tile without showing.
+      const { innerWidth, innerHeight } = window
+
+      GLOWS.forEach(({ size, left, top, speed }, i) => {
+        const glow = glowsRef.current?.children[i] as HTMLElement | undefined
+        if (!glow) return
+        const px = size * Math.max(innerWidth, innerHeight)
+        // A glow that leaves at the top comes back from below the screen, where the jump can't be seen.
+        const loop = innerHeight + px * 1.4
+        const y = top * innerHeight + px * 1.2 - scrolled * speed
+        glow.style.width = glow.style.height = `${px}px`
+        glow.style.transform = `translate3d(${left * innerWidth}px, ${(((y % loop) + loop) % loop) - px * 1.2}px, 0)`
+      })
+      PARTICLES.forEach(({ tile, speed }, i) => {
+        const layer = particlesRef.current?.children[i] as HTMLElement | undefined
         if (layer) layer.style.transform = `translate3d(0, ${-((scrolled * speed) % tile)}px, 0)`
       })
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
     reducedMotion.addEventListener('change', update)
     return () => {
       window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
       reducedMotion.removeEventListener('change', update)
     }
   }, [])
 
   return (
-    <div ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      {LAYERS.map(({ image, tile }) => (
-        <div
-          key={image}
-          className="absolute inset-x-0 top-0"
-          style={{ height: `calc(100lvh + ${tile}px)`, backgroundImage: `url(${image})` }}
-        />
-      ))}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div ref={glowsRef}>
+        {GLOWS.map(({ color, drift }) => (
+          <div key={color} className="absolute left-0 top-0">
+            <div
+              className="backdrop-drift size-full"
+              style={{ backgroundImage: `radial-gradient(closest-side, ${color}, transparent)`, animationDuration: drift }}
+            />
+          </div>
+        ))}
+      </div>
+      <div ref={particlesRef}>
+        {PARTICLES.map(({ image, tile, rise }) => (
+          <div key={image} className="absolute inset-x-0 top-0">
+            {/* Two tiles taller than the screen: one for scrolling and one for rising. */}
+            <div
+              className="backdrop-rise"
+              style={{
+                height: `calc(100lvh + ${2 * tile}px)`,
+                backgroundImage: `url(${image})`,
+                animationDuration: rise,
+                ['--tile' as string]: `${tile}px`,
+              }}
+            />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

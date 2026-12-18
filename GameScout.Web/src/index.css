@@ -4,17 +4,17 @@
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Montserrat', 'DM Sans', ui-sans-serif, sans-serif;
 
-  /* Neutral on purpose, so the only strong colors are the verdicts'. */
-  --color-ink-950: #151517;
-  --color-ink-900: #1f1f22;
-  --color-ink-800: #2c2c30;
-  --color-ink-700: #434348;
-  --color-ink-600: #6b6b72;
-  --color-ink-500: #8f8f95;
-  --color-ink-400: #adadb3;
-  --color-ink-300: #c8c8cd;
-  --color-ink-200: #dcdcdf;
-  --color-ink-100: #f4f4f5;
+  /* Navy, kept low in color so the verdicts stand out. */
+  --color-ink-950: #0a1020;
+  --color-ink-900: #121a2f;
+  --color-ink-800: #1f2a47;
+  --color-ink-700: #323f68;
+  --color-ink-600: #566594;
+  --color-ink-500: #8693b8;
+  --color-ink-400: #a8b3d0;
+  --color-ink-300: #c4ccdf;
+  --color-ink-200: #dae0ec;
+  --color-ink-100: #f1f4fb;
 
   --color-gold-300: #f7d27a;
   --color-gold-400: #f2b632;
@@ -43,13 +43,23 @@ input[type='search']::-webkit-search-cancel-button {
   box-shadow: 0 0 2rem color-mix(in srgb, var(--rarity) 32%, transparent);
 }
 
-/* Goes on the <li> around a .loot-card, which lifts when the pointer is over it. */
+/* Goes on the <li> around a .loot-card. With a mouse over it, the card lifts and tilts toward the pointer, and its
+   artwork shifts the other way. --px and --py come from lib/pointer.ts. */
 @utility loot-hover {
+  perspective: 60rem;
+
   & > .loot-card {
-    transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out;
+    transition:
+      translate 200ms ease-out,
+      scale 200ms ease-out,
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out;
   }
   & img {
-    transition: filter 200ms ease-out;
+    transition:
+      filter 200ms ease-out,
+      translate 200ms ease-out,
+      scale 200ms ease-out;
   }
   & .price-now {
     transition: color 200ms ease-out;
@@ -60,8 +70,6 @@ input[type='search']::-webkit-search-cancel-button {
       z-index: 10;
     }
     &:hover > .loot-card {
-      translate: 0 -7px;
-      scale: 1.02;
       box-shadow:
         0 0 1.5rem color-mix(in srgb, var(--rarity) 55%, transparent),
         0 1.5rem 2rem -0.5rem rgb(0 0 0 / 0.7);
@@ -73,15 +81,119 @@ input[type='search']::-webkit-search-cancel-button {
       color: #4ade80;
     }
   }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover > .loot-card {
+      translate: 0 -7px;
+      scale: 1.02;
+      transform: rotateX(calc(var(--py, 0) * -2.5deg)) rotateY(calc(var(--px, 0) * 2.5deg));
+    }
+    &:hover img {
+      scale: 1.06;
+      translate: calc(var(--px, 0) * -6px) calc(var(--py, 0) * -4px);
+    }
+  }
+}
+
+/* The hero banner. Closed panels are strips; the open one takes the rest. */
+@utility hero {
+  --strip: 3.25rem;
+
+  @media (min-width: 64rem) {
+    --strip: 9rem;
+  }
+}
+
+@utility hero-panel {
+  flex: 0 0 var(--strip);
+  transition: flex-grow 500ms ease-in-out;
 
   @media (prefers-reduced-motion: reduce) {
-    & > .loot-card {
-      transition: none;
+    transition: none;
+  }
+}
+
+@utility hero-panel-open {
+  flex-grow: 1;
+}
+
+/* As wide as the banner whatever the panel's width, so it doesn't resize while panels open. The extra size leaves
+   room to move. */
+@utility hero-art {
+  position: absolute;
+  top: -8%;
+  left: 50%;
+  width: calc(100vw + 4rem);
+  max-width: none;
+  height: 116%;
+  object-fit: cover;
+  translate: -50% 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    translate: calc(-50% + var(--px, 0) * -14px) calc(var(--py, 0) * -10px + var(--scrolled, 0px) * 0.3);
+    transition: translate 120ms ease-out;
+  }
+}
+
+@utility hero-shade {
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--color-ink-950) 94%, transparent), transparent 80%),
+    linear-gradient(to top, color-mix(in srgb, var(--color-ink-950) 55%, transparent), transparent 35%);
+}
+
+/* A fixed width, so the text doesn't reflow while its panel opens. */
+@utility hero-text {
+  width: min(44rem, 100vw - 2 * var(--strip));
+  animation: hero-text-in 500ms ease-out 150ms backwards;
+
+  /* The first panel starts at the screen's edge, so line its text up with the rest of the page. */
+  @media (min-width: 72rem) {
+    .hero-panel:first-child & {
+      width: 52rem;
+      padding-left: calc((100vw - 72rem) / 2 + 1rem);
     }
-    &:hover > .loot-card {
-      translate: none;
-      scale: none;
-    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes hero-text-in {
+  from {
+    opacity: 0;
+    translate: -0.75rem 0;
+  }
+}
+
+/* Background layers (Backdrop.tsx). */
+@utility backdrop-drift {
+  animation: backdrop-drift 50s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes backdrop-drift {
+  from {
+    transform: translate(-6%, -4%) scale(0.95);
+  }
+  to {
+    transform: translate(10%, 8%) scale(1.1);
+  }
+}
+
+@utility backdrop-rise {
+  animation: backdrop-rise 90s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes backdrop-rise {
+  to {
+    transform: translateY(calc(-1 * var(--tile)));
   }
 }
 

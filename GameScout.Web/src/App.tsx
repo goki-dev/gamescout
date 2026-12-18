@@ -1,5 +1,6 @@
 import { Backdrop } from './components/Backdrop'
 import { GameList } from './components/GameList'
+import { Hero } from './components/Hero'
 import { ProfileMenu } from './components/ProfileMenu'
 import { SearchPanel } from './components/SearchPanel'
 import { moveGuestGames, useTopSales, useWishlist } from './hooks/useGames'
@@ -28,7 +29,9 @@ export default function App() {
         <ProfileMenu steamId={steamId} onChange={changeSteamId} />
       </header>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-2">
+      <Hero />
+
+      <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-8">
         <Home key={steamId} steamId={steamId} />
       </main>
     </div>

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
+import { GET as details } from '../api/details.js'
 import { GET as games } from '../api/games.js'
 import { GET as history } from '../api/history.js'
 import { GET as profile } from '../api/profile.js'
@@ -46,6 +47,7 @@ test('invalid input is refused without calling anyone', async () => {
   assert.equal((await games(request('games?appids=1,abc'))).status, 400)
   assert.equal((await games(request('games'))).status, 400)
   assert.equal((await games(request(`games?appids=${Array(51).fill(1).join()}`))).status, 400)
+  assert.equal((await details(request(`details?appids=${Array(11).fill(1).join()}`))).status, 400)
   assert.equal((await history(request('history?id=../x'))).status, 400)
   assert.equal(calls.length, 0)
 })
@@ -112,6 +114,33 @@ test('games: a regular price of 0 means free, but a giveaway keeps its price', a
   const [free, giveaway] = await (await games(request('games?appids=1,2'))).json()
   assert.deepEqual([free.isFree, free.price], [true, null])
   assert.deepEqual([giveaway.isFree, giveaway.price.discountPercent], [false, 100])
+})
+
+test('details: wide artwork, description and only tags that are genres', async () => {
+  mockFetch({
+    '/IStoreBrowseService/GetItems/v1/': {
+      response: {
+        store_items: [
+          {
+            appid: 1771300,
+            basic_info: { short_description: 'A medieval RPG.' },
+            tags: [122, 4172, 1695, 4182, 21, 19].map((tagid) => ({ tagid })),
+            assets: { asset_url_format: 'steam/apps/1771300/${FILENAME}?t=1', library_hero: 'abc/library_hero.jpg' },
+          },
+          { appid: 5 },
+        ],
+      },
+    },
+  })
+  assert.deepEqual(await (await details(request('details?appids=1771300,5'))).json(), [
+    {
+      appId: 1771300,
+      description: 'A medieval RPG.',
+      genres: ['RPG', 'Open World', 'Adventure'],
+      heroImageUrl: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1771300/abc/library_hero.jpg?t=1',
+    },
+    { appId: 5, description: '', genres: [], heroImageUrl: null },
+  ])
 })
 
 test('history: sorted, oldest first', async () => {

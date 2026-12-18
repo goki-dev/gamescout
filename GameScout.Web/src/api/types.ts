@@ -74,6 +74,14 @@ export interface GameSearchResult {
   price: Price | null
 }
 
+export interface StoreDetails {
+  appId: number
+  description: string
+  genres: string[]
+  /** Wide artwork without a logo. */
+  heroImageUrl: string | null
+}
+
 export interface SteamProfile {
   name: string
   avatarUrl: string | null

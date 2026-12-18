@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
 import { lastSaleText } from '../lib/lastSale'
+import { resetPointer, trackPointer } from '../lib/pointer'
 import { rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
@@ -41,6 +42,8 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
   return (
     <li
       ref={setNodeRef}
+      onPointerMove={trackPointer}
+      onPointerLeave={resetPointer}
       // Translate only: cards differ in size, and the default transform would stretch them while dragging.
       style={{ ...rarityStyle(verdict), transform: CSS.Translate.toString(transform), transition }}
       className={`relative flex min-w-0 ${isDragging ? 'z-10 opacity-90' : 'loot-hover'} ${
@@ -57,7 +60,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
           rel="noreferrer"
           tabIndex={-1}
           aria-hidden="true"
-          className={featured ? 'block lg:relative lg:min-h-52 lg:flex-1' : 'block'}
+          className={`block overflow-hidden ${featured ? 'lg:relative lg:min-h-52 lg:flex-1' : ''}`}
         >
           {game.headerImageUrl ? (
             <picture>
