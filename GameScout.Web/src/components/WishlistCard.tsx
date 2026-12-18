@@ -114,7 +114,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
                 target="_blank"
                 rel="noreferrer"
                 className={`font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
-                  featured ? 'text-2xl lg:text-3xl' : 'line-clamp-2 text-lg'
+                  featured ? 'text-2xl lg:text-3xl' : 'line-clamp-2 text-xl'
                 }`}
               >
                 {game.name}

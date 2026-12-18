@@ -38,7 +38,7 @@ function SkeletonCard({ index }: { index: number }) {
       className="shimmer flex flex-col rounded-xl border-2 border-ink-800 bg-ink-900"
     >
       <Bar className="aspect-[460/215] w-full rounded-none" />
-      <div className="h-11 border-y border-ink-800" />
+      <div className="h-8 border-y border-ink-800" />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <Bar className="h-5 w-3/4" />
         <Bar className="h-3 w-1/3" />
