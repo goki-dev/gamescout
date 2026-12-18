@@ -77,6 +77,7 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, profil
 Steam has no official search by display name, so that isn't planned.
 
 - [x] Show artwork of the top Legendary drop on Steam behind the header
+- [x] Fade to five more top sellers on sale, with their titles
 
 The star background from December 2026 is kept on the branch `parked/space-background`.
 
