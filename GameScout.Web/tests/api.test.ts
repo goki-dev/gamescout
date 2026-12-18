@@ -56,7 +56,7 @@ const steamItems = {
       {
         appid: 1145350,
         name: 'Hades II',
-        assets: { asset_url_format: 'steam/apps/1145350/${FILENAME}?t=1', header: 'abc/header.jpg', library_capsule: 'def/library_capsule.jpg' },
+        assets: { asset_url_format: 'steam/apps/1145350/${FILENAME}?t=1', header: 'abc/header.jpg', library_capsule: 'def/library_capsule.jpg', library_hero: 'ghi/library_hero.jpg' },
         release: { steam_release_date: 1758816089 },
         best_purchase_option: { discount_pct: 20, active_discounts: [{ discount_end_date: 1797530400 }] },
         purchase_options: [
@@ -84,6 +84,7 @@ test('games: combines Steam details with ITAD prices for the visitor’s country
   assert.equal(hades.name, 'Hades II')
   assert.equal(hades.headerImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/abc/header.jpg?t=1')
   assert.equal(hades.posterImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/def/library_capsule.jpg?t=1')
+  assert.equal(hades.heroImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/ghi/library_hero.jpg?t=1')
   assert.equal(hades.releaseDate, 'Sep 25, 2025')
   assert.deepEqual(hades.price, { currency: 'PHP', finalCents: 72800, initialCents: 91000, discountPercent: 20 })
   assert.equal(hades.saleEndsAt, '2026-12-17T18:00:00.000Z')
@@ -152,28 +153,26 @@ test('profile: returns only the name and avatar', async () => {
   assert.equal((await profile(request('profile?steamid=76561197960287930'))).status, 404)
 })
 
-test('top sales: reads app ids from images, skips packages and asks for at most 50', async () => {
+test('top sales: reads app ids from images, skips packages and returns at most 20', async () => {
   const logo = (path: string) => ({ name: 'x', logo: `https://shared.test/store_item_assets/steam/${path}/abc/capsule_sm_120.jpg?t=1` })
   const many = Array.from({ length: 60 }, (_, i) => logo(`apps/${i + 100}`))
   mockFetch({ '/search/results/': { items: [logo('apps/3240220'), logo('subs/1150220'), logo('apps/3240220'), {}, ...many] } })
   const ids = await (await topSales(request('topsales'))).json()
   assert.deepEqual(ids.slice(0, 2), [3240220, 100])
-  assert.equal(ids.length, 50)
+  assert.equal(ids.length, 20)
   assert.equal(calls[0].url.searchParams.get('cc'), 'PH')
 })
 
-test('search: skips non-games and works out the discount', async () => {
+test('search: returns only games, best match first', async () => {
   mockFetch({
-    '/api/storesearch/': {
-      items: [
-        { type: 'app', id: 1, name: 'A', price: { currency: 'PHP', initial: 1000, final: 250 } },
-        { type: 'sub', id: 2, name: 'B' },
-      ],
-    },
+    '/api/storesearch/': { items: [{ type: 'app', id: 3 }, { type: 'app', id: 1 }, { type: 'sub', id: 2 }, { type: 'app', id: 9 }] },
+    '/IStoreBrowseService/GetItems/v1/': { response: { store_items: [{ appid: 1, type: 0 }, { appid: 3, type: 0 }, { appid: 9, type: 4 }] } },
   })
-  const results = await (await search(request('search?q=ab'))).json()
-  assert.equal(results.length, 1)
-  assert.equal(results[0].price.discountPercent, 75)
+  assert.deepEqual(await (await search(request('search?q=ab'))).json(), [3, 1])
+
+  mockFetch({ '/api/storesearch/': { items: [] } })
+  assert.deepEqual(await (await search(request('search?q=zzz'))).json(), [])
+  assert.equal(calls.filter((c) => c.url.pathname.includes('GetItems')).length, 1)
 })
 
 test('errors are readable and never include the key', async (t) => {

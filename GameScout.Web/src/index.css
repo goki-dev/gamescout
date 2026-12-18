@@ -4,17 +4,17 @@
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Montserrat', 'DM Sans', ui-sans-serif, sans-serif;
 
-  /* Neutral on purpose, so the only strong colors are the verdicts'. */
-  --color-ink-950: #151517;
-  --color-ink-900: #1f1f22;
-  --color-ink-800: #2c2c30;
-  --color-ink-700: #434348;
-  --color-ink-600: #6b6b72;
-  --color-ink-500: #8f8f95;
-  --color-ink-400: #adadb3;
-  --color-ink-300: #c8c8cd;
-  --color-ink-200: #dcdcdf;
-  --color-ink-100: #f4f4f5;
+  /* Nearly black with a little blue, so the verdicts stand out. */
+  --color-ink-950: #02050d;
+  --color-ink-900: #0a1020;
+  --color-ink-800: #151d33;
+  --color-ink-700: #27314f;
+  --color-ink-600: #566594;
+  --color-ink-500: #8693b8;
+  --color-ink-400: #a8b3d0;
+  --color-ink-300: #c4ccdf;
+  --color-ink-200: #dae0ec;
+  --color-ink-100: #f1f4fb;
 
   --color-gold-300: #f7d27a;
   --color-gold-400: #f2b632;
@@ -43,13 +43,47 @@ input[type='search']::-webkit-search-cancel-button {
   box-shadow: 0 0 2rem color-mix(in srgb, var(--rarity) 32%, transparent);
 }
 
-/* Goes on the <li> around a .loot-card, which lifts when the pointer is over it. */
+/* A glow in the rarity color behind the card. loot-hover shows it and makes it breathe. Only its opacity changes,
+   which is cheaper to animate than a shadow. */
+@utility loot-breath {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0 1rem color-mix(in srgb, var(--rarity) 70%, transparent),
+    0 0 2.75rem color-mix(in srgb, var(--rarity) 55%, transparent);
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+@keyframes loot-breath {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Goes on the <li>. With a mouse over it, the card lifts and tilts toward the pointer, its artwork shifts the other
+   way, and a glow in its rarity color breathes around it. --px and --py come from lib/pointer.ts. */
 @utility loot-hover {
-  & > .loot-card {
-    transition: translate 200ms ease-out, scale 200ms ease-out, box-shadow 200ms ease-out;
+  perspective: 60rem;
+
+  & > .loot-lift {
+    transition:
+      translate 200ms ease-out,
+      scale 200ms ease-out,
+      transform 200ms ease-out;
+  }
+  & .loot-card {
+    transition: box-shadow 200ms ease-out;
   }
   & img {
-    transition: filter 200ms ease-out;
+    transition:
+      filter 200ms ease-out,
+      translate 200ms ease-out,
+      scale 200ms ease-out;
   }
   & .price-now {
     transition: color 200ms ease-out;
@@ -59,12 +93,11 @@ input[type='search']::-webkit-search-cancel-button {
     &:hover {
       z-index: 10;
     }
-    &:hover > .loot-card {
-      translate: 0 -7px;
-      scale: 1.02;
-      box-shadow:
-        0 0 1.5rem color-mix(in srgb, var(--rarity) 55%, transparent),
-        0 1.5rem 2rem -0.5rem rgb(0 0 0 / 0.7);
+    &:hover .loot-breath {
+      opacity: 0.7;
+    }
+    &:hover .loot-card {
+      box-shadow: 0 1.5rem 2rem -0.5rem rgb(0 0 0 / 0.7);
     }
     &:hover img {
       filter: brightness(1.15);
@@ -73,15 +106,102 @@ input[type='search']::-webkit-search-cancel-button {
       color: #4ade80;
     }
   }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover .loot-breath {
+      animation: loot-breath 1.6s ease-in-out infinite alternate;
+    }
+    &:hover > .loot-lift {
+      translate: 0 -7px;
+      scale: 1.02;
+      transform: rotateX(calc(var(--py, 0) * -2.5deg)) rotateY(calc(var(--px, 0) * 2.5deg));
+    }
+    &:hover img {
+      scale: 1.06;
+      translate: calc(var(--px, 0) * -6px) calc(var(--py, 0) * -4px);
+    }
+  }
+}
+
+/* Artwork behind the top of the page (Hero.tsx): solid at the top, gone at the bottom. --progress goes from 0 to 1
+   as the page scrolls past it. */
+@utility hero {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -10;
+  height: 24rem;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: calc((1 - var(--progress, 0)) * (1 - var(--progress, 0)));
+  transition: opacity 250ms ease-out;
+  mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.85) 30%, rgb(0 0 0 / 0.4) 68%, transparent);
+
+  @media (min-width: 40rem) {
+    height: 36rem;
+  }
+
+  /* Keeps the site name and profile readable over bright artwork. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 9rem;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-950) 70%, transparent), transparent);
+  }
+}
+
+/* Larger than its frame, to leave room to move. */
+@utility hero-art {
+  position: absolute;
+  top: -5%;
+  left: -2rem;
+  width: calc(100% + 4rem);
+  max-width: none;
+  height: 125%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  animation: hero-in 900ms ease-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px - var(--progress, 0) * 15%);
+    transition: translate 350ms ease-out;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Background layers (Backdrop.tsx). */
+@utility backdrop-drift {
+  animation: backdrop-drift 50s ease-in-out infinite alternate;
 
   @media (prefers-reduced-motion: reduce) {
-    & > .loot-card {
-      transition: none;
-    }
-    &:hover > .loot-card {
-      translate: none;
-      scale: none;
-    }
+    animation: none;
+  }
+}
+
+@keyframes backdrop-drift {
+  from {
+    transform: translate(-6%, -4%) scale(0.95);
+  }
+  to {
+    transform: translate(10%, 8%) scale(1.1);
+  }
+}
+
+@utility backdrop-rise {
+  animation: backdrop-rise 90s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes backdrop-rise {
+  to {
+    transform: translateY(calc(-1 * var(--tile)));
   }
 }
 

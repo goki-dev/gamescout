@@ -23,8 +23,8 @@ export const VERDICTS: Record<Verdict, VerdictInfo> = {
     Icon: null,
   },
   NotEnoughData: { label: 'Scouting…', description: 'Under 30 days of price history', color: '#1fa79a', Icon: SearchIcon },
-  Unavailable: { label: 'Off the shelves', description: 'No Steam price found', color: '#4a4a50', Icon: null },
-  Checking: { label: 'Checking…', description: 'Loading price history', color: '#4a4a50', Icon: null },
+  Unavailable: { label: 'Off the shelves', description: 'No Steam price found', color: '#3f4d7c', Icon: null },
+  Checking: { label: 'Checking…', description: 'Loading price history', color: '#3f4d7c', Icon: null },
   Failed: { label: 'No verdict', description: "Price history didn't load", color: '#b4475f', Icon: null },
 }
 

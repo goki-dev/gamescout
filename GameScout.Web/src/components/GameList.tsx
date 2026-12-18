@@ -45,6 +45,8 @@ interface GameListProps {
   onRemove?: (appId: number) => void
   /** Leave out to turn off dragging. */
   onReorder?: (appIds: number[]) => void
+  /** Show every game in the list's own order: no sales first, and no hiding free games. For search results. */
+  keepOrder?: boolean
   /** Shown when there are no games. */
   empty: ReactNode
 }
@@ -60,6 +62,7 @@ export function GameList({
   onViewModeChange,
   onRemove,
   onReorder,
+  keepOrder = false,
   empty,
 }: GameListProps) {
   const headingId = useId()
@@ -78,10 +81,10 @@ export function GameList({
   const showMore = useCallback(() => setShownCount((count) => count + PAGE_SIZE), [])
   // Sort the whole list, not just the games on screen, so nothing better is hidden further down.
   const sorted = sortWishlist(games, sort)
-  const free = sorted.filter((game) => game.isFree)
+  const free = keepOrder ? [] : sorted.filter((game) => game.isFree)
   const paid = salesFirst(sorted.filter((game) => !game.isFree))
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
-  const listed = showFree ? [...free, ...paid] : paid
+  const listed = keepOrder ? sorted : showFree ? [...free, ...paid] : paid
   const insights = useInsights(listed.slice(0, shownCount))
   // Only sorts what's loaded: checking the whole list would cost an ITAD request per game.
   const displayed = sort.key === 'rarity' ? sortByRarity(insights.games, sort.direction, PAGE_SIZE) : insights.games

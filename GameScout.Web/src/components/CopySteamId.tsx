@@ -25,7 +25,7 @@ export function CopySteamId({ steamId }: { steamId: string }) {
       onClick={copy}
       title="Copy Steam ID"
       aria-label={`Copy Steam ID ${steamId}`}
-      className="relative rounded px-1 py-0.5 text-[11px] tabular-nums text-ink-500 hover:text-ink-200"
+      className="relative rounded px-1 py-0.5 text-[11px] tabular-nums text-ink-300 [text-shadow:0_1px_3px_rgb(0_0_0/0.9)] hover:text-ink-100"
     >
       {/* Hidden rather than replaced, so the button keeps its width. */}
       <span className={message ? 'invisible' : undefined}>{steamId}</span>

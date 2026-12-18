@@ -67,13 +67,6 @@ export interface PriceInsights {
   recommendation: Recommendation
 }
 
-export interface GameSearchResult {
-  appId: number
-  name: string
-  imageUrl: string | null
-  price: Price | null
-}
-
 export interface SteamProfile {
   name: string
   avatarUrl: string | null
@@ -92,6 +85,8 @@ export interface StoreGame {
   headerImageUrl: string | null
   /** Tall 2:3 artwork; null when the game has none. */
   posterImageUrl: string | null
+  /** Wide artwork without a logo. */
+  heroImageUrl: string | null
   isFree: boolean
   /** Display text, e.g. "Jul 17, 2020" or "Q1 2027". */
   releaseDate: string | null

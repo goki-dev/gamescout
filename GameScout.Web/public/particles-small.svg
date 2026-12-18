@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="700">
+<defs><radialGradient id="a"><stop offset="0.35" stop-color="#9db8ff"/><stop offset="1" stop-color="#9db8ff" stop-opacity="0"/></radialGradient><radialGradient id="b"><stop offset="0.35" stop-color="#c3b0ff"/><stop offset="1" stop-color="#c3b0ff" stop-opacity="0"/></radialGradient><radialGradient id="c"><stop offset="0.35" stop-color="#dfe8ff"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="1259.5" cy="554.8" r="2.1" fill="url(#c)" opacity="0.12"/>
+<circle cx="1601.0" cy="453.4" r="2.0" fill="url(#a)" opacity="0.14"/>
+<circle cx="420.7" cy="380.4" r="2.0" fill="url(#c)" opacity="0.16"/>
+<circle cx="694.4" cy="129.5" r="2.2" fill="url(#b)" opacity="0.15"/>
+<circle cx="238.3" cy="431.4" r="2.3" fill="url(#a)" opacity="0.14"/>
+<circle cx="12.5" cy="539.6" r="2.5" fill="url(#a)" opacity="0.26"/>
+<circle cx="1631.9" cy="377.2" r="1.8" fill="url(#a)" opacity="0.15"/>
+<circle cx="336.8" cy="672.3" r="2.5" fill="url(#b)" opacity="0.17"/>
+<circle cx="284.1" cy="104.0" r="1.9" fill="url(#a)" opacity="0.17"/>
+<circle cx="995.9" cy="416.6" r="2.3" fill="url(#b)" opacity="0.13"/>
+<circle cx="521.4" cy="486.4" r="1.9" fill="url(#a)" opacity="0.2"/>
+<circle cx="99.7" cy="679.5" r="2.2" fill="url(#a)" opacity="0.27"/>
+<circle cx="687.9" cy="384.1" r="1.9" fill="url(#b)" opacity="0.18"/>
+<circle cx="18.5" cy="35.5" r="2.1" fill="url(#a)" opacity="0.22"/>
+<circle cx="205.0" cy="174.0" r="2.5" fill="url(#b)" opacity="0.18"/>
+<circle cx="891.8" cy="541.3" r="1.9" fill="url(#a)" opacity="0.21"/>
+<circle cx="625.3" cy="208.5" r="2.3" fill="url(#b)" opacity="0.27"/>
+<circle cx="580.1" cy="427.0" r="1.6" fill="url(#a)" opacity="0.17"/>
+<circle cx="926.4" cy="220.0" r="2.4" fill="url(#b)" opacity="0.17"/>
+<circle cx="1064.7" cy="503.3" r="2.3" fill="url(#b)" opacity="0.28"/>
+<circle cx="85.0" cy="688.1" r="1.7" fill="url(#c)" opacity="0.27"/>
+<circle cx="1257.7" cy="241.5" r="1.5" fill="url(#b)" opacity="0.19"/>
+<circle cx="97.3" cy="638.8" r="1.9" fill="url(#a)" opacity="0.25"/>
+<circle cx="353.6" cy="684.2" r="1.8" fill="url(#c)" opacity="0.27"/>
+<circle cx="1337.8" cy="77.1" r="2.1" fill="url(#b)" opacity="0.18"/>
+<circle cx="715.5" cy="100.7" r="1.6" fill="url(#c)" opacity="0.26"/>
+<circle cx="771.3" cy="341.8" r="2.5" fill="url(#b)" opacity="0.2"/>
+<circle cx="687.0" cy="104.5" r="1.8" fill="url(#b)" opacity="0.25"/>
+<circle cx="306.9" cy="653.4" r="2.0" fill="url(#b)" opacity="0.15"/>
+<circle cx="875.7" cy="383.4" r="2.0" fill="url(#c)" opacity="0.18"/>
+<circle cx="1315.5" cy="484.9" r="2.3" fill="url(#a)" opacity="0.24"/>
+<circle cx="1196.4" cy="197.9" r="1.9" fill="url(#b)" opacity="0.16"/>
+<circle cx="1215.7" cy="666.6" r="2.5" fill="url(#b)" opacity="0.22"/>
+<circle cx="22.7" cy="382.6" r="2.1" fill="url(#b)" opacity="0.17"/>
+</svg>

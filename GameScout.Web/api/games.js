@@ -22,6 +22,7 @@ export const GET = handler(async (query, request) => {
       isFree: false,
       headerImageUrl: null,
       posterImageUrl: null,
+      heroImageUrl: null,
       isComingSoon: false,
       releaseDate: null,
       saleEndsAt: null,

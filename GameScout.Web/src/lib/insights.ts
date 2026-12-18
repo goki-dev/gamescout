@@ -7,7 +7,7 @@ const DAY = 86_400_000
 const MINIMUM_HISTORY = 30 * DAY
 
 /** A record low needs at least this discount to be a Legendary drop. */
-const LEGENDARY_DISCOUNT = 50
+export const LEGENDARY_DISCOUNT = 50
 
 interface CurrentPrice {
   isFree: boolean

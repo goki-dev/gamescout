@@ -1,4 +1,4 @@
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { nextPriceUpdate } from '../../api/_lib/priceUpdate.js'
 import { api } from '../api/client'
@@ -8,23 +8,10 @@ import { limitConcurrency } from '../lib/limitConcurrency'
 import { cachedGames, cacheGames, cacheInsights } from '../lib/priceCache'
 import { isWaitingOnLimit } from '../lib/retry'
 import { load, save } from '../lib/storage'
-import { addGame, addGuestGames, type LocalChanges, mergeWishlist, NO_CHANGES, removeGame } from '../lib/wishlist'
-
-export const MIN_QUERY_LENGTH = 2
+import { addGuestGames, type LocalChanges, mergeWishlist, NO_CHANGES, removeGame } from '../lib/wishlist'
 
 /** Must not exceed MAX_GAMES in api/games.js. */
 const GAMES_PER_REQUEST = 50
-
-export function useGameSearch(query: string) {
-  const trimmed = query.trim()
-  return useQuery({
-    queryKey: ['search', trimmed],
-    queryFn: ({ signal }) => api.searchGames(trimmed, signal),
-    enabled: trimmed.length >= MIN_QUERY_LENGTH,
-    staleTime: 60_000,
-    placeholderData: keepPreviousData,
-  })
-}
 
 async function fetchGames(appIds: number[]): Promise<StoreGame[]> {
   const cached = cachedGames()
@@ -51,6 +38,35 @@ async function fetchInsights(game: StoreGame): Promise<PriceInsights> {
   const insights = calculateInsights(game, game.itadId && !game.isFree ? await getHistory(game.itadId) : [])
   cacheInsights(game, insights)
   return insights
+}
+
+// Query options shared with useHero, so both use the same requests and results.
+
+/** Steam's best-selling games that are on sale, best seller first. */
+export const topSalesQuery = queryOptions({ queryKey: ['topsales'], queryFn: api.getTopSales, staleTime: 30 * 60_000 })
+
+/** Prices for a list of games. */
+export function gamesQuery(appIds: number[]) {
+  // Sorted, so dragging a game doesn't count as a different list.
+  const gameIds = [...appIds].sort((a, b) => a - b)
+  return queryOptions({
+    queryKey: ['games', gameIds],
+    queryFn: () => fetchGames(gameIds),
+    staleTime: ({ state }) => nextPriceUpdate(state.dataUpdatedAt) - state.dataUpdatedAt,
+  })
+}
+
+/** A game's verdict. `getSaved` reads the saved games; verdicts found there are used from the first render. */
+export function insightsQuery(game: StoreGame, getSaved = cachedGames) {
+  return queryOptions({
+    queryKey: ['insights', game.appId, game.fetchedAt],
+    queryFn: () => fetchInsights(game),
+    initialData: () => {
+      const saved = getSaved()[game.appId]
+      return saved?.game.fetchedAt === game.fetchedAt ? (saved.insights ?? undefined) : undefined
+    },
+    staleTime: Infinity,
+  })
 }
 
 function withoutInsights(recommendation: Recommendation): PriceInsights {
@@ -94,22 +110,9 @@ export function moveGuestGames(steamId: string) {
  * while prices for the whole wishlist take just a few. Each game retries on its own.
  */
 export function useInsights(games: StoreGame[]): { games: GameDetails[]; isWaitingOnLimit: boolean } {
-  // Saved verdicts are there from the first render, so a list sorted by rarity doesn't jump on every visit.
+  // Read once per render, not once per game.
   let saved: ReturnType<typeof cachedGames> | undefined
-  const savedInsights = (game: StoreGame) => {
-    saved ??= cachedGames()
-    const cached = saved[game.appId]
-    return cached?.game.fetchedAt === game.fetchedAt ? (cached.insights ?? undefined) : undefined
-  }
-
-  const insights = useQueries({
-    queries: games.map((game) => ({
-      queryKey: ['insights', game.appId, game.fetchedAt],
-      queryFn: () => fetchInsights(game),
-      initialData: () => savedInsights(game),
-      staleTime: Infinity,
-    })),
-  })
+  const insights = useQueries({ queries: games.map((game) => insightsQuery(game, () => (saved ??= cachedGames()))) })
   return {
     games: games.map((game, i) => ({
       ...game,
@@ -141,21 +144,16 @@ interface SourceQuery {
 
 /** Prices for a list of games. `source` is the query that the app ids came from; null when there isn't one. */
 function useGameList(appIds: number[], source: SourceQuery | null): GameListState {
-  // Sorted, so dragging a game doesn't count as a different list.
-  const gameIds = [...appIds].sort((a, b) => a - b)
-  const prices = useQuery({
-    queryKey: ['games', gameIds],
-    queryFn: () => fetchGames(gameIds),
-    enabled: appIds.length > 0,
-    staleTime: ({ state }) => nextPriceUpdate(state.dataUpdatedAt) - state.dataUpdatedAt,
-    placeholderData: keepPreviousData,
-  })
+  const prices = useQuery({ ...gamesQuery(appIds), enabled: appIds.length > 0, placeholderData: keepPreviousData })
   const byId = new Map(prices.data?.map((game) => [game.appId, game]))
+  const games = appIds.flatMap((id) => byId.get(id) ?? [])
+  // While a new list loads, the query still has the previous one's games, which may not be in this list at all.
+  const isLoadingPrices = prices.isPending || (prices.isPlaceholderData && games.length === 0)
 
   return {
-    games: appIds.flatMap((id) => byId.get(id) ?? []),
+    games,
     appIds,
-    isPending: (source?.isPending ?? false) || (appIds.length > 0 && prices.isPending),
+    isPending: (source?.isPending ?? false) || (appIds.length > 0 && isLoadingPrices),
     error: source?.error ?? prices.error,
     isWaitingOnLimit: (source !== null && isWaitingOnLimit(source)) || isWaitingOnLimit(prices),
     retry: () => {
@@ -179,7 +177,6 @@ export function useWishlist(steamId: string | null) {
     list: useGameList(appIds, steamId ? steam : null),
     /** True when Steam returned nothing, which is also what a private wishlist looks like. */
     isSteamListEmpty: steam.data?.length === 0,
-    add: (appId: number) => setChanges(addGame(changes, appId)),
     remove: (appId: number) => setChanges(removeGame(changes, appId)),
     reorder: (order: number[]) => setChanges({ ...changes, order }),
   }
@@ -187,8 +184,18 @@ export function useWishlist(steamId: string | null) {
 
 /** Steam's best-selling games that are on sale. */
 export function useTopSales(): GameListState {
-  const steam = useQuery({ queryKey: ['topsales'], queryFn: api.getTopSales, staleTime: 30 * 60_000 })
+  const steam = useQuery(topSalesQuery)
   const list = useGameList(steam.data ?? [], steam)
   // A sale can end between Steam's list and the price check.
   return { ...list, games: list.games.filter((game) => (game.price?.discountPercent ?? 0) > 0) }
+}
+
+/** Games on Steam whose titles match. */
+export function useGameSearch(query: string): GameListState {
+  const steam = useQuery({
+    queryKey: ['search', query],
+    queryFn: ({ signal }) => api.searchGames(query, signal),
+    staleTime: 10 * 60_000,
+  })
+  return useGameList(steam.data ?? [], steam)
 }
