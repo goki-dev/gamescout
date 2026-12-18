@@ -3,6 +3,8 @@
 @theme {
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Montserrat', 'DM Sans', ui-sans-serif, sans-serif;
+  /* Carved capitals for the site name and the verdicts. Only weight 900 is loaded. */
+  --font-loot: 'Cinzel', Georgia, serif;
 
   /* Nearly black with a little blue, so the verdicts stand out. */
   --color-ink-950: #02050d;
@@ -31,6 +33,14 @@ body {
 
 input[type='search']::-webkit-search-cancel-button {
   filter: invert(0.6);
+}
+
+/* The site name: gold, lighter at the top like the icon. */
+@utility site-title {
+  background: linear-gradient(#fff6dc 20%, var(--color-gold-400) 85%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.85));
 }
 
 /* Item rarity. --rarity is set per game from its verdict (see lib/verdicts.ts). */
