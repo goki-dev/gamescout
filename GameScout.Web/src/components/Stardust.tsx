@@ -1,16 +1,15 @@
 import { useEffect, useRef } from 'react'
 
-const GRAINS_PER_SECOND = 70
-/** How far the canvas reaches past the card, in pixels: room for dust beside and below it. */
-const SIDE = 24
-const BELOW = 80
+const GRAINS_PER_SECOND = 110
+/** How far the canvas reaches past the card on every side, in pixels: room for the dust. */
+const MARGIN = 56
 
 interface Grain {
   x: number
   y: number
   /** Pixels per second. */
-  fall: number
-  drift: number
+  speedX: number
+  speedY: number
   size: number
   age: number
   /** Seconds. */
@@ -22,15 +21,20 @@ interface Grain {
 
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
-/** A grain that comes loose from the bottom edge of the card, or sometimes from its sides. */
+/** A grain that comes loose somewhere along the card's edges and drifts away from it. */
 function createGrain(width: number, height: number): Grain {
-  const fromSide = Math.random() < 0.35
-  const isLeft = Math.random() < 0.5
+  const outward = between(8, 24)
+  const along = between(-7, 7)
+  // Behind the edge, so grains appear from under the card.
+  const inset = between(0, 8)
+  const isSide = Math.random() < height / (width + height)
+  const direction = Math.random() < 0.5 ? -1 : 1
+  const edge = (length: number) => (direction < 0 ? inset : length - inset)
   return {
-    x: SIDE + (fromSide ? (isLeft ? between(-4, 3) : width + between(-3, 4)) : between(0, width)),
-    y: fromSide ? between(height * 0.15, height) : height - between(4, 12),
-    fall: between(8, 22),
-    drift: fromSide ? between(2, 8) * (isLeft ? -1 : 1) : between(-6, 6),
+    x: MARGIN + (isSide ? edge(width) : between(0, width)),
+    y: MARGIN + (isSide ? between(0, height) : edge(height)),
+    speedX: isSide ? outward * direction : along,
+    speedY: isSide ? along : outward * direction,
     size: Math.random() ** 2 * 0.7 + 0.35,
     age: 0,
     life: between(1.2, 2.4),
@@ -65,7 +69,7 @@ function draw(ctx: CanvasRenderingContext2D, grain: Grain, color: string) {
 }
 
 /**
- * Dust in the rarity color that falls from a card while the mouse is over it. Goes directly inside the card's <li>,
+ * Dust in the rarity color that drifts out from a card's edges while the mouse is over it. Goes directly inside the card's <li>,
  * before the card, so the dust comes out from behind it.
  */
 export function Stardust() {
@@ -88,21 +92,20 @@ export function Stardust() {
       // After a pause, such as a hidden tab, carry on instead of catching up.
       const seconds = Math.min(0.05, (now - last) / 1000)
       last = now
-      const width = canvas.clientWidth - SIDE * 2
-      const height = canvas.clientHeight - BELOW
+      const width = canvas.clientWidth - MARGIN * 2
+      const height = canvas.clientHeight - MARGIN * 2
       if (isOver) {
         for (due += seconds * GRAINS_PER_SECOND; due >= 1; due--) grains.push(createGrain(width, height))
       }
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
       for (const grain of grains) {
         grain.age += seconds
-        grain.fall += seconds * 5
-        grain.y += grain.fall * seconds
-        grain.x += grain.drift * seconds
+        grain.x += grain.speedX * seconds
+        grain.y += grain.speedY * seconds
         if (grain.age < grain.life) draw(ctx, grain, color)
       }
       grains = grains.filter((grain) => grain.age < grain.life)
-      // Dust already in the air lands before the loop stops.
+      // Dust already in the air fades before the loop stops.
       frame = isOver || grains.length > 0 ? requestAnimationFrame(tick) : 0
     }
 
@@ -135,8 +138,8 @@ export function Stardust() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute top-0"
-      style={{ left: -SIDE, width: `calc(100% + ${SIDE * 2}px)`, height: `calc(100% + ${BELOW}px)` }}
+      className="pointer-events-none absolute"
+      style={{ left: -MARGIN, top: -MARGIN, width: `calc(100% + ${MARGIN * 2}px)`, height: `calc(100% + ${MARGIN * 2}px)` }}
     />
   )
 }
