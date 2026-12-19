@@ -7,7 +7,7 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/wishlist?steamid=` | The user's public Steam wishlist |
 | `/api/profile?steamid=` | The user's Steam name and avatar |
 | `/api/topsales` | Steam's best-selling games on sale |
-| `/api/games?appids=` | Names, images and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
+| `/api/games?appids=` | Names, images, review scores and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
 | `/api/history?id=` | One game's Steam price history from ITAD |
 | `/api/search?q=` | App ids of games on Steam that match, without DLC |
 
