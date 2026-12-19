@@ -72,9 +72,14 @@ async function getItems(
   return /** @type {any[]} */ (data?.response?.store_items ?? [])
 }
 
-/** Names, images, release dates and bundle deals. */
+/** Names, images, release dates, review scores and bundle deals. */
 export async function getStoreItems(/** @type {number[]} */ appIds, /** @type {string} */ country) {
-  const items = await getItems(appIds, country, { include_assets: true, include_release: true, include_all_purchase_options: true })
+  const items = await getItems(appIds, country, {
+    include_assets: true,
+    include_release: true,
+    include_reviews: true,
+    include_all_purchase_options: true,
+  })
   return new Map(items.map((item) => [item.appid ?? item.id, toStoreItem(item)]))
 }
 
@@ -100,8 +105,20 @@ function toStoreItem(/** @type {any} */ item) {
     heroImageUrl: imageUrl(assets, assets?.library_hero),
     isComingSoon: release?.is_coming_soon === true,
     releaseDate: releaseText(release),
+    reviews: reviewSummary(item.reviews?.summary_filtered),
     saleEndsAt: best?.discount_pct > 0 ? discountEnd(best) : null,
     bundleDeal: bestBundle(item.purchase_options ?? []),
+  }
+}
+
+/** Reviews in all languages, without the ones Steam considers off-topic. */
+function reviewSummary(/** @type {any} */ summary) {
+  if (!summary?.review_count) return null
+  return {
+    score: summary.review_score ?? 0,
+    label: summary.review_score_label ?? '',
+    percentPositive: summary.percent_positive ?? 0,
+    count: summary.review_count,
   }
 }
 

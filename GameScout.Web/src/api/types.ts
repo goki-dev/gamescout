@@ -30,6 +30,16 @@ export interface BundleDeal {
   endsAt: string | null
 }
 
+/** Steam's user review summary. */
+export interface Reviews {
+  /** 1 (worst) to 9 (best), where 5 is mixed; 0 when there are too few reviews for a rating. */
+  score: number
+  /** e.g. "Very Positive". */
+  label: string
+  percentPositive: number
+  count: number
+}
+
 /** "From `at`, the price was `priceCents`." */
 export interface PricePoint {
   at: string
@@ -91,6 +101,8 @@ export interface StoreGame {
   /** Display text, e.g. "Jul 17, 2020" or "Q1 2027". */
   releaseDate: string | null
   isComingSoon: boolean
+  /** Null when the game has no reviews. */
+  reviews: Reviews | null
   price: Price | null
   /** When the current discount ends; null when not on sale or unknown. */
   saleEndsAt: string | null

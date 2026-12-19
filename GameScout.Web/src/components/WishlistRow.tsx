@@ -7,6 +7,7 @@ import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
 import { GripIcon, XIcon } from './icons'
 import { PriceTag } from './PriceTag'
+import { ReviewScore } from './ReviewScore'
 import { SaleEnds } from './SaleEnds'
 import { VerdictBadge } from './VerdictBadge'
 
@@ -95,11 +96,14 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
 
       {/* On wide screens this wrapper disappears and its children become grid columns. */}
       <div className="flex min-w-0 flex-col gap-1 lg:contents">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <a href={game.storeUrl} target="_blank" rel="noreferrer" className="truncate text-sm font-medium text-ink-100 hover:text-gold-300">
-            {game.name}
-          </a>
-          <BundleChip deal={game.bundleDeal} price={game.price} iconOnly />
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <a href={game.storeUrl} target="_blank" rel="noreferrer" className="truncate text-sm font-medium text-ink-100 hover:text-gold-300">
+              {game.name}
+            </a>
+            <BundleChip deal={game.bundleDeal} price={game.price} iconOnly />
+          </div>
+          <ReviewScore reviews={game.reviews} short />
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -4,7 +4,7 @@ import { getStoreItems } from './_lib/steam.js'
 
 const MAX_GAMES = 50
 
-/** GET /api/games?appids=1145350,570 → names and images from Steam, current prices from ITAD. */
+/** GET /api/games?appids=1145350,570 → names, images and review scores from Steam, current prices from ITAD. */
 export const GET = handler(async (query, request) => {
   const raw = (query.get('appids') ?? '').split(',')
   const appIds = [...new Set(raw.map(Number))]
@@ -25,6 +25,7 @@ export const GET = handler(async (query, request) => {
       heroImageUrl: null,
       isComingSoon: false,
       releaseDate: null,
+      reviews: null,
       saleEndsAt: null,
       bundleDeal: null,
     }
