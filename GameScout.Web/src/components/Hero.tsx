@@ -75,7 +75,7 @@ export function Hero() {
         </div>
       )}
       {/* Reserved while loading too, so the page doesn't jump when the artwork arrives. */}
-      <div className="mx-auto grid h-32 max-w-6xl content-end justify-items-start px-4 sm:h-56">
+      <div className="mx-auto grid h-32 max-w-6xl content-end justify-items-start px-4 xl:max-w-7xl sm:h-56">
         {slides.map((game) => (
           <a
             key={game.appId}

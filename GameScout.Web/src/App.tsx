@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Backdrop } from './components/Backdrop'
-import { FreeLoot } from './components/FreeLoot'
+import { DiscoverBar, DiscoverPanel } from './components/Discover'
 import { GameList } from './components/GameList'
 import { Hero } from './components/Hero'
 import { ProfileMenu } from './components/ProfileMenu'
 import { SearchBox } from './components/SearchBox'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
+import { useMediaQuery } from './hooks/useMediaQuery'
 import { moveGuestGames, useGameSearch, useTopSales, useWishlist } from './hooks/useGames'
 import { forgetProfile } from './hooks/useProfile'
 import { useSteamId } from './hooks/useSteamId'
@@ -14,6 +15,8 @@ import { useViewMode, type ViewMode } from './hooks/useViewMode'
 /** Long enough to finish a word: every search asks Steam and ITAD for data. */
 const SEARCH_DELAY_MS = 700
 const MIN_QUERY_LENGTH = 2
+/** Wide enough for the side panel next to the list (Tailwind's `xl`). */
+const WIDE_SCREEN = '(min-width: 80rem)'
 
 export default function App() {
   const [steamId, setSteamId] = useSteamId()
@@ -28,7 +31,7 @@ export default function App() {
     // Clipped, so stardust below the last card doesn't make the page longer.
     <div className="min-h-dvh overflow-clip">
       <Backdrop />
-      <header className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3">
+      <header className="mx-auto flex max-w-6xl xl:max-w-7xl items-center gap-2 px-4 py-4 sm:gap-3">
         <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_1px_4px_rgb(0_0_0/0.7)] sm:size-11" />
         <div className="mr-auto">
           <h1 className="site-title font-loot text-xl font-black leading-tight sm:text-[1.75rem]">GameScout</h1>
@@ -38,7 +41,7 @@ export default function App() {
       </header>
       <Hero />
 
-      <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
+      <main className="mx-auto max-w-6xl px-4 xl:max-w-7xl pb-12 pt-6">
         <Home key={steamId} steamId={steamId} />
       </main>
     </div>
@@ -53,38 +56,43 @@ function Home({ steamId }: { steamId: string | null }) {
   const delayed = useDebouncedValue(typed.trim(), SEARCH_DELAY_MS)
   // Clearing the box brings the list back at once.
   const query = typed.trim().length >= MIN_QUERY_LENGTH && delayed.length >= MIN_QUERY_LENGTH ? delayed : null
+  const isWide = useMediaQuery(WIDE_SCREEN)
 
   return (
-    <>
-      {/* The first list's title and controls join this panel from below. */}
-      <div className="panel rounded-t-xl border border-b-0 p-3 sm:px-4 sm:pt-4">
-        <SearchBox value={typed} onChange={setTyped} />
-        {!query && <FreeLoot wishlistIds={list.appIds} />}
-      </div>
-      {query && (
-        <div>
-          <SearchResults query={query} viewMode={viewMode} onViewModeChange={setViewMode} />
+    // On wide screens, extras sit in a panel beside the list instead of above it.
+    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_19rem] xl:items-start xl:gap-6">
+      <div className="min-w-0">
+        {/* The first list's title and controls join this panel from below. */}
+        <div className="panel rounded-t-xl border border-b-0 p-3 sm:px-4 sm:pt-4">
+          <SearchBox value={typed} onChange={setTyped} />
+          {!query && !isWide && <DiscoverBar wishlistIds={list.appIds} />}
         </div>
-      )}
-      {/* Hidden instead of removed, so the list is as it was after a search. */}
-      <div className={query ? 'hidden' : 'flex flex-col gap-8'}>
-        {(steamId || list.appIds.length > 0) && (
-          <GameList
-            title={steamId ? 'Wishlist' : 'Your list'}
-            note={steamId ? undefined : 'Saved in this browser. These games join your wishlist when you add your Steam ID.'}
-            list={list}
-            sortKey="gamescout.sort"
-            orderLabel="Custom order"
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            onRemove={wishlist.remove}
-            onReorder={wishlist.reorder}
-            empty={<EmptyWishlist isSteamListEmpty={wishlist.isSteamListEmpty} />}
-          />
+        {query && (
+          <div>
+            <SearchResults query={query} viewMode={viewMode} onViewModeChange={setViewMode} />
+          </div>
         )}
-        {!steamId && <TopSales viewMode={viewMode} onViewModeChange={setViewMode} />}
+        {/* Hidden instead of removed, so the list is as it was after a search. */}
+        <div className={query ? 'hidden' : 'flex flex-col gap-8'}>
+          {(steamId || list.appIds.length > 0) && (
+            <GameList
+              title={steamId ? 'Wishlist' : 'Your list'}
+              note={steamId ? undefined : 'Saved in this browser. These games join your wishlist when you add your Steam ID.'}
+              list={list}
+              sortKey="gamescout.sort"
+              orderLabel="Custom order"
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+              onRemove={wishlist.remove}
+              onReorder={wishlist.reorder}
+              empty={<EmptyWishlist isSteamListEmpty={wishlist.isSteamListEmpty} />}
+            />
+          )}
+          {!steamId && <TopSales viewMode={viewMode} onViewModeChange={setViewMode} />}
+        </div>
       </div>
-    </>
+      {isWide && <DiscoverPanel wishlistIds={list.appIds} />}
+    </div>
   )
 }
 

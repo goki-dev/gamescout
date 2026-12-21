@@ -103,16 +103,17 @@ pushes it down the page or opens by itself.
 
 **Where they go**
 
-- [ ] Wide screens (about 1280 px and up): a narrow side panel to the right of the list that stays in view while
+- [x] Wide screens (about 1280 px and up): a narrow side panel to the right of the list that stays in view while
       scrolling. Each extra is a short section in it that can be collapsed, and the choice is remembered.
-- [ ] Smaller screens and phones: one slim "Discover" bar under the search box, closed by default, with a count such as
+- [x] Smaller screens and phones: one slim "Discover" bar under the search box, closed by default, with a count such as
       "3 free · 2 coming to Game Pass". Opening it shows one extra at a time.
-- [ ] Nothing loads for a closed section, so closing one also saves its requests.
+- [x] Nothing loads for a closed section, so closing one also saves its requests. The bar's free-games count is the
+      exception: it's one small request that Vercel shares between visitors for an hour.
 
 **Epic and Free loot: better placement**
 
-- [ ] Move Free loot from above the list into the side panel, as compact rows: small image, name, store and "Ends in 22h"
-- [ ] Keep upcoming and mystery games at the end of the section, dimmed
+- [x] Move Free loot from above the list into the side panel, as compact rows: small image, name, store and "Ends in 22h"
+- [x] Keep upcoming and mystery games at the end of the section, dimmed
 - [ ] Watch GOG during one of its giveaways, and add it if its catalog lists the game
 
 **Xbox Game Pass**
