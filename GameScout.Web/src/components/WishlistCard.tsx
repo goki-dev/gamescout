@@ -139,7 +139,7 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
               {!game.isFree && <InsightStats insights={insights} featured={featured} isLoading={isChecking} />}
               {isChecking && !game.isFree && <SkeletonBar className="h-3.5 w-4/5" />}
               {lastSale && <p className={`text-ink-400 ${featured ? 'text-sm' : 'text-xs'}`}>{lastSale}</p>}
-              <div className="flex flex-col gap-1">
+              <div className="@container flex flex-col gap-1">
                 <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'xl' : 'lg'} />
                 <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
                   <SaleEnds endsAt={game.saleEndsAt} />
