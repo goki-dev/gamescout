@@ -60,7 +60,7 @@ function Home({ steamId }: { steamId: string | null }) {
 
   return (
     // On wide screens, extras sit in a panel beside the list instead of above it.
-    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_19rem] xl:items-start xl:gap-6">
+    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-6">
       <div className="min-w-0">
         {/* The first list's title and controls join this panel from below. */}
         <div className="panel rounded-t-xl border border-b-0 p-3 sm:px-4 sm:pt-4">

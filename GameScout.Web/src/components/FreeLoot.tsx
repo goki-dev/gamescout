@@ -48,7 +48,7 @@ export function FreeLootList({ wishlistIds }: { wishlistIds: number[] }) {
       )}
       <ul className="flex flex-col gap-0.5">
         {isPending
-          ? Array.from({ length: 3 }, (_, i) => <li key={i} aria-hidden="true" className="h-12 animate-pulse rounded-md bg-ink-800/60" />)
+          ? Array.from({ length: 3 }, (_, i) => <li key={i} aria-hidden="true" className="h-16 animate-pulse rounded-md bg-ink-800/60" />)
           : shown.map((game) => (
               <FreeGameRow key={game.id} game={game} isOnWishlist={game.appId !== null && wishlistIds.includes(game.appId)} />
             ))}
@@ -61,28 +61,25 @@ function FreeGameRow({ game, isOnWishlist }: { game: Giveaway; isOnWishlist: boo
   const isUpcoming = game.startsAt !== null
   return (
     <li className={isUpcoming ? 'opacity-60 hover:opacity-100' : undefined}>
-      <a href={game.url} target="_blank" rel="noreferrer" className="group flex items-center gap-2.5 rounded-md p-1 hover:bg-white/5">
+      <a href={game.url} target="_blank" rel="noreferrer" className="group flex items-center gap-3 rounded-md p-1 hover:bg-white/5">
+        {/* Large enough to recognise the game's art at a glance. */}
         {game.imageUrl ? (
-          <img src={game.imageUrl} alt="" loading="lazy" className="aspect-[460/215] w-20 shrink-0 rounded object-cover" />
+          <img src={game.imageUrl} alt="" loading="lazy" className="aspect-[460/215] w-32 shrink-0 rounded object-cover" />
         ) : (
-          <span className="grid aspect-[460/215] w-20 shrink-0 place-items-center rounded bg-ink-800 text-ink-500">
-            <GiftIcon className="size-4" />
+          <span className="grid aspect-[460/215] w-32 shrink-0 place-items-center rounded bg-ink-800 text-ink-500">
+            <GiftIcon className="size-5" />
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-ink-100 group-hover:text-gold-300">{game.name}</span>
-          <span className="flex items-baseline gap-1.5 text-[11px] leading-tight">
+          <span className="line-clamp-2 text-sm font-medium leading-snug text-ink-100 group-hover:text-gold-300">{game.name}</span>
+          <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px] leading-tight">
+            {!isUpcoming && <span className="font-bold text-(--rarity)">Free</span>}
+            {!isUpcoming && game.regularPriceText && <span className="text-ink-500 line-through">{game.regularPriceText}</span>}
             <span className="text-ink-400">{STORES[game.store]}</span>
-            {isOnWishlist ? <span className="font-medium text-(--rarity)">On your wishlist</span> : <FreeWhen game={game} />}
           </span>
-          {isOnWishlist && <FreeWhen game={game} />}
+          {isOnWishlist && <span className="block text-[11px] font-medium leading-tight text-(--rarity)">On your wishlist</span>}
+          <FreeWhen game={game} />
         </span>
-        {!isUpcoming && game.regularPriceText && (
-          <span className="shrink-0 text-right text-[11px] leading-tight">
-            <span className="block font-bold text-(--rarity)">Free</span>
-            <span className="text-ink-500 line-through">{game.regularPriceText}</span>
-          </span>
-        )}
       </a>
     </li>
   )
