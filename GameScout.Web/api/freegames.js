@@ -1,0 +1,21 @@
+import { getEpicGiveaways } from './_lib/epic.js'
+import { countryOf, handler } from './_lib/http.js'
+import { getSteamGiveaways } from './_lib/steam.js'
+
+/** Epic changes its games at 11 AM Eastern, Steam whenever a giveaway starts, so check hourly. */
+const SHARED_SECONDS = 60 * 60
+
+/** GET /api/freegames → games free to keep on Steam and Epic right now, and Epic's next ones. Shared between visitors. */
+export const GET = handler(
+  async (_query, request) => {
+    const country = countryOf(request)
+    // One store failing shouldn't hide the other's games.
+    const [steam, epic] = await Promise.allSettled([getSteamGiveaways(country), getEpicGiveaways(country)])
+    const games = [steam, epic].flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
+    // Free now first, ending soonest first; then what's coming, soonest first.
+    const key = (/** @type {{ startsAt: string | null, endsAt: string | null }} */ game) =>
+      game.startsAt ? `1${game.startsAt}` : `0${game.endsAt ?? '9'}`
+    return games.sort((a, b) => key(a).localeCompare(key(b)))
+  },
+  { shared: SHARED_SECONDS },
+)

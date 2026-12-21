@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Backdrop } from './components/Backdrop'
+import { FreeLoot } from './components/FreeLoot'
 import { GameList } from './components/GameList'
 import { Hero } from './components/Hero'
 import { ProfileMenu } from './components/ProfileMenu'
@@ -58,6 +59,7 @@ function Home({ steamId }: { steamId: string | null }) {
       {/* The first list's title and controls join this panel from below. */}
       <div className="panel rounded-t-xl border border-b-0 p-3 sm:px-4 sm:pt-4">
         <SearchBox value={typed} onChange={setTyped} />
+        {!query && <FreeLoot wishlistIds={list.appIds} />}
       </div>
       {query && (
         <div>
@@ -115,6 +117,7 @@ function TopSales({ viewMode, onViewModeChange }: ViewProps) {
       list={useTopSales()}
       sortKey="gamescout.topSalesSort"
       orderLabel="Best selling"
+      showRank
       viewMode={viewMode}
       onViewModeChange={onViewModeChange}
       empty={<p className="text-sm text-ink-400">Steam has no top sales right now. You can still search for a game above.</p>}

@@ -182,3 +182,45 @@ export async function resolveProfileName(/** @type {string} */ name) {
   if (!steamId) throw new HttpError(404, `No Steam profile is at steamcommunity.com/id/${name}.`)
   return steamId
 }
+
+/** Paid games that are 100% off on Steam right now, with what the free-games row shows. */
+export async function getSteamGiveaways(/** @type {string} */ country) {
+  const params = new URLSearchParams({
+    specials: '1',
+    maxprice: 'free',
+    category1: '998', // Games only, no DLC.
+    json: '1',
+    l: 'english',
+    cc: country,
+    count: '20',
+  })
+  const data = await fetchJson(`https://store.steampowered.com/search/results/?${params}`, 'Steam')
+  const ids = [
+    ...new Set(
+      (data?.items ?? []).flatMap((/** @type {any} */ item) => {
+        const id = /\/steam\/apps\/(\d+)\//.exec(item.logo ?? '')?.[1]
+        return id ? [Number(id)] : []
+      }),
+    ),
+  ]
+  if (ids.length === 0) return []
+  const items = await getItems(ids, country, { include_assets: true, include_reviews: true })
+  return items
+    .filter((item) => item.type === GAME && item.best_purchase_option?.discount_pct === 100)
+    .map((item) => {
+      const best = item.best_purchase_option
+      return {
+        id: `steam-${item.appid}`,
+        store: 'steam',
+        appId: item.appid,
+        name: item.name ?? `App ${item.appid}`,
+        imageUrl: imageUrl(item.assets, item.assets?.header),
+        url: `https://store.steampowered.com/app/${item.appid}/`,
+        regularPriceText: best.formatted_original_price ?? null,
+        startsAt: null,
+        endsAt: discountEnd(best),
+        isMystery: false,
+        reviews: reviewSummary(item.reviews?.summary_filtered),
+      }
+    })
+}

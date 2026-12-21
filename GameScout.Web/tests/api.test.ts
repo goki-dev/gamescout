@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
+import { GET as freeGames } from '../api/freegames.js'
 import { GET as games } from '../api/games.js'
 import { GET as history } from '../api/history.js'
 import { GET as profile } from '../api/profile.js'
@@ -211,4 +212,68 @@ test('resolve: a custom profile name becomes a Steam ID', async () => {
   calls = []
   assert.equal((await resolve(request('resolve?name=../x'))).status, 400)
   assert.equal(calls.length, 0)
+})
+
+test('freegames: Steam giveaways and Epic free games, shared for at most an hour', async () => {
+  const epicGame = (title: string, start: string, end: string, upcoming = false) => {
+    const promo = [{ promotionalOffers: [{ startDate: start, endDate: end, discountSetting: { discountPercentage: 0 } }] }]
+    return {
+      id: title,
+      title,
+      keyImages: [{ type: 'OfferImageWide', url: `https://cdn.test/${title}.jpg` }],
+      catalogNs: { mappings: [{ pageSlug: title.toLowerCase() }] },
+      price: { totalPrice: { originalPrice: 109900, fmtPrice: { originalPrice: '₱1,099.00' } } },
+      promotions: upcoming ? { promotionalOffers: [], upcomingPromotionalOffers: promo } : { promotionalOffers: promo, upcomingPromotionalOffers: [] },
+    }
+  }
+  const day = 86_400_000
+  const iso = (offset: number) => new Date(Date.now() + offset).toISOString()
+  mockFetch({
+    '/search/results/': { items: [{ logo: 'https://x.test/steam/apps/24010/a/capsule.jpg' }] },
+    '/IStoreBrowseService/GetItems/v1/': {
+      response: {
+        store_items: [
+          {
+            appid: 24010,
+            type: 0,
+            name: 'Train Simulator Classic',
+            assets: { asset_url_format: 'steam/apps/24010/${FILENAME}', header: 'h.jpg' },
+            best_purchase_option: { discount_pct: 100, formatted_original_price: '₱499.00', active_discounts: [{ discount_end_date: 1799085600 }] },
+          },
+        ],
+      },
+    },
+    '/freeGamesPromotions': {
+      data: {
+        Catalog: {
+          searchStore: {
+            elements: [
+              epicGame('Later', iso(day), iso(2 * day), true),
+              epicGame('Now', iso(-day), iso(day / 2)),
+              epicGame('Mystery Game 7', iso(2 * day), iso(3 * day), true),
+              { title: 'Discounted only', promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(-day), endDate: iso(day), discountSetting: { discountPercentage: 50 } }] }] } },
+            ],
+          },
+        },
+      },
+    },
+  })
+  const response = await freeGames(request('freegames'))
+  const list = await response.json()
+  assert.deepEqual(
+    list.map((g: { name: string; startsAt: string | null }) => [g.name, g.startsAt !== null]),
+    [['Now', false], ['Train Simulator Classic', false], ['Later', true], ['Mystery game', true]],
+  )
+  assert.equal(list[0].url, 'https://store.epicgames.com/p/now')
+  assert.equal(list[0].regularPriceText, '₱1,099.00')
+  assert.equal(list[1].endsAt, '2027-01-04T18:00:00.000Z')
+  assert.equal(list[3].imageUrl, null)
+  const seconds = Number(/max-age=(\d+)/.exec(response.headers.get('vercel-cdn-cache-control') ?? '')?.[1])
+  assert.ok(seconds > 0 && seconds <= 3600)
+  assert.equal(response.headers.get('vary'), 'X-Vercel-IP-Country')
+})
+
+test('freegames: one store failing still returns the other', async () => {
+  mockFetch({ '/search/results/': { items: [] }, '/freeGamesPromotions': new Response('down', { status: 503 }) })
+  assert.deepEqual(await (await freeGames(request('freegames'))).json(), [])
 })
