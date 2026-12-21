@@ -206,9 +206,11 @@ export async function getSteamGiveaways(/** @type {string} */ country) {
   if (ids.length === 0) return []
   const items = await getItems(ids, country, { include_assets: true, include_reviews: true })
   return items
-    .filter((item) => item.type === GAME && item.best_purchase_option?.discount_pct === 100)
+    // Steam flags a giveaway on the game itself; its paid edition can still show a smaller discount.
+    .filter((item) => item.type === GAME && (item.is_free_temporarily === true || item.best_purchase_option?.discount_pct === 100))
     .map((item) => {
-      const best = item.best_purchase_option
+      const best = item.best_purchase_option ?? {}
+      const isFullyDiscounted = best.discount_pct === 100
       return {
         id: `steam-${item.appid}`,
         store: 'steam',
@@ -216,9 +218,10 @@ export async function getSteamGiveaways(/** @type {string} */ country) {
         name: item.name ?? `App ${item.appid}`,
         imageUrl: imageUrl(item.assets, item.assets?.header),
         url: `https://store.steampowered.com/app/${item.appid}/`,
-        regularPriceText: best.formatted_original_price ?? null,
+        regularPriceText: best.formatted_original_price ?? best.formatted_final_price ?? null,
         startsAt: null,
-        endsAt: discountEnd(best),
+        // For a flagged giveaway, the discount's end date belongs to the paid edition, not the free offer.
+        endsAt: isFullyDiscounted ? discountEnd(best) : null,
         isMystery: false,
         reviews: reviewSummary(item.reviews?.summary_filtered),
       }
