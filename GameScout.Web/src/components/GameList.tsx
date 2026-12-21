@@ -165,7 +165,7 @@ export function GameList({
       )}
 
       {list.isPending ? (
-        <ul className={viewMode === 'compact' ? 'divide-y divide-ink-800' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
+        <ul className={viewMode === 'compact' ? 'divide-y divide-ink-800' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'}>
           <Skeletons count={Math.min(PAGE_SIZE, list.appIds.length || PAGE_SIZE)} compact={viewMode === 'compact'} />
         </ul>
       ) : error && games.length === 0 ? (
@@ -201,7 +201,7 @@ export function GameList({
                 </ul>
               </div>
             ) : (
-              <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {displayed.map((item, index) => (
                   <WishlistCard
                     key={item.appId}
