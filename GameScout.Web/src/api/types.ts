@@ -77,6 +77,25 @@ export interface PriceInsights {
   recommendation: Recommendation
 }
 
+/** A game that's free to keep for a while, on Steam or Epic. */
+export interface Giveaway {
+  id: string
+  store: 'steam' | 'epic'
+  /** Steam's app id; null for Epic. */
+  appId: number | null
+  name: string
+  imageUrl: string | null
+  url: string
+  /** What it usually costs, already formatted by the store, e.g. "₱1,099.00". */
+  regularPriceText: string | null
+  /** Null when it's free now. */
+  startsAt: string | null
+  endsAt: string | null
+  /** Epic hides some games until their day comes. */
+  isMystery: boolean
+  reviews: Reviews | null
+}
+
 export interface SteamProfile {
   name: string
   avatarUrl: string | null
