@@ -244,9 +244,10 @@ test('freegames: Steam giveaways and Epic free games, shared for at most an hour
             best_purchase_option: { discount_pct: 100, formatted_original_price: '₱499.00', active_discounts: [{ discount_end_date: 1799085600 }] },
           },
           {
+            // Steam's "free temporarily" flag on a game that's only 80% off isn't a giveaway.
             appid: 7,
             type: 0,
-            name: 'Flagged Giveaway',
+            name: 'Flagged, but on sale',
             is_free_temporarily: true,
             best_purchase_option: { discount_pct: 80, formatted_original_price: '₱910.00', active_discounts: [{ discount_end_date: 1799085600 }] },
           },
@@ -273,13 +274,12 @@ test('freegames: Steam giveaways and Epic free games, shared for at most an hour
   const list = await response.json()
   assert.deepEqual(
     list.map((g: { name: string; startsAt: string | null }) => [g.name, g.startsAt !== null]),
-    [['Now', false], ['Train Simulator Classic', false], ['Flagged Giveaway', false], ['Later', true], ['Mystery game', true]],
+    [['Now', false], ['Train Simulator Classic', false], ['Later', true], ['Mystery game', true]],
   )
   assert.equal(list[0].url, 'https://store.epicgames.com/p/now')
   assert.equal(list[0].regularPriceText, '₱1,099.00')
   assert.equal(list[1].endsAt, '2027-01-04T18:00:00.000Z')
-  assert.deepEqual([list[2].regularPriceText, list[2].endsAt], ['₱910.00', null])
-  assert.equal(list[4].imageUrl, null)
+  assert.equal(list[3].imageUrl, null)
   const seconds = Number(/max-age=(\d+)/.exec(response.headers.get('vercel-cdn-cache-control') ?? '')?.[1])
   assert.ok(seconds > 0 && seconds <= 3600)
   assert.equal(response.headers.get('vary'), 'X-Vercel-IP-Country')

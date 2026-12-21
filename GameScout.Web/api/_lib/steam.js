@@ -206,11 +206,11 @@ export async function getSteamGiveaways(/** @type {string} */ country) {
   if (ids.length === 0) return []
   const items = await getItems(ids, country, { include_assets: true, include_reviews: true })
   return items
-    // Steam flags a giveaway on the game itself; its paid edition can still show a smaller discount.
-    .filter((item) => item.type === GAME && (item.is_free_temporarily === true || item.best_purchase_option?.discount_pct === 100))
+    // Only games that are 100% off. Steam also flags some discounted games as "free temporarily" (Train Simulator
+    // Classic at 80% off, Dec 2026), so that flag isn't a giveaway.
+    .filter((item) => item.type === GAME && item.best_purchase_option?.discount_pct === 100)
     .map((item) => {
       const best = item.best_purchase_option ?? {}
-      const isFullyDiscounted = best.discount_pct === 100
       return {
         id: `steam-${item.appid}`,
         store: 'steam',
@@ -218,10 +218,9 @@ export async function getSteamGiveaways(/** @type {string} */ country) {
         name: item.name ?? `App ${item.appid}`,
         imageUrl: imageUrl(item.assets, item.assets?.header),
         url: `https://store.steampowered.com/app/${item.appid}/`,
-        regularPriceText: best.formatted_original_price ?? best.formatted_final_price ?? null,
+        regularPriceText: best.formatted_original_price ?? null,
         startsAt: null,
-        // For a flagged giveaway, the discount's end date belongs to the paid edition, not the free offer.
-        endsAt: isFullyDiscounted ? discountEnd(best) : null,
+        endsAt: discountEnd(best),
         isMystery: false,
         reviews: reviewSummary(item.reviews?.summary_filtered),
       }
