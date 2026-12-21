@@ -129,12 +129,12 @@ pushes it down the page or opens by itself.
 
 **Suggestions from the wishlist's tags**
 
-- [ ] Ask Steam for each wishlist game's tags in the request GameScout already makes, so it costs nothing extra
-- [ ] In the browser, find the 2 or 3 tags that appear most, e.g. "MMORPG in 5 of your games"
-- [ ] `/api/suggest?tag=`: Steam's top sellers and popular upcoming games for one tag. It's about a tag, not a person,
-      so Vercel can share it between visitors for a day. The wishlist never leaves the browser.
-- [ ] Show up to 6 per tag, leave out games already on the wishlist, and prefer Very Positive or better
-- [ ] No verdicts in suggestions, so they cost no ITAD requests
+- [x] Ask Steam for each wishlist game's tags in the request GameScout already makes, so it costs nothing extra
+- [x] In the browser, find the 2 or 3 tags that appear most, skipping broad ones like Indie or Singleplayer
+- [x] `/api/suggest?tag=`: Steam's top sellers and popular upcoming games for one tag. It's about a tag, not a person,
+      so Vercel shares it between visitors until Steam's next price change. The wishlist never leaves the browser.
+- [x] Show up to 6 per tag, leave out games already on the wishlist, and only Very Positive or better
+- [x] No verdicts in suggestions, so they cost no ITAD requests
 
 **Order:** one pull request each, in this order: side panel and Free loot, then Game Pass, then suggestions.
 

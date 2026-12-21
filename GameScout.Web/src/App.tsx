@@ -65,7 +65,7 @@ function Home({ steamId }: { steamId: string | null }) {
         {/* The first list's title and controls join this panel from below. */}
         <div className="panel rounded-t-xl border border-b-0 p-3 sm:px-4 sm:pt-4">
           <SearchBox value={typed} onChange={setTyped} />
-          {!query && !isWide && <DiscoverBar wishlistIds={list.appIds} />}
+          {!query && !isWide && <DiscoverBar wishlistIds={list.appIds} wishlistGames={list.games} />}
         </div>
         {query && (
           <div>
@@ -91,7 +91,7 @@ function Home({ steamId }: { steamId: string | null }) {
           {!steamId && <TopSales viewMode={viewMode} onViewModeChange={setViewMode} />}
         </div>
       </div>
-      {isWide && <DiscoverPanel wishlistIds={list.appIds} />}
+      {isWide && <DiscoverPanel wishlistIds={list.appIds} wishlistGames={list.games} />}
     </div>
   )
 }

@@ -130,6 +130,8 @@ export interface StoreGame {
   storeUrl: string
   /** IsThereAnyDeal's id for the game; null when ITAD doesn't know it. */
   itadId: string | null
+  /** Steam's most-voted tags, most votes first. Missing in prices saved before tags were added. */
+  tagIds?: number[]
   fetchedAt: string
 }
 
@@ -155,4 +157,25 @@ export interface GamePassChanges {
   leaving: GamePassGame[]
   /** Every game in PC Game Pass, for matching wishlist games by name. */
   catalog: Pick<GamePassGame, 'id' | 'name' | 'url'>[]
+}
+
+/** A game suggested for a Steam tag. Prices come from Steam; there's no verdict, so no ITAD request. */
+export interface SuggestedGame {
+  appId: number
+  name: string
+  imageUrl: string | null
+  url: string
+  reviews: Reviews | null
+  releaseDate: string | null
+  isComingSoon: boolean
+  isFree: boolean
+  /** Steam's price text in the visitor's currency, e.g. "₱1,559.35". */
+  priceText: string | null
+  discountPercent: number
+}
+
+export interface TagSuggestions {
+  tagId: number
+  tagName: string
+  games: SuggestedGame[]
 }
