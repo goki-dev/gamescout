@@ -7,10 +7,10 @@ import { ChevronDownIcon, GamepadIcon, GiftIcon } from './icons'
 const FREE_GREEN = '#3fae7c'
 type Extra = 'freeLoot' | 'gamePass'
 
-/** Extras beside the wishlist on wide screens. Each section can be collapsed, and loads nothing while closed. */
+/** Extras beside the wishlist on wide screens, each in its own panel. Each can be collapsed, and loads nothing while closed. */
 export function DiscoverPanel({ wishlistIds }: { wishlistIds: number[] }) {
   return (
-    <aside aria-label="Discover" className="panel sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto rounded-xl border p-4">
+    <aside aria-label="Discover" className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto overscroll-contain">
       <Section title="Free loot" icon={<GiftIcon className="size-4" style={{ color: FREE_GREEN }} />} storageKey="gamescout.freeLootOpen">
         <FreeLootList wishlistIds={wishlistIds} />
       </Section>
@@ -31,7 +31,7 @@ function Section({ title, icon, storageKey, children }: { title: string; icon: R
   }
 
   return (
-    <section>
+    <section className="panel shrink-0 rounded-xl border p-4">
       <h2>
         <button
           type="button"
