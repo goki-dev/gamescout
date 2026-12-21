@@ -292,7 +292,7 @@ test('freegames: one store failing still returns the other', async () => {
 
 test('gamepass: coming and leaving lists with names, images and dates, shared for hours', async () => {
   const lists: Record<string, unknown> = {
-    '095bda36-f5cd-43f2-9ee1-0a72f371fb96': [{ siglId: 'x', title: 'Coming to Game Pass' }, { id: '9NBFGKQLMV33' }, { id: 'not an id' }, { id: '9MISSINGGAME' }],
+    '095bda36-f5cd-43f2-9ee1-0a72f371fb96': [{ siglId: 'x', title: 'Coming to Game Pass' }, { id: '9NBFGKQLMV33' }, { id: '9PNODATE0001' }, { id: 'not an id' }, { id: '9MISSINGGAME' }],
     '393f05bf-e596-4ef6-9487-6d4fa0eab987': [{ siglId: 'y', title: 'Leaving soon' }, { id: '9NFZHXPSB473' }],
     'fdd9e2a7-0fee-49f6-ad69-4354098401ff': [{ siglId: 'z', title: 'All PC Games' }, { id: '9NFZHXPSB473' }, { id: '9PCATALOG001' }],
   }
@@ -310,6 +310,7 @@ test('gamepass: coming and leaving lists with names, images and dates, shared fo
         product('9NBFGKQLMV33', 'House Flipper', '2027-01-07T00:00:00Z'),
         product('9NFZHXPSB473', 'Arkheron: Preview', '2026-11-27T15:00:00Z'),
         product('9PCATALOG001', 'Hollow Knight', '2017-02-24T00:00:00Z'),
+        product('9PNODATE0001', 'Persona 6', '9998-12-30T00:00:00.0000000Z'),
       ],
     })
   }) as typeof fetch
@@ -317,16 +318,18 @@ test('gamepass: coming and leaving lists with names, images and dates, shared fo
   const response = await gamePass(request('gamepass'))
   const body = await response.json()
   assert.equal(body.market, 'US')
-  assert.deepEqual(body.coming.map((g: { name: string }) => g.name), ['House Flipper'])
+  assert.deepEqual(body.coming.map((g: { name: string }) => g.name), ['House Flipper', 'Persona 6'])
   assert.deepEqual(body.leaving.map((g: { name: string }) => g.name), ['Arkheron: Preview'])
   assert.equal(body.coming[0].imageUrl, 'https://img.test/hero?w=320&h=180&mode=crop')
   assert.equal(body.coming[0].url, 'https://www.xbox.com/en-US/games/store/house-flipper/9NBFGKQLMV33')
   assert.equal(body.leaving[0].url, 'https://www.xbox.com/en-US/games/store/arkheron-preview/9NFZHXPSB473')
   assert.equal(body.coming[0].releaseDate, '2027-01-07T00:00:00Z')
+  // Microsoft's placeholder for an unknown date.
+  assert.equal(body.coming.find((g: { name: string }) => g.name === 'Persona 6').releaseDate, null)
   // Both lists, then one store request for every game in them.
   const store = calls.filter((c) => c.url.pathname.includes('/products'))
   assert.equal(store.length, 1)
-  assert.equal(store[0].url.searchParams.get('bigIds'), '9NBFGKQLMV33,9MISSINGGAME,9NFZHXPSB473,9PCATALOG001')
+  assert.equal(store[0].url.searchParams.get('bigIds'), '9NBFGKQLMV33,9PNODATE0001,9MISSINGGAME,9NFZHXPSB473,9PCATALOG001')
   // The full list carries only what matching needs.
   assert.deepEqual(body.catalog, [
     { id: '9NFZHXPSB473', name: 'Arkheron: Preview', url: 'https://www.xbox.com/en-US/games/store/arkheron-preview/9NFZHXPSB473' },
