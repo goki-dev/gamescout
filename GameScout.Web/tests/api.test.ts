@@ -58,12 +58,13 @@ const steamItems = {
         name: 'Hades II',
         assets: { asset_url_format: 'steam/apps/1145350/${FILENAME}?t=1', header: 'abc/header.jpg', library_capsule: 'def/library_capsule.jpg', library_hero: 'ghi/library_hero.jpg' },
         release: { steam_release_date: 1758816089 },
+        reviews: { summary_filtered: { review_count: 1200, percent_positive: 95, review_score: 9, review_score_label: 'Overwhelmingly Positive' } },
         best_purchase_option: { discount_pct: 20, active_discounts: [{ discount_end_date: 1797530400 }] },
         purchase_options: [
           { bundleid: 61368, purchase_option_name: 'Hades + Hades II', formatted_final_price: '₱2,110.50', discount_pct: 30 },
         ],
       },
-      { appid: 570, name: 'Dota 2', is_free: true },
+      { appid: 570, name: 'Dota 2', is_free: true, reviews: { summary_filtered: { review_count: 0 } } },
     ],
   },
 }
@@ -86,6 +87,8 @@ test('games: combines Steam details with ITAD prices for the visitor’s country
   assert.equal(hades.posterImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/def/library_capsule.jpg?t=1')
   assert.equal(hades.heroImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/ghi/library_hero.jpg?t=1')
   assert.equal(hades.releaseDate, 'Sep 25, 2025')
+  assert.deepEqual(hades.reviews, { score: 9, label: 'Overwhelmingly Positive', percentPositive: 95, count: 1200 })
+  assert.deepEqual([dota.reviews, unknown.reviews], [null, null])
   assert.deepEqual(hades.price, { currency: 'PHP', finalCents: 72800, initialCents: 91000, discountPercent: 20 })
   assert.equal(hades.saleEndsAt, '2026-12-17T18:00:00.000Z')
   assert.equal(hades.bundleDeal.priceText, '₱2,110.50')
