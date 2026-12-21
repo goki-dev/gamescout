@@ -4,6 +4,7 @@ import { GET as freeGames } from '../api/freegames.js'
 import { GET as games } from '../api/games.js'
 import { GET as history } from '../api/history.js'
 import { GET as profile } from '../api/profile.js'
+import { GET as resolve } from '../api/resolve.js'
 import { GET as search } from '../api/search.js'
 import { GET as topSales } from '../api/topsales.js'
 import { GET as wishlist } from '../api/wishlist.js'
@@ -196,6 +197,21 @@ test('errors are readable and never include the key', async (t) => {
 
   delete process.env.ITAD_API_KEY
   assert.deepEqual(await (await history(request(`history?id=${HADES}`))).json(), { error: 'ITAD_API_KEY is not set on the server.' })
+})
+
+test('resolve: a custom profile name becomes a Steam ID', async () => {
+  mockFetch({
+    '/id/gabelogannewell/': new Response('<profile><steamID64>76561197960287930</steamID64></profile>'),
+    '/id/nobody-here/': new Response('<response><error><![CDATA[The specified profile could not be found.]]></error></response>'),
+  })
+  const found = await resolve(request('resolve?name=gabelogannewell'))
+  assert.deepEqual(await found.json(), { steamId: '76561197960287930' })
+  assert.equal(found.headers.get('cache-control'), 'private, no-store')
+  assert.equal((await resolve(request('resolve?name=nobody-here'))).status, 404)
+
+  calls = []
+  assert.equal((await resolve(request('resolve?name=../x'))).status, 400)
+  assert.equal(calls.length, 0)
 })
 
 test('freegames: Steam giveaways and Epic free games, shared for at most an hour', async () => {
