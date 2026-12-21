@@ -136,3 +136,23 @@ export interface StoreGame {
 export interface GameDetails extends StoreGame {
   insights: PriceInsights
 }
+
+/** A game on Microsoft's "Coming to Game Pass" or "Leaving soon" list. */
+export interface GamePassGame {
+  /** Microsoft's store ID, such as 9NBFGKQLMV33. Not a Steam app ID. */
+  id: string
+  name: string
+  imageUrl: string | null
+  url: string
+  /** The game's release date, which isn't always the day it joins Game Pass. */
+  releaseDate: string | null
+}
+
+export interface GamePassChanges {
+  /** The store the lists come from, such as US. */
+  market: string
+  coming: GamePassGame[]
+  leaving: GamePassGame[]
+  /** Every game in PC Game Pass, for matching wishlist games by name. */
+  catalog: Pick<GamePassGame, 'id' | 'name' | 'url'>[]
+}

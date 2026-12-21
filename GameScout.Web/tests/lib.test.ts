@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { nextPriceUpdate } from '../api/_lib/priceUpdate.js'
 import { formatCountdown } from '../src/lib/format.ts'
+import { gamePassKey, gamePassMatch } from '../src/lib/gamePass.ts'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
 import { parseProfileName, parseSteamId } from '../src/lib/steamId.ts'
 import { sortByRarity } from '../src/lib/rarity.ts'
@@ -116,4 +117,42 @@ test('a countdown to a missing or past date is null instead of throwing', () => 
   assert.equal(formatCountdown('not a date', now), null)
   assert.equal(formatCountdown('2026-12-21T00:00:00Z', now), null)
   assert.equal(formatCountdown('2026-12-22T09:00:00Z', now)?.text, 'in 9h')
+})
+
+test('Game Pass matches Steam names despite trademark signs, editions and spacing', () => {
+  assert.equal(gamePassKey('DOOM: The Dark Ages™'), gamePassKey('DOOM: The Dark Ages (PC)'))
+  assert.equal(gamePassKey('Pokémon-like: Cassette Beasts'), 'pokemon like cassette beasts')
+  assert.equal(gamePassKey('Ori and the Will of the Wisps'), gamePassKey('Ori & the Will of the Wisps'))
+  assert.notEqual(gamePassKey('Hollow Knight'), gamePassKey('Hollow Knight: Silksong'))
+  assert.equal(gamePassKey('Call of Duty®: WWII (Windows)'), 'call of duty wwii')
+  assert.equal(gamePassKey('Diablo® IV PC'), 'diablo iv')
+  assert.equal(gamePassKey('Dead by Daylight Windows'), 'dead by daylight')
+  assert.equal(gamePassKey('Minecraft Legends for Windows + Launcher'), 'minecraft legends')
+  assert.equal(gamePassKey('Gears of War: Ultimate Edition for Windows 10'), 'gears of war ultimate edition')
+  assert.equal(gamePassKey('Assassin’s Creed® Mirage'), gamePassKey("Assassin's Creed Mirage"))
+
+  const game = (name: string) => ({ id: name, name, url: `https://x.test/${name}`, imageUrl: null, releaseDate: null })
+  const data = {
+    market: 'US',
+    coming: [game('New Game')],
+    leaving: [game('Old Game')],
+    catalog: [
+      game('Old Game'),
+      game('Hollow Knight: Voidheart Edition'),
+      game('Hollow Knight: Silksong'),
+      game('Call of Duty®: Black Ops 6 - Standard Edition (Windows)'),
+      game('Avowed Standard Edition'),
+      game('Control Ultimate Edition'),
+    ],
+  }
+  assert.deepEqual(gamePassMatch(data, 'Hollow Knight'), { status: 'on', url: 'https://x.test/Hollow Knight: Voidheart Edition' })
+  assert.equal(gamePassMatch(data, 'Hollow Knight: Silksong')?.url, 'https://x.test/Hollow Knight: Silksong')
+  assert.equal(gamePassMatch(data, 'Call of Duty®: Black Ops 6')?.status, 'on')
+  assert.equal(gamePassMatch(data, 'Avowed')?.status, 'on')
+  assert.equal(gamePassMatch(data, 'Control Ultimate Edition')?.status, 'on')
+  assert.equal(gamePassMatch(data, 'Control')?.status, 'on')
+  assert.equal(gamePassMatch(data, 'Hollow Knight: Pale Court'), null)
+  assert.equal(gamePassMatch(data, 'New Game™')?.status, 'coming')
+  assert.equal(gamePassMatch(data, 'Old Game')?.status, 'leaving')
+  assert.equal(gamePassMatch(data, '™'), null)
 })

@@ -31,7 +31,7 @@ export default function App() {
     // Clipped, so stardust below the last card doesn't make the page longer.
     <div className="min-h-dvh overflow-clip">
       <Backdrop />
-      <header className="mx-auto flex max-w-6xl xl:max-w-7xl items-center gap-2 px-4 py-4 sm:gap-3">
+      <header className="mx-auto flex max-w-6xl xl:max-w-7xl 2xl:max-w-[100rem] items-center gap-2 px-4 py-4 sm:gap-3">
         <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_1px_4px_rgb(0_0_0/0.7)] sm:size-11" />
         <div className="mr-auto">
           <h1 className="site-title font-loot text-xl font-black leading-tight sm:text-[1.75rem]">GameScout</h1>
@@ -41,7 +41,7 @@ export default function App() {
       </header>
       <Hero />
 
-      <main className="mx-auto max-w-6xl px-4 xl:max-w-7xl pb-12 pt-6">
+      <main className="mx-auto max-w-6xl px-4 xl:max-w-7xl 2xl:max-w-[100rem] pb-12 pt-6">
         <Home key={steamId} steamId={steamId} />
       </main>
     </div>

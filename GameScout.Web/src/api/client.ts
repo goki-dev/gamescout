@@ -1,4 +1,4 @@
-import type { Giveaway, PricePoint, SteamWishlistItem, SteamProfile, StoreGame } from './types'
+import type { GamePassChanges, Giveaway, PricePoint, SteamWishlistItem, SteamProfile, StoreGame } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -34,5 +34,6 @@ export const api = {
   getGames: (appIds: number[]) => get<StoreGame[]>('games', { appids: appIds.join(',') }),
   getHistory: (itadId: string) => get<PricePoint[]>('history', { id: itadId }),
   getFreeGames: () => get<Giveaway[]>('freegames', {}),
+  getGamePass: () => get<GamePassChanges>('gamepass', {}),
   searchGames: (query: string, signal?: AbortSignal) => get<number[]>('search', { q: query }, signal),
 }

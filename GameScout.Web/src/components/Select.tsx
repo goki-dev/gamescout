@@ -85,7 +85,7 @@ export function Select<T extends string>({ label, value, options, onChange }: Se
               onMouseDown={(event) => event.preventDefault()}
               onMouseMove={() => setActive(index)}
               onClick={() => choose(index)}
-              className={`flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-1.5 ${
+              className={`flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 ${
                 index === active ? 'bg-white/10 text-ink-100' : 'text-ink-200'
               }`}
             >

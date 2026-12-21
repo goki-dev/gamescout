@@ -10,7 +10,8 @@ interface PriceTagProps {
 const PRICE_CLASS = {
   sm: 'text-sm font-semibold',
   lg: 'font-display text-2xl font-extrabold leading-tight',
-  xl: 'font-display text-4xl font-extrabold leading-tight lg:text-5xl',
+  // Scales with the card, which can be narrow next to the Discover panel. Needs an @container parent.
+  xl: 'font-display text-[clamp(1.75rem,14cqi,3rem)] font-extrabold leading-tight',
 }
 
 /** The discount chip takes the game's rarity color when shown inside a card or row. */
