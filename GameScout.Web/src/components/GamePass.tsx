@@ -21,7 +21,7 @@ export function GamePassList() {
 
   return (
     <div>
-      <div role="group" aria-label="Game Pass list" className="mb-1.5 flex gap-1">
+      <div role="group" aria-label="Game Pass list" className="mb-2 flex gap-1">
         {(Object.keys(LIST_LABELS) as ListName[]).map((option) => (
           <button
             key={option}
@@ -35,7 +35,7 @@ export function GamePassList() {
           </button>
         ))}
       </div>
-      <ul className="flex flex-col gap-0.5">
+      <ul className="flex flex-col gap-1">
         {isPending
           ? Array.from({ length: 3 }, (_, i) => <li key={i} aria-hidden="true" className="h-16 animate-pulse rounded-md bg-ink-800/60" />)
           : games.map((game) => <GamePassRow key={game.id} game={game} isLeaving={list === 'leaving'} />)}
@@ -55,7 +55,7 @@ function GamePassRow({ game, isLeaving }: { game: GamePassGame; isLeaving: boole
   const release = !isLeaving && game.releaseDate ? formatCountdown(game.releaseDate) : null
   return (
     <li>
-      <a href={game.url} target="_blank" rel="noreferrer" className="group flex items-center gap-3 rounded-md p-1 hover:bg-white/5">
+      <a href={game.url} target="_blank" rel="noreferrer" className="group flex items-center gap-3 rounded-lg p-1.5 hover:bg-white/5">
         {game.imageUrl ? (
           <img src={game.imageUrl} alt="" loading="lazy" className="aspect-video w-32 shrink-0 rounded object-cover" />
         ) : (
@@ -65,7 +65,7 @@ function GamePassRow({ game, isLeaving }: { game: GamePassGame; isLeaving: boole
         )}
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-sm font-medium leading-snug text-ink-100 group-hover:text-gold-300">{game.name}</span>
-          <span className="mt-0.5 block text-[11px] leading-tight text-ink-400">
+          <span className="mt-1 block text-xs leading-tight text-ink-400">
             {isLeaving ? 'Leaving Game Pass soon' : release ? <span title={release.exact}>Out {release.text}</span> : 'Coming to Game Pass'}
           </span>
         </span>
