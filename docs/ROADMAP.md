@@ -118,10 +118,10 @@ pushes it down the page or opens by itself.
 
 **Xbox Game Pass**
 
-- [ ] `/api/gamepass`: Microsoft's "Coming to Game Pass" and "Leaving soon" lists, then Microsoft's store for names,
+- [x] `/api/gamepass`: Microsoft's "Coming to Game Pass" and "Leaving soon" lists, then Microsoft's store for names,
       images and dates. No key. Shared between visitors for 6 hours.
-- [ ] They return nothing for the Philippines store, so use the US store and say so in the section
-- [ ] The dates are each game's release date, which isn't always the day it joins Game Pass. Label them "Out" rather
+- [x] They return nothing for the Philippines store, so use the US store and say so in the section
+- [x] The dates are each game's release date, which isn't always the day it joins Game Pass. Label them "Out" rather
       than "Joins".
 - [ ] A small "Coming to Game Pass" tag on wishlist cards, so a subscriber can wait instead of buying. Xbox and Steam
       don't share game IDs, so match on the name and only when it's an exact match.
