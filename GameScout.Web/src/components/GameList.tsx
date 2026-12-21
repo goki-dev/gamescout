@@ -45,6 +45,8 @@ interface GameListProps {
   onRemove?: (appId: number) => void
   /** Leave out to turn off dragging. */
   onReorder?: (appIds: number[]) => void
+  /** Number each game by its place in the list's own order, e.g. Steam's best sellers. */
+  showRank?: boolean
   /** Show every game in the list's own order: no sales first, and no hiding free games. For search results. */
   keepOrder?: boolean
   /** Shown when there are no games. */
@@ -62,6 +64,7 @@ export function GameList({
   onViewModeChange,
   onRemove,
   onReorder,
+  showRank = false,
   keepOrder = false,
   empty,
 }: GameListProps) {
@@ -94,6 +97,8 @@ export function GameList({
   useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
   // Dragging only makes sense in custom order; with any other sort, the sort decides.
   const canDrag = onReorder !== undefined && sort.key === 'custom'
+  // The same number whatever the sort, so sorting by price still shows each game's place among the best sellers.
+  const rankOf = (appId: number) => (showRank ? list.appIds.indexOf(appId) + 1 || undefined : undefined)
 
   const lastUpdated = games
     .map((i) => i.fetchedAt)
@@ -188,6 +193,7 @@ export function GameList({
                       key={item.appId}
                       game={item}
                       canDrag={canDrag}
+                      rank={rankOf(item.appId)}
                       onRemove={onRemove && (() => onRemove(item.appId))}
                     />
                   ))}
@@ -202,6 +208,7 @@ export function GameList({
                     game={item}
                     featured={index === 0 && listed.length >= MIN_FOR_FEATURED && isOnSale(item)}
                     canDrag={canDrag}
+                    rank={rankOf(item.appId)}
                     onRemove={onRemove && (() => onRemove(item.appId))}
                   />
                 ))}

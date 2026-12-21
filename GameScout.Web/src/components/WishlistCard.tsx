@@ -21,6 +21,8 @@ interface WishlistCardProps {
   canDrag: boolean
   /** Leave out when games can't be removed, as in the top sales. */
   onRemove?: () => void
+  /** Place among Steam's best sellers, shown in the top-left corner. */
+  rank?: number
   /** The large card for the first deal in the list. */
   featured?: boolean
 }
@@ -30,7 +32,7 @@ function releaseLabel(game: GameDetails) {
   return game.isComingSoon ? `Coming ${game.releaseDate}` : `Released ${game.releaseDate}`
 }
 
-export function WishlistCard({ game, canDrag, onRemove, featured = false }: WishlistCardProps) {
+export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }: WishlistCardProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: game.appId,
   })
@@ -83,6 +85,7 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
             )}
           </a>
 
+          {rank !== undefined && !canDrag && <RankBadge rank={rank} />}
           {canDrag && (
             <button
               type="button"
@@ -149,5 +152,19 @@ export function WishlistCard({ game, canDrag, onRemove, featured = false }: Wish
         </div>
       </div>
     </li>
+  )
+}
+
+/** "#1", with the top three in gold. */
+function RankBadge({ rank }: { rank: number }) {
+  return (
+    <span
+      title={`#${rank} best seller on Steam`}
+      className={`absolute left-2 top-2 rounded-md bg-ink-950/80 px-2 py-0.5 font-loot text-sm font-bold tabular-nums backdrop-blur-sm ${
+        rank <= 3 ? 'text-gold-300' : 'text-ink-100'
+      }`}
+    >
+      <span className="sr-only">Best seller </span>#{rank}
+    </span>
   )
 }
