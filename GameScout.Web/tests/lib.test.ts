@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { nextPriceUpdate } from '../api/_lib/priceUpdate.js'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
-import { parseSteamId } from '../src/lib/steamId.ts'
+import { parseProfileName, parseSteamId } from '../src/lib/steamId.ts'
 import { sortByRarity } from '../src/lib/rarity.ts'
 import { addGame, addGuestGames, mergeWishlist, NO_CHANGES, removeGame, salesFirst } from '../src/lib/wishlist.ts'
 
@@ -100,4 +100,11 @@ test('rarity sort: best verdict first, then biggest discount, with full-price ga
   // Batches are sorted on their own, and one that's still loading stays as it is.
   const batches = [game('a', 'Wait', 80), game('b', 'BuyNow', 70), game('c', 'Wait', 60), game('d', 'Checking', 50)]
   assert.deepEqual(sortByRarity(batches, 'desc', 2).map((g) => g.name), ['b', 'a', 'c', 'd'])
+})
+
+test('profile names: the name or a /id/ link', () => {
+  assert.equal(parseProfileName(' gabelogannewell '), 'gabelogannewell')
+  assert.equal(parseProfileName('https://steamcommunity.com/id/gabelogannewell/'), 'gabelogannewell')
+  assert.equal(parseProfileName('steamcommunity.com/id/Some_Name-1'), 'Some_Name-1')
+  for (const bad of ['', 'a', 'has space', '../x', 'name?x=1', 'x'.repeat(33)]) assert.equal(parseProfileName(bad), null)
 })

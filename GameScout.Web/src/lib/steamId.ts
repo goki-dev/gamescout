@@ -15,6 +15,15 @@ export function parseSteamId(input: string): string | null {
   return null
 }
 
+/**
+ * Reads a custom profile name from what the user typed: the name itself, or a steamcommunity.com/id/ link.
+ * Only checks the form; the server asks Steam whether the profile exists.
+ */
+export function parseProfileName(input: string): string | null {
+  const name = input.trim().replace(/^(?:https?:\/\/)?(?:www\.)?steamcommunity\.com\/id\/([^/?#]+)\/?$/, '$1')
+  return /^[A-Za-z0-9_-]{2,32}$/.test(name) ? name : null
+}
+
 function isFriendCode(value: bigint) {
   return value > 0n && value <= MAX_FRIEND_CODE
 }

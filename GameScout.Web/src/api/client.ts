@@ -28,6 +28,7 @@ async function get<T>(path: string, params: Record<string, string>, signal?: Abo
 /** The functions in /api. */
 export const api = {
   getWishlist: (steamId: string) => get<SteamWishlistItem[]>('wishlist', { steamid: steamId }),
+  resolveProfileName: (name: string) => get<{ steamId: string }>('resolve', { name }),
   getProfile: (steamId: string) => get<SteamProfile>('profile', { steamid: steamId }),
   getTopSales: () => get<number[]>('topsales', {}),
   getGames: (appIds: number[]) => get<StoreGame[]>('games', { appids: appIds.join(',') }),
