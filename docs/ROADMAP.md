@@ -96,7 +96,7 @@ The star background from December 2026 is kept on the branch `parked/space-backg
 - [ ] Load it only when opened. `/api/history` already returns the data.
 - [ ] Include a text summary for screen readers
 
-### Phase 5: Side quests, beside the wishlist
+### Phase 5: Loot board, beside the wishlist
 
 Three extras: Free loot, what's coming to Game Pass, and suggestions. The wishlist stays the main focus, so none of them
 pushes it down the page or opens by itself.
@@ -105,7 +105,7 @@ pushes it down the page or opens by itself.
 
 - [x] Wide screens (about 1280 px and up): a narrow side panel to the right of the list that stays in view while
       scrolling. Each extra is a short section in it that can be collapsed, and the choice is remembered.
-- [x] Smaller screens and phones: one slim "Side quests" bar under the search box, closed by default, with a count such as
+- [x] Smaller screens and phones: one slim "Loot board" bar under the search box, closed by default, with a count such as
       "3 free · 2 coming to Game Pass". Opening it shows one extra at a time.
 - [x] Nothing loads for a closed section, so closing one also saves its requests. The bar's free-games count is the
       exception: it's one small request that Vercel shares between visitors for an hour.

@@ -18,8 +18,8 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
 
-Free loot shows games free to keep on Steam and Epic, and Epic's next ones. On wide screens it sits in the Side quests panels
-beside the list; on smaller ones, in a Side quests bar under the search box that stays closed until opened. Vercel shares the list between
+Free loot shows games free to keep on Steam and Epic, and Epic's next ones. On wide screens it sits in the Loot board panels
+beside the list; on smaller ones, in a Loot board bar under the search box that stays closed until opened. Vercel shares the list between
 visitors from the same country for up to an hour, so it costs Steam and Epic at most a few requests an hour, and ITAD none.
 
 Scout's picks suggests games from the tags most shared by your list's games, such as MMORPG. The browser picks the tags

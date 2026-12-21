@@ -15,10 +15,10 @@ interface DiscoverProps {
   wishlistGames: StoreGame[]
 }
 
-/** Side quests: extras beside the wishlist, the main quest. On wide screens, each in its own panel. Each can be collapsed, and loads nothing while closed. */
+/** The loot board: extras beside the wishlist. On wide screens, each in its own panel. Each can be collapsed, and loads nothing while closed. */
 export function DiscoverPanel({ wishlistIds, wishlistGames }: DiscoverProps) {
   return (
-    <aside aria-label="Side quests" className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto overscroll-contain">
+    <aside aria-label="Loot board" className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto overscroll-contain">
       <Section title="Free loot" icon={<GiftIcon className="size-4" style={{ color: FREE_GREEN }} />} storageKey="gamescout.freeLootOpen">
         <FreeLootList wishlistIds={wishlistIds} />
       </Section>
@@ -87,7 +87,7 @@ export function DiscoverBar({ wishlistIds, wishlistGames }: DiscoverProps) {
         className="flex w-full items-center gap-2 rounded-lg bg-linear-to-r from-gold-300/15 via-gold-300/5 to-white/5 px-3 py-2 text-sm shadow-[inset_0_0_0_1px_rgb(247_210_122/0.35)] transition-[background-color,box-shadow] hover:bg-gold-300/10 hover:shadow-[inset_0_0_0_1px_rgb(247_210_122/0.6)]"
       >
         <SparkleIcon className="size-4 text-gold-300" />
-        <span className="font-display font-bold text-gold-300">Side quests</span>
+        <span className="font-display font-bold text-gold-300">Loot board</span>
         {freeNow > 0 && (
           <span className="flex items-center gap-1 text-ink-200">
             <GiftIcon className="size-3.5" style={{ color: FREE_GREEN }} />
@@ -102,7 +102,7 @@ export function DiscoverBar({ wishlistIds, wishlistGames }: DiscoverProps) {
       </button>
       {isOpen && (
         <div id={contentId} className="mt-2">
-          <div role="tablist" aria-label="Side quests" className="mb-2 flex gap-1 border-b border-ink-800">
+          <div role="tablist" aria-label="Loot board" className="mb-2 flex gap-1 border-b border-ink-800">
             {(
               [
                 ['freeLoot', 'Free loot'],
