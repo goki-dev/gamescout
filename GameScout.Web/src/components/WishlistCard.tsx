@@ -9,6 +9,7 @@ import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
 import { InsightStats } from './InsightStats'
 import { PriceTag } from './PriceTag'
+import { GamePassTag } from './GamePassTag'
 import { ReviewScore } from './ReviewScore'
 import { SaleEnds } from './SaleEnds'
 import { SkeletonBar } from './Skeletons'
@@ -125,6 +126,7 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
               </a>
               {release && <p className={`text-xs ${game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}`}>{release}</p>}
               <ReviewScore reviews={game.reviews} className={featured ? 'text-sm' : 'text-xs'} />
+              <GamePassTag name={game.name} className="mt-1" />
             </div>
 
             {isChecking ? (

@@ -10,10 +10,12 @@ export const XBOX_GREEN = '#3fae3f'
 type ListName = 'coming' | 'leaving'
 const LIST_LABELS: Record<ListName, string> = { coming: 'Coming', leaving: 'Leaving soon' }
 
-/** Games coming to Xbox Game Pass and leaving it soon. Loads only when shown. */
+/** Game Pass lists, shared by the section and the tags on wishlist cards. The server checks every few hours. */
+export const useGamePass = () => useQuery({ queryKey: ['gamepass'], queryFn: api.getGamePass, staleTime: 60 * 60_000 })
+
+/** Games coming to Xbox Game Pass and leaving it soon. */
 export function GamePassList() {
-  // The server checks every few hours.
-  const { data, isPending, isError } = useQuery({ queryKey: ['gamepass'], queryFn: api.getGamePass, staleTime: 60 * 60_000 })
+  const { data, isPending, isError } = useGamePass()
   const [list, setList] = useState<ListName>('coming')
 
   if (isError) return <p className="px-1 text-sm text-ink-400">Couldn't load Game Pass. Try again later.</p>

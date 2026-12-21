@@ -7,6 +7,7 @@ import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
 import { GripIcon, XIcon } from './icons'
 import { PriceTag } from './PriceTag'
+import { GamePassTag } from './GamePassTag'
 import { ReviewScore } from './ReviewScore'
 import { SaleEnds } from './SaleEnds'
 import { VerdictBadge } from './VerdictBadge'
@@ -112,6 +113,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
               {game.name}
             </a>
             <BundleChip deal={game.bundleDeal} price={game.price} iconOnly />
+            <GamePassTag name={game.name} iconOnly />
           </div>
           <ReviewScore reviews={game.reviews} short />
         </div>

@@ -153,4 +153,6 @@ export interface GamePassChanges {
   market: string
   coming: GamePassGame[]
   leaving: GamePassGame[]
+  /** Every game in PC Game Pass, for matching wishlist games by name. */
+  catalog: Pick<GamePassGame, 'id' | 'name' | 'url'>[]
 }
