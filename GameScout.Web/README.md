@@ -9,10 +9,14 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/topsales` | Steam's best-selling games on sale |
 | `/api/games?appids=` | Names, images, review scores and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
 | `/api/history?id=` | One game's Steam price history from ITAD |
+| `/api/freegames` | Games free to keep on Steam and Epic, shared between visitors for up to an hour |
 | `/api/search?q=` | App ids of games on Steam that match, without DLC |
 
 The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
+
+Above the list, a row shows games free to keep on Steam and Epic, and Epic's next ones. Vercel shares the list between
+visitors from the same country for up to an hour, so it costs Steam and Epic at most a few requests an hour, and ITAD none.
 
 Vercel Web Analytics counts page views: the page address, referrer, country, browser and device, without cookies.
 The Steam ID is never in the page address, so it isn't recorded.
