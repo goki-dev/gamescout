@@ -53,11 +53,13 @@ interface WishlistRowProps {
   game: GameDetails
   /** False while the list is sorted by price or discount. */
   canDrag: boolean
+  /** Place among Steam's best sellers, shown where the drag handle would be. */
+  rank?: number
   /** Leave out when games can't be removed, as in the top sales. */
   onRemove?: () => void
 }
 
-export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
+export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: game.appId,
   })
@@ -82,6 +84,14 @@ export function WishlistRow({ game, canDrag, onRemove }: WishlistRowProps) {
         >
           <GripIcon />
         </button>
+      ) : rank !== undefined ? (
+        <span
+          title={`#${rank} best seller on Steam`}
+          className={`text-center font-loot text-xs font-bold tabular-nums ${rank <= 3 ? 'text-gold-300' : 'text-ink-400'}`}
+        >
+          <span className="sr-only">Best seller #</span>
+          {rank}
+        </span>
       ) : (
         <span />
       )}

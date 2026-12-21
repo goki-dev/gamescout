@@ -115,6 +115,7 @@ function TopSales({ viewMode, onViewModeChange }: ViewProps) {
       list={useTopSales()}
       sortKey="gamescout.topSalesSort"
       orderLabel="Best selling"
+      showRank
       viewMode={viewMode}
       onViewModeChange={onViewModeChange}
       empty={<p className="text-sm text-ink-400">Steam has no top sales right now. You can still search for a game above.</p>}
