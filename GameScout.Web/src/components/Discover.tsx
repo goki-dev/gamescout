@@ -1,16 +1,21 @@
 import { useId, useState, type ReactNode } from 'react'
 import { load, save } from '../lib/storage'
 import { countFreeNow, FreeLootList, useFreeGames } from './FreeLoot'
-import { ChevronDownIcon, GiftIcon } from './icons'
+import { GamePassList, XBOX_GREEN } from './GamePass'
+import { ChevronDownIcon, GamepadIcon, GiftIcon } from './icons'
 
-const FREE_LOOT_OPEN_KEY = 'gamescout.freeLootOpen'
+const FREE_GREEN = '#3fae7c'
+type Extra = 'freeLoot' | 'gamePass'
 
 /** Extras beside the wishlist on wide screens. Each section can be collapsed, and loads nothing while closed. */
 export function DiscoverPanel({ wishlistIds }: { wishlistIds: number[] }) {
   return (
-    <aside aria-label="Discover" className="panel sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border p-3">
-      <Section title="Free loot" icon={<GiftIcon className="size-4 text-[#3fae7c]" />} storageKey={FREE_LOOT_OPEN_KEY}>
+    <aside aria-label="Discover" className="panel sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto rounded-xl border p-3">
+      <Section title="Free loot" icon={<GiftIcon className="size-4" style={{ color: FREE_GREEN }} />} storageKey="gamescout.freeLootOpen">
         <FreeLootList wishlistIds={wishlistIds} />
+      </Section>
+      <Section title="Game Pass" icon={<GamepadIcon className="size-4" style={{ color: XBOX_GREEN }} />} storageKey="gamescout.gamePassOpen">
+        <GamePassList />
       </Section>
     </aside>
   )
@@ -49,10 +54,11 @@ function Section({ title, icon, storageKey, children }: { title: string; icon: R
   )
 }
 
-/** On smaller screens: one slim bar under the search box, closed until opened. */
+/** On smaller screens: one slim bar under the search box, closed until opened, showing one extra at a time. */
 export function DiscoverBar({ wishlistIds }: { wishlistIds: number[] }) {
   const contentId = useId()
   const [isOpen, setIsOpen] = useState(false)
+  const [extra, setExtra] = useState<Extra>('freeLoot')
   // One small request, shared between visitors for an hour, so the bar can say how many games are free.
   const { data: games } = useFreeGames(true)
   const freeNow = games ? countFreeNow(games) : 0
@@ -69,15 +75,38 @@ export function DiscoverBar({ wishlistIds }: { wishlistIds: number[] }) {
         <span className="font-display font-bold text-ink-100">Discover</span>
         {freeNow > 0 && (
           <span className="flex items-center gap-1 text-ink-400">
-            <GiftIcon className="size-3.5 text-[#3fae7c]" />
+            <GiftIcon className="size-3.5" style={{ color: FREE_GREEN }} />
             {freeNow} free
           </span>
         )}
+        <span className="flex items-center gap-1 text-ink-400">
+          <GamepadIcon className="size-3.5" style={{ color: XBOX_GREEN }} />
+          Game Pass
+        </span>
         <ChevronDownIcon className={`ml-auto size-4 text-ink-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       {isOpen && (
         <div id={contentId} className="mt-2">
-          <FreeLootList wishlistIds={wishlistIds} />
+          <div role="tablist" aria-label="Discover" className="mb-2 flex gap-1 border-b border-ink-800">
+            {(
+              [
+                ['freeLoot', 'Free loot'],
+                ['gamePass', 'Game Pass'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={extra === value}
+                onClick={() => setExtra(value)}
+                className={`-mb-px border-b-2 px-2.5 py-1.5 text-sm ${extra === value ? 'border-gold-300 text-ink-100' : 'border-transparent text-ink-400 hover:text-ink-200'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {extra === 'freeLoot' ? <FreeLootList wishlistIds={wishlistIds} /> : <GamePassList />}
         </div>
       )}
     </div>

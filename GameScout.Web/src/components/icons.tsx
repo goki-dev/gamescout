@@ -139,3 +139,9 @@ export const LogOutIcon = (p: IconProps) => (
     <path d="M9 20H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4M15 16l4-4-4-4M19 12H9" />
   </Icon>
 )
+
+export const GamepadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.98 3.59L2 15a3 3 0 0 0 5.2 2.04L9 15h6l1.8 2.04A3 3 0 0 0 22 15l-.7-6.41A4 4 0 0 0 17.32 5z" />
+  </Icon>
+)
