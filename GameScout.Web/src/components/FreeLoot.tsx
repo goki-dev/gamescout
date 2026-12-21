@@ -32,7 +32,7 @@ export function FreeLootList({ wishlistIds }: { wishlistIds: number[] }) {
   return (
     <div style={rarityStyle('Free')}>
       {stores.length > 1 && (
-        <div role="group" aria-label="Store" className="mb-1.5 flex gap-1">
+        <div role="group" aria-label="Store" className="mb-2 flex gap-1">
           {(['all', ...stores] as StoreFilter[]).map((option) => (
             <button
               key={option}
@@ -46,7 +46,7 @@ export function FreeLootList({ wishlistIds }: { wishlistIds: number[] }) {
           ))}
         </div>
       )}
-      <ul className="flex flex-col gap-0.5">
+      <ul className="flex flex-col gap-1">
         {isPending
           ? Array.from({ length: 3 }, (_, i) => <li key={i} aria-hidden="true" className="h-16 animate-pulse rounded-md bg-ink-800/60" />)
           : shown.map((game) => (
@@ -61,7 +61,7 @@ function FreeGameRow({ game, isOnWishlist }: { game: Giveaway; isOnWishlist: boo
   const isUpcoming = game.startsAt !== null
   return (
     <li className={isUpcoming ? 'opacity-60 hover:opacity-100' : undefined}>
-      <a href={game.url} target="_blank" rel="noreferrer" className="group flex items-center gap-3 rounded-md p-1 hover:bg-white/5">
+      <a href={game.url} target="_blank" rel="noreferrer" className="group flex items-center gap-3 rounded-lg p-1.5 hover:bg-white/5">
         {/* Large enough to recognise the game's art at a glance. */}
         {game.imageUrl ? (
           <img src={game.imageUrl} alt="" loading="lazy" className="aspect-[460/215] w-32 shrink-0 rounded object-cover" />
@@ -72,12 +72,12 @@ function FreeGameRow({ game, isOnWishlist }: { game: Giveaway; isOnWishlist: boo
         )}
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-sm font-medium leading-snug text-ink-100 group-hover:text-gold-300">{game.name}</span>
-          <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px] leading-tight">
+          <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-xs leading-tight">
             {!isUpcoming && <span className="font-bold text-(--rarity)">Free</span>}
             {!isUpcoming && game.regularPriceText && <span className="text-ink-500 line-through">{game.regularPriceText}</span>}
             <span className="text-ink-400">{STORES[game.store]}</span>
           </span>
-          {isOnWishlist && <span className="block text-[11px] font-medium leading-tight text-(--rarity)">On your wishlist</span>}
+          {isOnWishlist && <span className="mt-0.5 block text-xs font-medium leading-tight text-(--rarity)">On your wishlist</span>}
           <FreeWhen game={game} />
         </span>
       </a>
@@ -96,7 +96,7 @@ function FreeWhen({ game }: { game: Giveaway }) {
   return (
     <span
       title={`${game.startsAt ? 'Free from' : 'Free until'} ${countdown.exact}`}
-      className={`block text-[11px] leading-tight ${!game.startsAt && countdown.urgent ? 'font-medium text-amber-300' : 'text-ink-500'}`}
+      className={`mt-0.5 block text-xs leading-tight ${!game.startsAt && countdown.urgent ? 'font-medium text-amber-300' : 'text-ink-500'}`}
     >
       {text}
     </span>

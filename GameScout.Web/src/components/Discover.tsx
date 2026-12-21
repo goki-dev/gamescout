@@ -8,7 +8,7 @@ const FREE_LOOT_OPEN_KEY = 'gamescout.freeLootOpen'
 /** Extras beside the wishlist on wide screens. Each section can be collapsed, and loads nothing while closed. */
 export function DiscoverPanel({ wishlistIds }: { wishlistIds: number[] }) {
   return (
-    <aside aria-label="Discover" className="panel sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border p-3">
+    <aside aria-label="Discover" className="panel sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border p-4">
       <Section title="Free loot" icon={<GiftIcon className="size-4 text-[#3fae7c]" />} storageKey={FREE_LOOT_OPEN_KEY}>
         <FreeLootList wishlistIds={wishlistIds} />
       </Section>
@@ -33,7 +33,7 @@ function Section({ title, icon, storageKey, children }: { title: string; icon: R
           onClick={toggle}
           aria-expanded={isOpen}
           aria-controls={contentId}
-          className="flex w-full items-center gap-2 rounded-md px-1 py-1 font-display text-sm font-bold text-ink-100 hover:bg-white/5"
+          className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 font-display text-base font-bold text-ink-100 hover:bg-white/5"
         >
           {icon}
           {title}
@@ -41,7 +41,7 @@ function Section({ title, icon, storageKey, children }: { title: string; icon: R
         </button>
       </h2>
       {isOpen && (
-        <div id={contentId} className="mt-1.5">
+        <div id={contentId} className="mt-2">
           {children}
         </div>
       )}
