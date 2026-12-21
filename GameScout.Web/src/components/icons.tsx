@@ -145,3 +145,9 @@ export const GamepadIcon = (p: IconProps) => (
     <path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.98 3.59L2 15a3 3 0 0 0 5.2 2.04L9 15h6l1.8 2.04A3 3 0 0 0 22 15l-.7-6.41A4 4 0 0 0 17.32 5z" />
   </Icon>
 )
+
+export const SparkleIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+  </Icon>
+)

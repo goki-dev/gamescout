@@ -337,3 +337,15 @@ input[type='search']::-webkit-search-cancel-button {
     background-color: var(--color-ink-600);
   }
 }
+
+/* Tailwind gives buttons the arrow cursor; show the hand on everything clickable. Utilities like cursor-grab still win. */
+@layer base {
+  button:not(:disabled),
+  [role='button'],
+  [role='tab'],
+  [role='option'],
+  summary,
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+}

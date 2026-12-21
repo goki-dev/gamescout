@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { load, save } from '../lib/storage'
 import { countFreeNow, FreeLootList, useFreeGames } from './FreeLoot'
 import { GamePassList, XBOX_GREEN } from './GamePass'
-import { ChevronDownIcon, GamepadIcon, GiftIcon } from './icons'
+import { ChevronDownIcon, GamepadIcon, GiftIcon, SparkleIcon } from './icons'
 
 const FREE_GREEN = '#3fae7c'
 type Extra = 'freeLoot' | 'gamePass'
@@ -70,20 +70,22 @@ export function DiscoverBar({ wishlistIds }: { wishlistIds: number[] }) {
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-controls={contentId}
-        className="flex w-full items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm hover:bg-white/10"
+        // A gold outline and glow drawn inside the bar, so it stands out without changing size.
+        className="flex w-full items-center gap-2 rounded-lg bg-linear-to-r from-gold-300/15 via-gold-300/5 to-white/5 px-3 py-2 text-sm shadow-[inset_0_0_0_1px_rgb(247_210_122/0.35)] transition-[background-color,box-shadow] hover:bg-gold-300/10 hover:shadow-[inset_0_0_0_1px_rgb(247_210_122/0.6)]"
       >
-        <span className="font-display font-bold text-ink-100">Discover</span>
+        <SparkleIcon className="size-4 text-gold-300" />
+        <span className="font-display font-bold text-gold-300">Discover</span>
         {freeNow > 0 && (
-          <span className="flex items-center gap-1 text-ink-400">
+          <span className="flex items-center gap-1 text-ink-200">
             <GiftIcon className="size-3.5" style={{ color: FREE_GREEN }} />
             {freeNow} free
           </span>
         )}
-        <span className="flex items-center gap-1 text-ink-400">
+        <span className="flex items-center gap-1 text-ink-200">
           <GamepadIcon className="size-3.5" style={{ color: XBOX_GREEN }} />
           Game Pass
         </span>
-        <ChevronDownIcon className={`ml-auto size-4 text-ink-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDownIcon className={`ml-auto size-4 text-gold-300 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       {isOpen && (
         <div id={contentId} className="mt-2">
