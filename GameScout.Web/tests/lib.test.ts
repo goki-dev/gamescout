@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { nextPriceUpdate } from '../api/_lib/priceUpdate.js'
+import { formatCountdown } from '../src/lib/format.ts'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
 import { parseProfileName, parseSteamId } from '../src/lib/steamId.ts'
 import { sortByRarity } from '../src/lib/rarity.ts'
@@ -107,4 +108,12 @@ test('profile names: the name or a /id/ link', () => {
   assert.equal(parseProfileName('https://steamcommunity.com/id/gabelogannewell/'), 'gabelogannewell')
   assert.equal(parseProfileName('steamcommunity.com/id/Some_Name-1'), 'Some_Name-1')
   for (const bad of ['', 'a', 'has space', '../x', 'name?x=1', 'x'.repeat(33)]) assert.equal(parseProfileName(bad), null)
+})
+
+test('a countdown to a missing or past date is null instead of throwing', () => {
+  const now = Date.parse('2026-12-22T00:00:00Z')
+  assert.equal(formatCountdown('', now), null)
+  assert.equal(formatCountdown('not a date', now), null)
+  assert.equal(formatCountdown('2026-12-21T00:00:00Z', now), null)
+  assert.equal(formatCountdown('2026-12-22T09:00:00Z', now)?.text, 'in 9h')
 })

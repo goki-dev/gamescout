@@ -46,7 +46,8 @@ export interface Countdown {
 export function formatCountdown(iso: string, now = Date.now()): Countdown | null {
   const end = new Date(iso)
   const left = end.getTime() - now
-  if (left <= 0) return null
+  // Also false for a missing or invalid date, which would make the formatters throw.
+  if (!(left > 0)) return null
 
   const text =
     left < DAY
