@@ -72,12 +72,16 @@ Browser ── Steam ID ──> Vercel function ──> Steam   wishlist, profil
 - [x] Search shows matching games as cards
 - [ ] Bring back adding games from search. It was removed in December 2026; games added before then still show.
 - [x] Remove "Refresh prices". Prices update by themselves after Steam's daily change.
-- [ ] Accept custom profile names (`/id/name`) using Steam's `ResolveVanityURL`. Needs a free Steam Web API key.
+- [x] Accept custom profile names (`/id/name`). Steam's profile page gives the Steam ID, so no Steam key is needed.
 
 Steam has no official search by display name, so that isn't planned.
 
 - [x] Show artwork of the top Legendary drop on Steam behind the header
 - [x] Fade to five more top sellers on sale, with their titles
+- [x] Show Steam review ratings on cards
+- [x] Number the top sales by best-seller rank
+- [x] Show games free to keep on Steam and Epic (Free loot)
+- [x] Count page views with Vercel Web Analytics
 
 The star background from December 2026 is kept on the branch `parked/space-background`.
 
@@ -92,7 +96,48 @@ The star background from December 2026 is kept on the branch `parked/space-backg
 - [ ] Load it only when opened. `/api/history` already returns the data.
 - [ ] Include a text summary for screen readers
 
-### Phase 5: Steam login (optional)
+### Phase 5: Discover, beside the wishlist
+
+Three extras: Free loot, what's coming to Game Pass, and suggestions. The wishlist stays the main focus, so none of them
+pushes it down the page or opens by itself.
+
+**Where they go**
+
+- [ ] Wide screens (about 1280 px and up): a narrow side panel to the right of the list that stays in view while
+      scrolling. Each extra is a short section in it that can be collapsed, and the choice is remembered.
+- [ ] Smaller screens and phones: one slim "Discover" bar under the search box, closed by default, with a count such as
+      "3 free · 2 coming to Game Pass". Opening it shows one extra at a time.
+- [ ] Nothing loads for a closed section, so closing one also saves its requests.
+
+**Epic and Free loot: better placement**
+
+- [ ] Move Free loot from above the list into the side panel, as compact rows: small image, name, store and "Ends in 22h"
+- [ ] Keep upcoming and mystery games at the end of the section, dimmed
+- [ ] Watch GOG during one of its giveaways, and add it if its catalog lists the game
+
+**Xbox Game Pass**
+
+- [ ] `/api/gamepass`: Microsoft's "Coming to Game Pass" and "Leaving soon" lists, then Microsoft's store for names,
+      images and dates. No key. Shared between visitors for 6 hours.
+- [ ] They return nothing for the Philippines store, so use the US store and say so in the section
+- [ ] The dates are each game's release date, which isn't always the day it joins Game Pass. Label them "Out" rather
+      than "Joins".
+- [ ] A small "Coming to Game Pass" tag on wishlist cards, so a subscriber can wait instead of buying. Xbox and Steam
+      don't share game IDs, so match on the name and only when it's an exact match.
+- [ ] Decide: side panel only, or also a page of its own for the full catalog. Start with the panel.
+
+**Suggestions from the wishlist's tags**
+
+- [ ] Ask Steam for each wishlist game's tags in the request GameScout already makes, so it costs nothing extra
+- [ ] In the browser, find the 2 or 3 tags that appear most, e.g. "MMORPG in 5 of your games"
+- [ ] `/api/suggest?tag=`: Steam's top sellers and popular upcoming games for one tag. It's about a tag, not a person,
+      so Vercel can share it between visitors for a day. The wishlist never leaves the browser.
+- [ ] Show up to 6 per tag, leave out games already on the wishlist, and prefer Very Positive or better
+- [ ] No verdicts in suggestions, so they cost no ITAD requests
+
+**Order:** one pull request each, in this order: side panel and Free loot, then Game Pass, then suggestions.
+
+### Phase 6: Steam login (optional)
 
 Saves people from finding their Steam ID, but doesn't open private wishlists. Steam uses OpenID 2.0: a function must confirm each reply with Steam, accept only replies meant for this site, and use each one once.
 
