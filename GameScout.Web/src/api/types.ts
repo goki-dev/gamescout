@@ -80,7 +80,7 @@ export interface PriceInsights {
 /** A game that's free to keep for a while, on Steam or Epic. */
 export interface Giveaway {
   id: string
-  store: 'steam' | 'epic'
+  store: 'steam' | 'epic' | 'gog'
   /** Steam's app id; null for Epic. */
   appId: number | null
   name: string
