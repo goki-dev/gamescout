@@ -89,11 +89,16 @@ The star background from December 2026 is kept on the branch `parked/space-backg
 
 - [x] Retry by itself when ITAD limits requests, with a message while waiting
 - [x] Share price histories between visitors from the same country until Steam's next price change
+- [ ] Limit requests per IP with a Vercel firewall rule (set in the dashboard, not the code): about 150 requests a
+      minute to `/api/games` and `/api/history`. Hobby projects get one rate-limiting rule. Check it needs no card.
+- [ ] Let Vercel share `/api/games` answers between visitors from the same country, so a repeated request skips ITAD
 
 ### Phase 4: Price history chart
 
 - [ ] Step-line chart of a game's price, with the all-time and 6-month lows marked
-- [ ] Load it only when opened. `/api/history` already returns the data.
+- [ ] Load it only when opened. `/api/history` already returns the data, and the verdict already asked for it, so
+      Vercel's shared copy answers: no new ITAD request. Keep each history in memory during a visit so reopening a
+      chart asks nothing at all.
 - [ ] Include a text summary for screen readers
 
 ### Phase 5: Shelves above the wishlist
@@ -121,9 +126,9 @@ pushes it down the page or opens by itself.
 - [x] They return nothing for the Philippines store, so use the US store and say so in the section
 - [x] The dates are each game's release date, which isn't always the day it joins Game Pass. Label them "Out" rather
       than "Joins".
-- [ ] A small "Coming to Game Pass" tag on wishlist cards, so a subscriber can wait instead of buying. Xbox and Steam
+- [x] A small "On Game Pass", "Coming to Game Pass" or "Leaving Game Pass" tag on wishlist cards, so a subscriber can wait instead of buying. Xbox and Steam
       don't share game IDs, so match on the name and only when it's an exact match.
-- [ ] Decide: side panel only, or also a page of its own for the full catalog. Start with the panel.
+- [x] Decided: a shelf above the list, not a side panel or a page of its own
 
 **Scout's picks: suggestions from the wishlist's tags**
 
