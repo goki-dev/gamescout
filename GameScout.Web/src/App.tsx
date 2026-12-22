@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Backdrop } from './components/Backdrop'
 import { GameList } from './components/GameList'
 import { Hero } from './components/Hero'
@@ -21,6 +21,15 @@ export default function App() {
   const delayed = useDebouncedValue(typed.trim(), SEARCH_DELAY_MS)
   // Clearing the box brings the list back at once.
   const query = typed.trim().length >= MIN_QUERY_LENGTH && delayed.length >= MIN_QUERY_LENGTH ? delayed : null
+  const headerRef = useRef<HTMLElement>(null)
+
+  // A class instead of state, so scrolling doesn't re-render the page.
+  useEffect(() => {
+    const update = () => headerRef.current?.classList.toggle('is-scrolled', window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
 
   function changeSteamId(next: string | null) {
     if (next) moveGuestGames(next)
@@ -32,17 +41,20 @@ export default function App() {
     // Clipped, so stardust below the last card doesn't make the page longer.
     <div className="min-h-dvh overflow-clip">
       <Backdrop />
-      {/* Search sits in the header: on phones on a row of its own, on wider screens between the name and the profile. */}
-      <header className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-4 sm:gap-x-3 xl:max-w-7xl 2xl:max-w-[100rem]">
-        <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_1px_4px_rgb(0_0_0/0.7)] sm:size-11" />
-        <div className="mr-auto lg:mr-0">
-          <h1 className="site-title font-loot text-xl font-black leading-tight sm:text-[1.75rem]">GameScout</h1>
-          <p className="hidden text-sm text-ink-200 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] sm:block">Know when a Steam sale is actually worth it</p>
+      {/* Search sits in the header: on phones on a row of its own, on wider screens between the name and the profile.
+          The header stays at the top while scrolling, so search is always in reach; its glass only shows once scrolled. */}
+      <header className="sticky top-0 z-30 transition-colors [&.is-scrolled]:border-b [&.is-scrolled]:border-white/[0.07] [&.is-scrolled]:bg-ink-950/75 [&.is-scrolled]:backdrop-blur-lg" ref={headerRef}>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-3 sm:gap-x-3 lg:py-4 xl:max-w-7xl 2xl:max-w-[100rem]">
+          <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_1px_4px_rgb(0_0_0/0.7)] sm:size-11" />
+          <div className="mr-auto lg:mr-0">
+            <h1 className="site-title font-loot text-xl font-black leading-tight sm:text-[1.75rem]">GameScout</h1>
+            <p className="hidden text-sm text-ink-200 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] sm:block">Know when a Steam sale is actually worth it</p>
+          </div>
+          <div className="order-last w-full lg:order-none lg:mx-auto lg:w-auto lg:max-w-xl lg:flex-1">
+            <SearchBox value={typed} onChange={setTyped} />
+          </div>
+          <ProfileMenu steamId={steamId} onChange={changeSteamId} />
         </div>
-        <div className="order-last w-full lg:order-none lg:mx-auto lg:w-auto lg:max-w-xl lg:flex-1">
-          <SearchBox value={typed} onChange={setTyped} />
-        </div>
-        <ProfileMenu steamId={steamId} onChange={changeSteamId} />
       </header>
       <Hero />
 

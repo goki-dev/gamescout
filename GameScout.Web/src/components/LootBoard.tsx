@@ -23,7 +23,7 @@ interface LootBoardProps {
 }
 
 /**
- * Extras above the wishlist, as one row of tiles that scrolls sideways, like a console's home screen. One shelf shows
+ * The shelves above the wishlist: Free loot, Game Pass and Scout's picks. Extras above the wishlist, as one row of tiles that scrolls sideways, like a console's home screen. One shelf shows
  * at a time; hiding the board keeps it to one line. Open by default on wide screens, closed on phones.
  */
 export function LootBoard({ wishlistIds, wishlistGames }: LootBoardProps) {
@@ -58,12 +58,10 @@ export function LootBoard({ wishlistIds, wishlistGames }: LootBoardProps) {
   ]
 
   return (
-    <section aria-labelledby={`${shelfId}-title`}>
+    // No heading: the tabs say what each shelf holds.
+    <section aria-label="Free loot, Game Pass and picks">
       <div className="flex items-center gap-x-4 gap-y-2">
-        <h2 id={`${shelfId}-title`} className="shrink-0 font-loot text-lg font-bold text-gold-300 [text-shadow:0_1px_6px_rgb(0_0_0/0.8)]">
-          Loot board
-        </h2>
-        <div role="tablist" aria-label="Loot board" className="-my-1 flex min-w-0 gap-1.5 overflow-x-auto py-1">
+        <div role="tablist" aria-label="Shelves" className="-my-1 flex min-w-0 gap-1.5 overflow-x-auto py-1">
           {tabs.map((tab) => {
             const isActive = isOpen && shelf === tab.value
             return (

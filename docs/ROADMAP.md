@@ -96,14 +96,14 @@ The star background from December 2026 is kept on the branch `parked/space-backg
 - [ ] Load it only when opened. `/api/history` already returns the data.
 - [ ] Include a text summary for screen readers
 
-### Phase 5: Loot board, beside the wishlist
+### Phase 5: Shelves above the wishlist
 
 Three extras: Free loot, what's coming to Game Pass, and suggestions. The wishlist stays the main focus, so none of them
 pushes it down the page or opens by itself.
 
 **Where they go**
 
-- [x] ~~A side panel beside the list~~ Replaced by one Loot board shelf above the list: tabs for Free loot, Game Pass
+- [x] ~~A side panel beside the list~~ Replaced by one row of shelves above the list, with no heading: tabs for Free loot, Game Pass
       and Scout's picks, and a row of tiles that scrolls sideways. The wishlist keeps the full width.
 - [x] Search moves into the header, so nothing sits over the art
 - [x] The board can be hidden, and remembers it. Open by default on wide screens, closed on phones.
