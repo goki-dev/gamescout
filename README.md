@@ -1,6 +1,6 @@
 # GameScout
 
-Know when a Steam sale is actually worth it. Add your Steam ID or friend code, and GameScout shows your wishlist with current prices, all-time and 6-month lows, and a verdict for each game.
+Don't pay full price for your backlog. Add your Steam ID or friend code, and GameScout shows your wishlist with current prices, all-time and 6-month lows, and a verdict for each game.
 
 Your Steam **Game details** must be set to Public.
 

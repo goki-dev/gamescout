@@ -48,7 +48,7 @@ export default function App() {
           <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_1px_4px_rgb(0_0_0/0.7)] sm:size-11" />
           <div className="mr-auto lg:mr-0">
             <h1 className="site-title font-loot text-xl font-black leading-tight sm:text-[1.75rem]">GameScout</h1>
-            <p className="hidden text-sm text-ink-200 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] sm:block">Know when a Steam sale is actually worth it</p>
+            <p className="hidden text-sm text-ink-200 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] sm:block">Don't pay full price for your backlog</p>
           </div>
           <div className="order-last w-full lg:order-none lg:mx-auto lg:w-auto lg:max-w-xl lg:flex-1">
             <SearchBox value={typed} onChange={setTyped} />
