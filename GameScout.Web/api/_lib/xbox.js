@@ -63,6 +63,13 @@ function toGame(/** @type {any} */ product) {
     // Microsoft's image server resizes on request; the originals are up to 4K.
     imageUrl: typeof image?.Uri === 'string' ? `https:${image.Uri}?w=320&h=180&mode=crop` : null,
     url: `https://www.xbox.com/en-US/games/store/${slug}/${product.ProductId}`,
-    releaseDate: product.MarketProperties?.[0]?.OriginalReleaseDate ?? null,
+    releaseDate: realDate(product.MarketProperties?.[0]?.OriginalReleaseDate),
   }
+}
+
+/** Microsoft marks games without a release date as coming out on Dec 30, 9998. */
+function realDate(/** @type {unknown} */ value) {
+  if (typeof value !== 'string') return null
+  const year = new Date(value).getUTCFullYear()
+  return year >= 1970 && year < 9000 ? value : null
 }
