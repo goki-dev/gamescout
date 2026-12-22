@@ -7,6 +7,7 @@ import { GET as history } from '../api/history.js'
 import { GET as profile } from '../api/profile.js'
 import { GET as resolve } from '../api/resolve.js'
 import { GET as search } from '../api/search.js'
+import { GET as suggest } from '../api/suggest.js'
 import { GET as topSales } from '../api/topsales.js'
 import { GET as wishlist } from '../api/wishlist.js'
 
@@ -336,4 +337,43 @@ test('gamepass: coming and leaving lists with names, images and dates, shared fo
     { id: '9PCATALOG001', name: 'Hollow Knight', url: 'https://www.xbox.com/en-US/games/store/hollow-knight/9PCATALOG001' },
   ])
   assert.match(response.headers.get('Vercel-CDN-Cache-Control') ?? '', /max-age=\d+/)
+})
+
+test('suggest: well-reviewed best sellers and upcoming games for one tag, without adult games, shared', async () => {
+  const logo = (id: number) => ({ logo: `https://x.test/steam/apps/${id}/capsule.jpg` })
+  globalThis.fetch = (async (input: string) => {
+    const url = new URL(input)
+    calls.push({ url })
+    if (url.pathname === '/tagdata/populartags/english') return Response.json([{ tagid: 1754, name: 'MMORPG' }])
+    if (url.pathname === '/search/results/') {
+      return Response.json({ items: url.searchParams.get('filter') === 'topsellers' ? [logo(1), logo(2), logo(3), logo(4)] : [logo(5), logo(1)] })
+    }
+    const review = (score: number) => ({ summary_filtered: { review_count: 100, review_score: score, percent_positive: 90, review_score_label: 'Very Positive' } })
+    return Response.json({
+      response: {
+        store_items: [
+          { appid: 1, type: 0, name: 'Great MMO', reviews: review(8), best_purchase_option: { formatted_final_price: '₱500.00', discount_pct: 50 } },
+          { appid: 2, type: 0, name: 'Mixed MMO', reviews: review(5) },
+          { appid: 3, type: 0, name: 'Adult MMO', reviews: review(9), content_descriptorids: [3] },
+          { appid: 4, type: 4, name: 'Some DLC', reviews: review(9) },
+          { appid: 5, type: 0, name: 'Next MMO', release: { is_coming_soon: true, custom_release_date_message: 'Q2 2027' } },
+        ],
+      },
+    })
+  }) as typeof fetch
+
+  const response = await suggest(request('suggest?tag=1754'))
+  const body = await response.json()
+  assert.equal(body.tagName, 'MMORPG')
+  assert.deepEqual(
+    body.games.map((g: { name: string; isComingSoon: boolean }) => [g.name, g.isComingSoon]),
+    [['Great MMO', false], ['Next MMO', true]],
+  )
+  assert.deepEqual([body.games[0].priceText, body.games[0].discountPercent], ['₱500.00', 50])
+  assert.equal(body.games[1].releaseDate, 'Q2 2027')
+  assert.equal(calls.find((c) => c.url.pathname === '/search/results/')?.url.searchParams.get('tags'), '1754')
+  assert.match(response.headers.get('Vercel-CDN-Cache-Control') ?? '', /max-age=\d+/)
+
+  assert.equal((await suggest(request('suggest?tag=abc'))).status, 400)
+  assert.equal((await suggest(request('suggest?tag=12095'))).status, 400)
 })

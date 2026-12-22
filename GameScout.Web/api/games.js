@@ -28,6 +28,7 @@ export const GET = handler(async (query, request) => {
       reviews: null,
       saleEndsAt: null,
       bundleDeal: null,
+      tagIds: [],
     }
     const { itadId, price: listed, expiry } = prices.get(appId) ?? { itadId: null, price: null, expiry: null }
     // ITAD lists some free games at a regular price of 0. A paid game that's 100% off keeps its price.

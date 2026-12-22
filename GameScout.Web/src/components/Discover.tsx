@@ -1,22 +1,35 @@
 import { useId, useState, type ReactNode } from 'react'
+import type { StoreGame } from '../api/types'
 import { load, save } from '../lib/storage'
 import { countFreeNow, FreeLootList, useFreeGames } from './FreeLoot'
 import { GamePassList, XBOX_GREEN } from './GamePass'
-import { ChevronDownIcon, GamepadIcon, GiftIcon, SparkleIcon } from './icons'
+import { ChevronDownIcon, CompassIcon, GamepadIcon, GiftIcon, SparkleIcon } from './icons'
+import { SuggestionsList } from './Suggestions'
 
 const FREE_GREEN = '#3fae7c'
-type Extra = 'freeLoot' | 'gamePass'
+type Extra = 'freeLoot' | 'gamePass' | 'forYou'
 
-/** Extras beside the wishlist on wide screens, each in its own panel. Each can be collapsed, and loads nothing while closed. */
-export function DiscoverPanel({ wishlistIds }: { wishlistIds: number[] }) {
+interface DiscoverProps {
+  wishlistIds: number[]
+  /** The list's loaded games, whose tags pick the suggestions. Empty for top sales. */
+  wishlistGames: StoreGame[]
+}
+
+/** The loot board: extras beside the wishlist. On wide screens, each in its own panel. Each can be collapsed, and loads nothing while closed. */
+export function DiscoverPanel({ wishlistIds, wishlistGames }: DiscoverProps) {
   return (
-    <aside aria-label="Discover" className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto overscroll-contain">
+    <aside aria-label="Loot board" className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto overscroll-contain">
       <Section title="Free loot" icon={<GiftIcon className="size-4" style={{ color: FREE_GREEN }} />} storageKey="gamescout.freeLootOpen">
         <FreeLootList wishlistIds={wishlistIds} />
       </Section>
       <Section title="Game Pass" icon={<GamepadIcon className="size-4" style={{ color: XBOX_GREEN }} />} storageKey="gamescout.gamePassOpen">
         <GamePassList />
       </Section>
+      {wishlistGames.length > 0 && (
+        <Section title="Scout's picks" icon={<CompassIcon className="size-4 text-gold-300" />} storageKey="gamescout.scoutsPicksOpen">
+          <SuggestionsList games={wishlistGames} wishlistIds={wishlistIds} />
+        </Section>
+      )}
     </aside>
   )
 }
@@ -55,7 +68,7 @@ function Section({ title, icon, storageKey, children }: { title: string; icon: R
 }
 
 /** On smaller screens: one slim bar under the search box, closed until opened, showing one extra at a time. */
-export function DiscoverBar({ wishlistIds }: { wishlistIds: number[] }) {
+export function DiscoverBar({ wishlistIds, wishlistGames }: DiscoverProps) {
   const contentId = useId()
   const [isOpen, setIsOpen] = useState(false)
   const [extra, setExtra] = useState<Extra>('freeLoot')
@@ -74,7 +87,7 @@ export function DiscoverBar({ wishlistIds }: { wishlistIds: number[] }) {
         className="flex w-full items-center gap-2 rounded-lg bg-linear-to-r from-gold-300/15 via-gold-300/5 to-white/5 px-3 py-2 text-sm shadow-[inset_0_0_0_1px_rgb(247_210_122/0.35)] transition-[background-color,box-shadow] hover:bg-gold-300/10 hover:shadow-[inset_0_0_0_1px_rgb(247_210_122/0.6)]"
       >
         <SparkleIcon className="size-4 text-gold-300" />
-        <span className="font-display font-bold text-gold-300">Discover</span>
+        <span className="font-display font-bold text-gold-300">Loot board</span>
         {freeNow > 0 && (
           <span className="flex items-center gap-1 text-ink-200">
             <GiftIcon className="size-3.5" style={{ color: FREE_GREEN }} />
@@ -89,11 +102,12 @@ export function DiscoverBar({ wishlistIds }: { wishlistIds: number[] }) {
       </button>
       {isOpen && (
         <div id={contentId} className="mt-2">
-          <div role="tablist" aria-label="Discover" className="mb-2 flex gap-1 border-b border-ink-800">
+          <div role="tablist" aria-label="Loot board" className="mb-2 flex gap-1 border-b border-ink-800">
             {(
               [
                 ['freeLoot', 'Free loot'],
                 ['gamePass', 'Game Pass'],
+                ...(wishlistGames.length > 0 ? [['forYou', "Scout's picks"] as const] : []),
               ] as const
             ).map(([value, label]) => (
               <button
@@ -108,7 +122,9 @@ export function DiscoverBar({ wishlistIds }: { wishlistIds: number[] }) {
               </button>
             ))}
           </div>
-          {extra === 'freeLoot' ? <FreeLootList wishlistIds={wishlistIds} /> : <GamePassList />}
+          {extra === 'freeLoot' && <FreeLootList wishlistIds={wishlistIds} />}
+          {extra === 'gamePass' && <GamePassList />}
+          {extra === 'forYou' && <SuggestionsList games={wishlistGames} wishlistIds={wishlistIds} />}
         </div>
       )}
     </div>

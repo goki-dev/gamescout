@@ -10,6 +10,7 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/topsales` | Steam's best-selling games on sale |
 | `/api/games?appids=` | Names, images, review scores and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
 | `/api/history?id=` | One game's Steam price history from ITAD |
+| `/api/suggest` | Well-reviewed best sellers and upcoming games for one Steam tag, shared between visitors from the same country |
 | `/api/gamepass` | Games coming to Xbox Game Pass and leaving it soon, from the US store, shared between visitors for 6 hours |
 | `/api/freegames` | Games free to keep on Steam and Epic, shared between visitors for up to an hour |
 | `/api/search?q=` | App ids of games on Steam that match, without DLC |
@@ -17,9 +18,13 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
 
-Free loot shows games free to keep on Steam and Epic, and Epic's next ones. On wide screens it sits in a Discover panel
-beside the list; on smaller ones, in a Discover bar under the search box that stays closed until opened. Vercel shares the list between
+Free loot shows games free to keep on Steam and Epic, and Epic's next ones. On wide screens it sits in the Loot board panels
+beside the list; on smaller ones, in a Loot board bar under the search box that stays closed until opened. Vercel shares the list between
 visitors from the same country for up to an hour, so it costs Steam and Epic at most a few requests an hour, and ITAD none.
+
+Scout's picks suggests games from the tags most shared by your list's games, such as MMORPG. The browser picks the tags
+and asks `/api/suggest` about one tag at a time, so the wishlist never leaves the browser. Suggestions use Steam's
+prices and reviews and make no ITAD requests.
 
 Vercel Web Analytics counts page views: the page address, referrer, country, browser and device, without cookies.
 The Steam ID is never in the page address, so it isn't recorded.

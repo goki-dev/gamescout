@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { nextPriceUpdate } from '../api/_lib/priceUpdate.js'
 import { formatCountdown } from '../src/lib/format.ts'
 import { gamePassKey, gamePassMatch } from '../src/lib/gamePass.ts'
+import { commonTags } from '../src/lib/suggestions.ts'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
 import { parseProfileName, parseSteamId } from '../src/lib/steamId.ts'
 import { sortByRarity } from '../src/lib/rarity.ts'
@@ -155,4 +156,26 @@ test('Game Pass matches Steam names despite trademark signs, editions and spacin
   assert.equal(gamePassMatch(data, 'New Game™')?.status, 'coming')
   assert.equal(gamePassMatch(data, 'Old Game')?.status, 'leaving')
   assert.equal(gamePassMatch(data, '™'), null)
+})
+
+test('suggestions use the tags most shared by the wishlist, skipping broad ones', () => {
+  const MMORPG = 1754
+  const SOULS_LIKE = 29482
+  const OPEN_WORLD = 1695
+  const INDIE = 492
+  const games = [
+    { tagIds: [MMORPG, INDIE, OPEN_WORLD] },
+    { tagIds: [INDIE, MMORPG] },
+    { tagIds: [MMORPG, SOULS_LIKE, INDIE] },
+    { tagIds: [SOULS_LIKE, OPEN_WORLD] },
+    { tagIds: [999] },
+    {},
+  ]
+  assert.deepEqual(commonTags(games), [
+    { tagId: MMORPG, count: 3 },
+    // Tied on count: Souls-like ranks higher on its games than Open World does.
+    { tagId: SOULS_LIKE, count: 2 },
+    { tagId: OPEN_WORLD, count: 2 },
+  ])
+  assert.deepEqual(commonTags([{ tagIds: [MMORPG] }]), [])
 })
