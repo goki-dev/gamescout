@@ -118,8 +118,8 @@ export function GameList({
     // Without overflow-anchor: none, browsers scroll to keep the skeletons in view when new games are added above
     // them, and the whole list would load by itself.
     <section aria-labelledby={headingId} className="group/list flex flex-col gap-4 [overflow-anchor:none]">
-      {/* Under the search box, or a panel of its own when it isn't the first list. */}
-      <div className="panel flex flex-wrap items-end justify-between gap-3 rounded-b-xl border border-t-0 px-3 pb-3 pt-1 sm:px-4 sm:pb-4 group-not-first/list:rounded-t-xl group-not-first/list:border-t group-not-first/list:pt-3">
+      {/* A rule under the title and controls separates them from the games, with no box around them. */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.07] pb-3">
         <div>
           <h2 id={headingId} className="font-display text-xl font-bold text-ink-100">
             {title} {games.length > 0 && <span className="text-ink-500">({listed.length})</span>}
@@ -165,7 +165,7 @@ export function GameList({
       )}
 
       {list.isPending ? (
-        <ul className={viewMode === 'compact' ? 'divide-y divide-ink-800' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'}>
+        <ul className={viewMode === 'compact' ? 'divide-y divide-ink-800' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'}>
           <Skeletons count={Math.min(PAGE_SIZE, list.appIds.length || PAGE_SIZE)} compact={viewMode === 'compact'} />
         </ul>
       ) : error && games.length === 0 ? (
@@ -201,7 +201,7 @@ export function GameList({
                 </ul>
               </div>
             ) : (
-              <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {displayed.map((item, index) => (
                   <WishlistCard
                     key={item.appId}

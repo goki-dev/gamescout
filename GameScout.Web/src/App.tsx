@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Backdrop } from './components/Backdrop'
-import { DiscoverBar, DiscoverPanel } from './components/Discover'
 import { GameList } from './components/GameList'
 import { Hero } from './components/Hero'
+import { LootBoard } from './components/LootBoard'
 import { ProfileMenu } from './components/ProfileMenu'
 import { SearchBox } from './components/SearchBox'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
-import { useMediaQuery } from './hooks/useMediaQuery'
 import { moveGuestGames, useGameSearch, useTopSales, useWishlist } from './hooks/useGames'
 import { forgetProfile } from './hooks/useProfile'
 import { useSteamId } from './hooks/useSteamId'
@@ -15,11 +14,13 @@ import { useViewMode, type ViewMode } from './hooks/useViewMode'
 /** Long enough to finish a word: every search asks Steam and ITAD for data. */
 const SEARCH_DELAY_MS = 700
 const MIN_QUERY_LENGTH = 2
-/** Wide enough for the side panel next to the list (Tailwind's `xl`). */
-const WIDE_SCREEN = '(min-width: 80rem)'
 
 export default function App() {
   const [steamId, setSteamId] = useSteamId()
+  const [typed, setTyped] = useState('')
+  const delayed = useDebouncedValue(typed.trim(), SEARCH_DELAY_MS)
+  // Clearing the box brings the list back at once.
+  const query = typed.trim().length >= MIN_QUERY_LENGTH && delayed.length >= MIN_QUERY_LENGTH ? delayed : null
 
   function changeSteamId(next: string | null) {
     if (next) moveGuestGames(next)
@@ -31,42 +32,37 @@ export default function App() {
     // Clipped, so stardust below the last card doesn't make the page longer.
     <div className="min-h-dvh overflow-clip">
       <Backdrop />
-      <header className="mx-auto flex max-w-6xl xl:max-w-7xl 2xl:max-w-[100rem] items-center gap-2 px-4 py-4 sm:gap-3">
+      {/* Search sits in the header: on phones on a row of its own, on wider screens between the name and the profile. */}
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-4 sm:gap-x-3 xl:max-w-7xl 2xl:max-w-[100rem]">
         <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_1px_4px_rgb(0_0_0/0.7)] sm:size-11" />
-        <div className="mr-auto">
+        <div className="mr-auto lg:mr-0">
           <h1 className="site-title font-loot text-xl font-black leading-tight sm:text-[1.75rem]">GameScout</h1>
           <p className="hidden text-sm text-ink-200 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] sm:block">Know when a Steam sale is actually worth it</p>
+        </div>
+        <div className="order-last w-full lg:order-none lg:mx-auto lg:w-auto lg:max-w-xl lg:flex-1">
+          <SearchBox value={typed} onChange={setTyped} />
         </div>
         <ProfileMenu steamId={steamId} onChange={changeSteamId} />
       </header>
       <Hero />
 
       <main className="mx-auto max-w-6xl px-4 xl:max-w-7xl 2xl:max-w-[100rem] pb-12 pt-6">
-        <Home key={steamId} steamId={steamId} />
+        <Home key={steamId} steamId={steamId} query={query} />
       </main>
     </div>
   )
 }
 
-function Home({ steamId }: { steamId: string | null }) {
+function Home({ steamId, query }: { steamId: string | null; query: string | null }) {
   const wishlist = useWishlist(steamId)
   const [viewMode, setViewMode] = useViewMode()
   const { list } = wishlist
-  const [typed, setTyped] = useState('')
-  const delayed = useDebouncedValue(typed.trim(), SEARCH_DELAY_MS)
-  // Clearing the box brings the list back at once.
-  const query = typed.trim().length >= MIN_QUERY_LENGTH && delayed.length >= MIN_QUERY_LENGTH ? delayed : null
-  const isWide = useMediaQuery(WIDE_SCREEN)
 
   return (
-    // On wide screens, extras sit in a panel beside the list instead of above it.
-    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-6">
+    // The wishlist is the main thing, across the full width. Extras are one shelf above it that can be hidden.
+    <div className="flex flex-col gap-8">
+      {!query && <LootBoard wishlistIds={list.appIds} wishlistGames={list.games} />}
       <div className="min-w-0">
-        {/* The first list's title and controls join this panel from below. */}
-        <div className="panel rounded-t-xl border border-b-0 p-3 sm:px-4 sm:pt-4">
-          <SearchBox value={typed} onChange={setTyped} />
-          {!query && !isWide && <DiscoverBar wishlistIds={list.appIds} wishlistGames={list.games} />}
-        </div>
         {query && (
           <div>
             <SearchResults query={query} viewMode={viewMode} onViewModeChange={setViewMode} />
@@ -91,7 +87,6 @@ function Home({ steamId }: { steamId: string | null }) {
           {!steamId && <TopSales viewMode={viewMode} onViewModeChange={setViewMode} />}
         </div>
       </div>
-      {isWide && <DiscoverPanel wishlistIds={list.appIds} wishlistGames={list.games} />}
     </div>
   )
 }
