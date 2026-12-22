@@ -12,7 +12,7 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/history?id=` | One game's Steam price history from ITAD |
 | `/api/suggest` | Well-reviewed best sellers and upcoming games for one Steam tag, shared between visitors from the same country |
 | `/api/gamepass` | Games coming to Xbox Game Pass and leaving it soon, from the US store, shared between visitors for 6 hours |
-| `/api/freegames` | Games free to keep on Steam and Epic, shared between visitors for up to an hour |
+| `/api/freegames` | Games free to keep on Steam, Epic and GOG, shared between visitors for up to an hour |
 | `/api/search?q=` | App ids of games on Steam that match, without DLC |
 
 The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
