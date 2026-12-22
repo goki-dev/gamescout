@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2000" height="800">
-<defs><radialGradient id="a"><stop offset="0.35" stop-color="#9db8ff"/><stop offset="1" stop-color="#9db8ff" stop-opacity="0"/></radialGradient><radialGradient id="b"><stop offset="0.35" stop-color="#c3b0ff"/><stop offset="1" stop-color="#c3b0ff" stop-opacity="0"/></radialGradient><radialGradient id="c"><stop offset="0.35" stop-color="#dfe8ff"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/></radialGradient></defs>
-<circle cx="579.3" cy="400.3" r="2.9" fill="url(#b)" opacity="0.17"/>
-<circle cx="1473.5" cy="659.6" r="3.5" fill="url(#b)" opacity="0.25"/>
-<circle cx="1731.2" cy="360.2" r="2.8" fill="url(#b)" opacity="0.25"/>
-<circle cx="1058.4" cy="135.8" r="3.3" fill="url(#b)" opacity="0.25"/>
-<circle cx="1381.2" cy="573.9" r="3.2" fill="url(#b)" opacity="0.14"/>
-<circle cx="1160.9" cy="530.9" r="3.7" fill="url(#b)" opacity="0.16"/>
-<circle cx="1731.1" cy="218.5" r="3.3" fill="url(#a)" opacity="0.15"/>
-<circle cx="1247.1" cy="147.4" r="3.4" fill="url(#a)" opacity="0.21"/>
-<circle cx="943.4" cy="183.0" r="2.6" fill="url(#a)" opacity="0.24"/>
-<circle cx="1932.5" cy="386.3" r="2.7" fill="url(#c)" opacity="0.12"/>
-<circle cx="761.6" cy="488.5" r="3.2" fill="url(#c)" opacity="0.15"/>
-<circle cx="749.2" cy="281.8" r="3.6" fill="url(#b)" opacity="0.24"/>
-<circle cx="1375.9" cy="437.3" r="3.8" fill="url(#a)" opacity="0.2"/>
-<circle cx="592.2" cy="410.0" r="3.0" fill="url(#c)" opacity="0.16"/>
-<circle cx="261.3" cy="328.1" r="3.0" fill="url(#c)" opacity="0.21"/>
-<circle cx="287.2" cy="476.0" r="3.1" fill="url(#c)" opacity="0.19"/>
-<circle cx="268.8" cy="75.8" r="2.8" fill="url(#a)" opacity="0.17"/>
-<circle cx="1829.6" cy="431.2" r="3.0" fill="url(#b)" opacity="0.21"/>
+<defs><radialGradient id="a"><stop offset="0.35" stop-color="#9db8ff"/><stop offset="1" stop-color="#9db8ff" stop-opacity="0.00"/></radialGradient><radialGradient id="b"><stop offset="0.35" stop-color="#c3b0ff"/><stop offset="1" stop-color="#c3b0ff" stop-opacity="0.00"/></radialGradient><radialGradient id="c"><stop offset="0.35" stop-color="#dfe8ff"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0.00"/></radialGradient></defs>
+<circle cx="579.3" cy="400.3" r="2.9" fill="url(#b)" opacity="0.24"/>
+<circle cx="1473.5" cy="659.6" r="3.5" fill="url(#b)" opacity="0.35"/>
+<circle cx="1731.2" cy="360.2" r="2.8" fill="url(#b)" opacity="0.35"/>
+<circle cx="1058.4" cy="135.8" r="3.3" fill="url(#b)" opacity="0.35"/>
+<circle cx="1381.2" cy="573.9" r="3.2" fill="url(#b)" opacity="0.20"/>
+<circle cx="1160.9" cy="530.9" r="3.7" fill="url(#b)" opacity="0.22"/>
+<circle cx="1731.1" cy="218.5" r="3.3" fill="url(#a)" opacity="0.21"/>
+<circle cx="1247.1" cy="147.4" r="3.4" fill="url(#a)" opacity="0.29"/>
+<circle cx="943.4" cy="183.0" r="2.6" fill="url(#a)" opacity="0.34"/>
+<circle cx="1932.5" cy="386.3" r="2.7" fill="url(#c)" opacity="0.17"/>
+<circle cx="761.6" cy="488.5" r="3.2" fill="url(#c)" opacity="0.21"/>
+<circle cx="749.2" cy="281.8" r="3.6" fill="url(#b)" opacity="0.34"/>
+<circle cx="1375.9" cy="437.3" r="3.8" fill="url(#a)" opacity="0.28"/>
+<circle cx="592.2" cy="410.0" r="3.0" fill="url(#c)" opacity="0.22"/>
+<circle cx="261.3" cy="328.1" r="3.0" fill="url(#c)" opacity="0.29"/>
+<circle cx="287.2" cy="476.0" r="3.1" fill="url(#c)" opacity="0.27"/>
+<circle cx="268.8" cy="75.8" r="2.8" fill="url(#a)" opacity="0.24"/>
+<circle cx="1829.6" cy="431.2" r="3.0" fill="url(#b)" opacity="0.29"/>
 </svg>
