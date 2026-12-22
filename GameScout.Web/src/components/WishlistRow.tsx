@@ -8,6 +8,7 @@ import { BundleChip } from './BundleChip'
 import { GripIcon, XIcon } from './icons'
 import { PriceTag } from './PriceTag'
 import { GamePassTag } from './GamePassTag'
+import { PriceHistoryButton } from './PriceHistory'
 import { ReviewScore } from './ReviewScore'
 import { SaleEnds } from './SaleEnds'
 import { VerdictBadge } from './VerdictBadge'
@@ -114,6 +115,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
             </a>
             <BundleChip deal={game.bundleDeal} price={game.price} iconOnly />
             <GamePassTag name={game.name} iconOnly />
+            {!game.isFree && <PriceHistoryButton game={game} allTimeLow={insights.allTimeLow} low6Months={insights.low6Months} iconOnly />}
           </div>
           <ReviewScore reviews={game.reviews} short />
         </div>

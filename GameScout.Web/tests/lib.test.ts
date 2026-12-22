@@ -4,6 +4,7 @@ import { nextPriceUpdate } from '../api/_lib/priceUpdate.js'
 import { formatCountdown } from '../src/lib/format.ts'
 import { gamePassKey, gamePassMatch } from '../src/lib/gamePass.ts'
 import { commonTags } from '../src/lib/suggestions.ts'
+import { stepAt, stepPath, summarize, toSteps } from '../src/lib/priceChart.ts'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
 import { parseProfileName, parseSteamId } from '../src/lib/steamId.ts'
 import { sortByRarity } from '../src/lib/rarity.ts'
@@ -178,4 +179,21 @@ test('suggestions use the tags most shared by the wishlist, skipping broad ones'
     { tagId: OPEN_WORLD, count: 2 },
   ])
   assert.deepEqual(commonTags([{ tagIds: [MMORPG] }]), [])
+})
+
+test('price chart: steps without repeats, held until now, with a summary', () => {
+  const point = (at: string, priceCents: number) => ({ at, priceCents, currency: 'PHP', discountPercent: 0 })
+  const now = Date.parse('2026-12-23T00:00:00Z')
+  const steps = toSteps(
+    [point('2026-06-01T00:00:00Z', 50000), point('2025-01-01T00:00:00Z', 100000), point('2025-03-01T00:00:00Z', 100000), point('2025-06-01T00:00:00Z', 30000), point('2027-01-01T00:00:00Z', 1)],
+    now,
+  )
+  // Sorted, the repeated price and the future one left out, and the latest price held until now.
+  assert.deepEqual(steps.map((s) => s.cents), [100000, 30000, 50000, 50000])
+  assert.equal(steps.at(-1)!.t, now)
+  assert.equal(stepPath(steps.slice(0, 2), (t) => (t === steps[0].t ? 0 : 10), (c) => c / 1000), 'M0.0,100.0H10.0V30.0')
+  assert.equal(stepAt(steps, Date.parse('2025-07-01T00:00:00Z'))?.cents, 30000)
+  assert.equal(stepAt(steps, Date.parse('2024-01-01T00:00:00Z')), null)
+  assert.deepEqual(summarize(steps), { since: steps[0].t, changes: 2, lowest: steps[1], highest: 100000, current: 50000 })
+  assert.equal(summarize([]), null)
 })

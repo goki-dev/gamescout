@@ -2,7 +2,7 @@ import { keepPreviousData, queryOptions, useQueries, useQuery } from '@tanstack/
 import { useState } from 'react'
 import { nextPriceUpdate } from '../../api/_lib/priceUpdate.js'
 import { api } from '../api/client'
-import type { GameDetails, PriceInsights, Recommendation, StoreGame } from '../api/types'
+import type { GameDetails, PriceInsights, PricePoint, Recommendation, StoreGame } from '../api/types'
 import { calculateInsights } from '../lib/insights'
 import { limitConcurrency } from '../lib/limitConcurrency'
 import { cachedGames, cacheGames, cacheInsights } from '../lib/priceCache'
@@ -33,9 +33,23 @@ async function fetchGames(appIds: number[]): Promise<StoreGame[]> {
 
 // History is one request per game, so don't send a whole wishlist's worth at once.
 const getHistory = limitConcurrency(api.getHistory, 6)
+/** Histories asked for during this visit, kept in memory so the price chart reuses the verdict's download. */
+const histories = new Map<string, Promise<PricePoint[]>>()
+
+/** A game's price history: from memory if this visit already has it, otherwise from `/api/history`. */
+export function loadHistory(itadId: string): Promise<PricePoint[]> {
+  let history = histories.get(itadId)
+  if (!history) {
+    history = getHistory(itadId)
+    histories.set(itadId, history)
+    // A failed request isn't kept, so the next look tries again.
+    history.catch(() => histories.delete(itadId))
+  }
+  return history
+}
 
 async function fetchInsights(game: StoreGame): Promise<PriceInsights> {
-  const insights = calculateInsights(game, game.itadId && !game.isFree ? await getHistory(game.itadId) : [])
+  const insights = calculateInsights(game, game.itadId && !game.isFree ? await loadHistory(game.itadId) : [])
   cacheInsights(game, insights)
   return insights
 }

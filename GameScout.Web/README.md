@@ -23,6 +23,10 @@ list, a row of tiles that scrolls sideways, with Game Pass and Scout's picks on 
 it starts open on wide screens and closed on phones. Vercel shares the list between
 visitors from the same country for up to an hour, so it costs Steam and Epic at most a few requests an hour, and ITAD none.
 
+"Price history" on a card opens a chart of every Steam price change, with the all-time and 6-month lows marked. It
+reuses the history the verdict already loaded, kept in memory during the visit, or Vercel's shared copy, so it adds no
+ITAD requests.
+
 Scout's picks suggests games from the tags most shared by your list's games, such as MMORPG. The browser picks the tags
 and asks `/api/suggest` about one tag at a time, so the wishlist never leaves the browser. Suggestions use Steam's
 prices and reviews and make no ITAD requests.
