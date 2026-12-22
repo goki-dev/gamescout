@@ -95,11 +95,11 @@ The star background from December 2026 is kept on the branch `parked/space-backg
 
 ### Phase 4: Price history chart
 
-- [ ] Step-line chart of a game's price, with the all-time and 6-month lows marked
-- [ ] Load it only when opened. `/api/history` already returns the data, and the verdict already asked for it, so
+- [x] Step-line chart of a game's price, with the all-time and 6-month lows marked
+- [x] Load it only when opened. `/api/history` already returns the data, and the verdict already asked for it, so
       Vercel's shared copy answers: no new ITAD request. Keep each history in memory during a visit so reopening a
       chart asks nothing at all.
-- [ ] Include a text summary for screen readers
+- [x] Include a text summary for screen readers
 
 ### Phase 5: Shelves above the wishlist
 
