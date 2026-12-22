@@ -45,12 +45,24 @@ export function Backdrop() {
         const layer = particlesRef.current?.children[i] as HTMLElement | undefined
         if (layer) layer.style.transform = `translate3d(0, ${-((scrolled * speed) % tile)}px, 0)`
       })
+      // No dots over the header art: they start where it ends on the page, and fill the screen once it's scrolled past.
+      const particles = particlesRef.current
+      if (particles) {
+        const hero = document.querySelector<HTMLElement>('.hero')
+        const end = hero ? hero.offsetHeight - Math.max(0, window.scrollY) : 0
+        const mask = end > 0 ? `linear-gradient(to bottom, transparent ${end * 0.75}px, #000 ${end}px)` : 'none'
+        particles.style.maskImage = mask
+        particles.style.webkitMaskImage = mask
+      }
     }
     update()
+    // The art arrives after the page loads, so look for it again for a little while.
+    const retries = [500, 1500, 3000, 6000].map((delay) => setTimeout(update, delay))
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     reducedMotion.addEventListener('change', update)
     return () => {
+      retries.forEach(clearTimeout)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
       reducedMotion.removeEventListener('change', update)
