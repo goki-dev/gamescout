@@ -12,13 +12,13 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/history?id=` | One game's Steam price history from ITAD |
 | `/api/suggest` | Well-reviewed best sellers and upcoming games for one Steam tag, shared between visitors from the same country |
 | `/api/gamepass` | Games coming to Xbox Game Pass and leaving it soon, from the US store, shared between visitors for 6 hours |
-| `/api/freegames` | Games free to keep on Steam and Epic, shared between visitors for up to an hour |
+| `/api/freegames` | Games free to keep on Steam, Epic and GOG, shared between visitors for up to an hour |
 | `/api/search?q=` | App ids of games on Steam that match, without DLC |
 
 The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
 
-Free loot shows games free to keep on Steam and Epic, and Epic's next ones. It's one of three shelves above the
+Free loot shows games free to keep on Steam, Epic and GOG, and Epic's next ones. It's one of three shelves above the
 list, a row of tiles that scrolls sideways, with Game Pass and Scout's picks on the other shelves. The board can be hidden;
 it starts open on wide screens and closed on phones. Vercel shares the list between
 visitors from the same country for up to an hour, so it costs Steam and Epic at most a few requests an hour, and ITAD none.

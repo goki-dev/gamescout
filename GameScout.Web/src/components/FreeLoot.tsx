@@ -3,7 +3,7 @@ import { api } from '../api/client'
 import type { Giveaway } from '../api/types'
 import { formatCountdown } from '../lib/format'
 
-export const STORES = { steam: 'Steam', epic: 'Epic' } as const
+export const STORES = { steam: 'Steam', epic: 'Epic', gog: 'GOG' } as const
 
 /** Games free to keep on Steam and Epic. Asks only while `enabled`, so a closed section loads nothing. */
 export function useFreeGames(enabled: boolean) {

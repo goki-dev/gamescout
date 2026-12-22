@@ -117,7 +117,8 @@ pushes it down the page or opens by itself.
 
 - [x] Move Free loot from above the list into the side panel, as compact rows: small image, name, store and "Ends in 22h"
 - [x] Keep upcoming and mystery games at the end of the section, dimmed
-- [ ] Watch GOG during one of its giveaways, and add it if its catalog lists the game
+- [x] GOG giveaways: games 100% off in GOG's public catalog. No giveaway ran while this was built, so check the first
+      one shows up (GOG gives no end date).
 
 **Xbox Game Pass**
 

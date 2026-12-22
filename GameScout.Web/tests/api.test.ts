@@ -377,3 +377,38 @@ test('suggest: well-reviewed best sellers and upcoming games for one tag, withou
   assert.equal((await suggest(request('suggest?tag=abc'))).status, 400)
   assert.equal((await suggest(request('suggest?tag=12095'))).status, 400)
 })
+
+test('freegames: GOG games that are 100% off, without always-free or adult games', async () => {
+  const product = (id: string, title: string, final: string, base: string, tags: string[] = []) => ({
+    id,
+    title,
+    coverHorizontal: `https://img.test/${id}.png`,
+    storeLink: `https://www.gog.com/en/game/${id}`,
+    price: { final: `$${final}`, base: `$${base}`, finalMoney: { amount: final }, baseMoney: { amount: base } },
+    tags: tags.map((slug) => ({ slug })),
+  })
+  mockFetch({
+    '/search/results/': { items: [] },
+    '/v1/catalog': {
+      products: [product('1', 'Given away', '0.00', '14.99'), product('2', 'Always free', '0.00', '0.00'), product('3', 'Adult', '0.00', '9.99', ['nsfw'])],
+    },
+  })
+  const list = await (await freeGames(request('freegames'))).json()
+  assert.deepEqual(list, [
+    {
+      id: 'gog-1',
+      store: 'gog',
+      appId: null,
+      name: 'Given away',
+      imageUrl: 'https://img.test/1.png',
+      url: 'https://www.gog.com/en/game/1',
+      regularPriceText: '$14.99',
+      startsAt: null,
+      endsAt: null,
+      isMystery: false,
+      reviews: null,
+    },
+  ])
+  const gog = calls.find((c) => c.url.hostname === 'catalog.gog.com')!.url.searchParams
+  assert.deepEqual([gog.get('price'), gog.get('discounted'), gog.get('countryCode')], ['between:0,0', 'eq:true', 'PH'])
+})
