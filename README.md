@@ -17,8 +17,8 @@ Your Steam **Game details** must be set to Public.
 
 | Badge | Meaning |
 | --- | --- |
-| Legendary drop | A new record low, at least 50% off. |
-| Epic drop | Any other sale at the lowest price ever, such as a repeat of an earlier low. |
+| Legendary drop | A new record low, at any discount. |
+| Epic drop | A sale that ties the lowest price ever, without beating it. |
 | Vendor price | Full price, and it has never sold for less. No sale to wait for yet. |
 | Rare drop | Cheapest in 12 months, but it has been cheaper before. |
 | Save your gold | It has been cheaper in the last 12 months. |
