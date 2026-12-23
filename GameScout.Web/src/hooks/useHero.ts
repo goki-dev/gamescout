@@ -1,7 +1,6 @@
 import { type QueryClient, useQuery } from '@tanstack/react-query'
 import { nextPriceUpdate } from '../../api/_lib/priceUpdate.js'
 import type { StoreGame } from '../api/types'
-import { LEGENDARY_DISCOUNT } from '../lib/insights'
 import { load, save } from '../lib/storage'
 import { gamesQuery, insightsQuery, topSalesQuery } from './useGames'
 
@@ -38,8 +37,8 @@ function hasLogo(game: StoreGame): Promise<boolean> {
 /** The best-selling Legendary drop on Steam, whatever is on the user's wishlist. */
 async function findTopLegendary(client: QueryClient, games: StoreGame[]): Promise<StoreGame | null> {
   for (const game of games) {
-    // Smaller discounts can't be Legendary, so don't spend requests on them.
-    if ((game.price?.discountPercent ?? 0) < LEGENDARY_DISCOUNT || !(await hasLogo(game))) continue
+    // A game that isn't on sale can't be at a new record low, so don't spend requests on it.
+    if ((game.price?.discountPercent ?? 0) <= 0 || !(await hasLogo(game))) continue
     // One at a time, stopping at the first: each verdict can cost an ITAD request.
     const insights = await client.fetchQuery(insightsQuery(game))
     if (insights.recommendation.verdict === 'BuyNow') return game

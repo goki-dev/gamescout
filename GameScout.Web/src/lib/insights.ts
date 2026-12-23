@@ -6,9 +6,6 @@ const DAY = 86_400_000
 /** With less tracked history than this, GameScout won't make a buy/wait call. */
 const MINIMUM_HISTORY = 30 * DAY
 
-/** A record low needs at least this discount to be a Legendary drop. */
-export const LEGENDARY_DISCOUNT = 50
-
 interface CurrentPrice {
   isFree: boolean
   price: { currency: string; finalCents: number; discountPercent: number } | null
@@ -161,7 +158,8 @@ function recommend(
     // On a first sale, the previous best is just the full price, which says nothing.
     const previous = findLastSale(points) ? ` Previous best: ${money(previousLow)}.` : ''
     return {
-      verdict: discount >= LEGENDARY_DISCOUNT ? 'BuyNow' : 'EpicDeal',
+      // Any new record low is Legendary, whatever the discount. Ties with an earlier low stay Epic.
+      verdict: 'BuyNow',
       reason: `${discount}% off, a new record low.${previous}`,
     }
   }
