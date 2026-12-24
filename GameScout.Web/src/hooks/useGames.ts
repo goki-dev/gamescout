@@ -1,14 +1,13 @@
 import { keepPreviousData, queryOptions, useQueries, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { nextPriceUpdate } from '../../api/_lib/priceUpdate.js'
 import { api } from '../api/client'
-import type { GameDetails, PriceInsights, PricePoint, Recommendation, StoreGame } from '../api/types'
+import type { GameDetails, PriceInsights, Recommendation, StoreGame } from '../api/types'
 import { calculateInsights } from '../lib/insights'
-import { limitConcurrency } from '../lib/limitConcurrency'
 import { cachedGames, cacheGames, cacheInsights } from '../lib/priceCache'
 import { isWaitingOnLimit } from '../lib/retry'
-import { load, save } from '../lib/storage'
-import { addGuestGames, type LocalChanges, mergeWishlist, NO_CHANGES, removeGame } from '../lib/wishlist'
+import { loadHistory } from '../lib/historyMemory'
+import { mergeWishlist, removeGame } from '../lib/wishlist'
+import { useLocalChanges } from './useLocalChanges'
 
 /** Must not exceed MAX_GAMES in api/games.js. */
 const GAMES_PER_REQUEST = 50
@@ -29,23 +28,6 @@ async function fetchGames(appIds: number[]): Promise<StoreGame[]> {
 
   const byId = new Map(fetched.map((game) => [game.appId, game]))
   return appIds.flatMap((id) => byId.get(id) ?? cached[id]?.game ?? [])
-}
-
-// History is one request per game, so don't send a whole wishlist's worth at once.
-const getHistory = limitConcurrency(api.getHistory, 6)
-/** Histories asked for during this visit, kept in memory so the price chart reuses the verdict's download. */
-const histories = new Map<string, Promise<PricePoint[]>>()
-
-/** A game's price history: from memory if this visit already has it, otherwise from `/api/history`. */
-export function loadHistory(itadId: string): Promise<PricePoint[]> {
-  let history = histories.get(itadId)
-  if (!history) {
-    history = getHistory(itadId)
-    histories.set(itadId, history)
-    // A failed request isn't kept, so the next look tries again.
-    history.catch(() => histories.delete(itadId))
-  }
-  return history
 }
 
 async function fetchInsights(game: StoreGame): Promise<PriceInsights> {
@@ -97,27 +79,6 @@ function withoutInsights(recommendation: Recommendation): PriceInsights {
 }
 const CHECKING = withoutInsights({ verdict: 'Checking', reason: 'Checking the price history…' })
 const FAILED = withoutInsights({ verdict: 'Failed', reason: "Couldn't load the price history. Reload the page to try again." })
-
-const changesKey = (steamId: string | null) => `gamescout.wishlist.${steamId ?? 'guest'}`
-const loadChanges = (steamId: string | null): LocalChanges => ({ ...NO_CHANGES, ...(load(changesKey(steamId)) as LocalChanges | null) })
-
-/** Added, removed and reordered games, remembered in this browser per Steam ID, or for a visitor without one. */
-function useLocalChanges(steamId: string | null) {
-  const [changes, setChanges] = useState(() => loadChanges(steamId))
-  const update = (next: LocalChanges) => {
-    setChanges(next)
-    save(changesKey(steamId), next)
-  }
-  return [changes, update] as const
-}
-
-/** Moves the visitor's own list into the wishlist of the Steam ID they just entered. */
-export function moveGuestGames(steamId: string) {
-  const guest = loadChanges(null)
-  if (guest.added.length === 0) return
-  save(changesKey(steamId), addGuestGames(loadChanges(steamId), guest))
-  save(changesKey(null), null)
-}
 
 /**
  * Adds verdicts to games, filling in as they load. Only pass the games that need one: each costs an ITAD request,

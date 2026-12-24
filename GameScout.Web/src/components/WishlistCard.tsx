@@ -4,7 +4,7 @@ import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
 import { lastSaleText } from '../lib/lastSale'
 import { resetPointer, trackPointer } from '../lib/pointer'
-import { rarityStyle } from '../lib/verdicts'
+import { glows, rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
 import { InsightStats } from './InsightStats'
@@ -44,6 +44,7 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
   const lastSale = lastSaleText(game)
   const isChecking = insights.recommendation.verdict === 'Checking'
   const { verdict, reason } = insights.recommendation
+  const isGlowing = glows(verdict)
 
   return (
     <li
@@ -56,12 +57,12 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
         featured ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''
       }`}
     >
-      {verdict === 'BuyNow' && <Stardust />}
+      {isGlowing && <Stardust />}
       {/* The <li> stays put while this lifts, so the card doesn't slip out from under the pointer at its edge. */}
       <div className="loot-lift relative flex min-w-0 flex-1">
-        <div aria-hidden="true" className={`loot-breath ${verdict === 'BuyNow' ? 'loot-steady' : ''}`} />
+        <div aria-hidden="true" className={`loot-breath ${isGlowing ? 'loot-steady' : ''}`} />
         <div
-          className={`loot-card relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl ${verdict === 'BuyNow' ? 'loot-glow' : ''}`}
+          className={`loot-card relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl ${isGlowing ? 'loot-glow' : ''}`}
         >
           <a
             href={game.storeUrl}

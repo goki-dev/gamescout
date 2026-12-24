@@ -17,6 +17,13 @@ If any of these disagree with the code, trust the code, point out the difference
 - **The ITAD key** goes only in `GameScout.Web/.env.local` and Vercel's environment variables, as `ITAD_API_KEY`. Never log it, commit it, or give it a name starting with `VITE_`.
 - **Keep it free.** Ask before adding anything that needs a credit card.
 - **One step at a time.** Work on a branch, open a pull request, and ask before merging.
+- **Follow SOLID principles** in every change:
+  - One job per file or function. Split a file when it starts doing a second job, rather than adding to it.
+  - Add a store, verdict or shelf by adding code, not by editing a chain of `if`s. Verdict looks and behavior live in
+    `VERDICTS` in `src/lib/verdicts.ts`; Free loot stores are one file each in `api/_lib`, joined in `api/freegames.js`.
+  - Components and functions ask only for the fields they use.
+  - Go through the shared seams: `http.js` and `src/api/client.ts` for the network, `src/lib/storage.ts` for the
+    browser's storage.
 - Before each pull request, run `npm run lint`, `npm test` and `npm run build` in `GameScout.Web`. CI runs the same checks.
 
 ## Easy to get wrong

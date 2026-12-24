@@ -1,6 +1,6 @@
 import { countryOf, handler, HttpError } from './_lib/http.js'
 import { getPrices } from './_lib/itad.js'
-import { getStoreItems } from './_lib/steam.js'
+import { getStoreItems } from './_lib/steamStore.js'
 
 const MAX_GAMES = 50
 
