@@ -8,12 +8,16 @@ interface VerdictInfo {
   /** Like item rarity in an RPG: the best deals stand out, and everything else stays quiet. */
   color: string
   Icon: ComponentType<SVGProps<SVGSVGElement>> | null
+  /** A deal worth buying: its label is bright, and everything else stays quiet. */
+  isDeal?: true
+  /** The card glows and sheds stardust. Kept to one verdict, so it stays special. */
+  glows?: true
 }
 
 export const VERDICTS: Record<Verdict, VerdictInfo> = {
-  BuyNow: { label: 'Legendary drop', description: 'New record low, at any discount', color: '#f2b632', Icon: CrownIcon },
-  EpicDeal: { label: 'Epic drop', description: 'On sale at its lowest price ever', color: '#a35cf0', Icon: GemIcon },
-  GoodDeal: { label: 'Rare drop', description: 'Cheapest in the past 12 months', color: '#3f8cf0', Icon: StarIcon },
+  BuyNow: { label: 'Legendary drop', description: 'New record low, at any discount', color: '#f2b632', Icon: CrownIcon, isDeal: true, glows: true },
+  EpicDeal: { label: 'Epic drop', description: 'Ties its lowest price ever', color: '#a35cf0', Icon: GemIcon, isDeal: true },
+  GoodDeal: { label: 'Rare drop', description: 'Cheapest in the past 12 months', color: '#3f8cf0', Icon: StarIcon, isDeal: true },
   Wait: { label: 'Save your gold', description: "It's been cheaper recently", color: '#cf5f3c', Icon: CoinsIcon },
   Free: { label: 'Free loot', description: 'Free to play', color: '#3fae7c', Icon: GiftIcon },
   NeverDiscounted: {
@@ -33,7 +37,12 @@ export function rarityStyle(verdict: Verdict) {
   return { '--rarity': VERDICTS[verdict].color } as CSSProperties
 }
 
-/** Deals worth buying get a bright label. Only Legendary drops glow, to keep them special. */
+/** Deals worth buying get a bright label. New verdicts set this in VERDICTS, not here. */
 export function isGoodDeal(verdict: Verdict) {
-  return verdict === 'BuyNow' || verdict === 'EpicDeal' || verdict === 'GoodDeal'
+  return VERDICTS[verdict].isDeal === true
+}
+
+/** Whether the card glows and sheds stardust. New verdicts set this in VERDICTS, not here. */
+export function glows(verdict: Verdict) {
+  return VERDICTS[verdict].glows === true
 }

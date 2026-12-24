@@ -1,5 +1,5 @@
 import { countryOf, handler, HttpError } from './_lib/http.js'
-import { getTagNames, getTagSuggestions } from './_lib/steam.js'
+import { getTagNames, getTagSuggestions } from './_lib/steamTags.js'
 
 /** Tags whose games aren't suggested: Sexual Content, Nudity and Hentai. */
 const BLOCKED_TAGS = new Set([12095, 6650, 9130])

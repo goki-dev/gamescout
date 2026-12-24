@@ -1,7 +1,7 @@
 import { getEpicGiveaways } from './_lib/epic.js'
 import { getGogGiveaways } from './_lib/gog.js'
 import { countryOf, handler } from './_lib/http.js'
-import { getSteamGiveaways } from './_lib/steam.js'
+import { getSteamGiveaways } from './_lib/steamGiveaways.js'
 
 /** Epic changes its games at 11 AM Eastern, Steam and GOG whenever a giveaway starts, so check hourly. */
 const SHARED_SECONDS = 60 * 60

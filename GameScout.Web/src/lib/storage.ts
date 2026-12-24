@@ -15,3 +15,12 @@ export function save(key: string, value: unknown) {
     // The app still works; the value just won't be there next time.
   }
 }
+
+/** The saved text as is, for values saved before everything was saved as JSON. */
+export function loadText(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useId, useRef, useState, type PointerEvent } from 'react'
 import type { PriceLow, StoreGame } from '../api/types'
-import { loadHistory } from '../hooks/useGames'
+import { loadHistory } from '../lib/historyMemory'
 import { formatDate, formatMoney } from '../lib/format'
 import { stepAt, stepPath, summarize, toSteps, type Step } from '../lib/priceChart'
 import { ChartIcon, XIcon } from './icons'

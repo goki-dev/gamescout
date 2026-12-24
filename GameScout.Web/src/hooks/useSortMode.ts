@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { StoreGame } from '../api/types'
+import { load, save } from '../lib/storage'
 
 export type SortKey = 'custom' | 'rarity' | 'price' | 'discount'
 export type SortDirection = 'asc' | 'desc'
@@ -18,29 +19,22 @@ export const DEFAULT_DIRECTION: Record<SortKey, SortDirection> = {
 
 const DEFAULT_SORT: SortMode = { key: 'custom', direction: 'asc' }
 
-function load(storageKey: string): SortMode {
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
-    if (Object.hasOwn(DEFAULT_DIRECTION, stored?.key) && ['asc', 'desc'].includes(stored?.direction)) {
-      return stored as SortMode
-    }
-  } catch {
-    // Missing or corrupt; use the default.
+function loadSort(storageKey: string): SortMode {
+  const stored = load(storageKey) as Partial<SortMode> | null
+  // Saved by an older version, or edited by hand: fall back to the default.
+  if (stored?.key && Object.hasOwn(DEFAULT_DIRECTION, stored.key) && (stored.direction === 'asc' || stored.direction === 'desc')) {
+    return stored as SortMode
   }
   return DEFAULT_SORT
 }
 
 /** A list's sort order, remembered in this browser under `storageKey`. */
 export function useSortMode(storageKey: string) {
-  const [sort, setSortState] = useState<SortMode>(() => load(storageKey))
+  const [sort, setSortState] = useState<SortMode>(() => loadSort(storageKey))
 
   const setSort = (next: SortMode) => {
     setSortState(next)
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
-    } catch {
-      // Storage unavailable (private mode); the choice just won't persist.
-    }
+    save(storageKey, next)
   }
 
   return [sort, setSort] as const
