@@ -114,14 +114,15 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
           <VerdictBanner verdict={verdict} large={featured} />
 
           <div className={`flex flex-1 flex-col ${featured ? 'gap-4 p-5 lg:flex-none' : 'gap-3 p-4'}`}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 flex-col gap-1">
+            {/* The price moves under the title when the card is too narrow for both. */}
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+              <div className="flex min-w-[min(100%,11rem)] flex-1 flex-col gap-1">
                 <a
                   href={game.storeUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className={`font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
-                    featured ? 'text-2xl lg:text-3xl' : 'line-clamp-2 text-xl'
+                  className={`break-words font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
+                    featured ? 'text-2xl lg:text-3xl' : 'text-xl'
                   }`}
                 >
                   {game.name}
@@ -130,7 +131,7 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
                 <ReviewScore reviews={game.reviews} className={featured ? 'text-sm' : 'text-xs'} />
                 <GamePassTag name={game.name} className="mt-1" />
               </div>
-              <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+              <div className="ml-auto flex shrink-0 flex-col items-end gap-1 text-right">
                 <PriceStack price={game.price} isFree={game.isFree} large={featured} />
                 {standing && <span className="text-xs font-medium text-sky-300">{standing}</span>}
                 <SaleEnds endsAt={game.saleEndsAt} />

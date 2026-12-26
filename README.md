@@ -1,6 +1,6 @@
 # GameScout
 
-Don't pay full price for your backlog. Add your Steam ID or friend code, and GameScout shows your wishlist with current prices, the all-time low, the last sale, and a verdict for each game.
+Don't pay full price for your backlog. Add your Steam ID or friend code, and GameScout shows your wishlist with current prices, the biggest discount ever, the last sale, and a verdict for each game.
 
 Your Steam **Game details** must be set to Public.
 

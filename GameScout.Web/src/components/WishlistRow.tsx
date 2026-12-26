@@ -16,7 +16,7 @@ import { VerdictBadge } from './VerdictBadge'
 
 /**
  * Column layout shared by the header and every row so they line up on wide screens:
- * handle · thumbnail · title · price · all-time low · verdict · remove.
+ * handle · thumbnail · title · price · best ever · verdict · remove.
  * Below lg, rows collapse to handle · thumbnail · details · remove.
  */
 export const COMPACT_GRID =
@@ -29,7 +29,7 @@ export function CompactHeader() {
       <span />
       <span>Game</span>
       <span>Price</span>
-      <span className="text-right">All-time low</span>
+      <span className="text-right">Best ever</span>
       <span>Verdict</span>
       <span />
     </div>
@@ -40,11 +40,11 @@ function lowText(low: PriceLow | null) {
   return low ? `-${low.discountPercent}%` : '—'
 }
 
-function AllTimeLowCell({ low, currency }: { low: PriceLow | null; currency: string | null }) {
+function BestEverCell({ low, currency }: { low: PriceLow | null; currency: string | null }) {
   return (
     <span
       className="hidden text-right text-sm tabular-nums text-ink-300 lg:flex lg:flex-col"
-      title={low && currency ? `All-time low: ${formatMoney(low.priceCents, currency)}` : undefined}
+      title={low && currency ? `Best ever: ${formatMoney(low.priceCents, currency)}` : undefined}
     >
       {lowText(low)}
       {low && <span className="text-xs text-ink-500">{formatDate(low.seenAt)}</span>}
@@ -134,10 +134,10 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
         </div>
 
         <p className="text-xs tabular-nums text-ink-500 lg:hidden">
-          All-time low: {lowText(insights.allTimeLow)}{insights.allTimeLow && ` (${formatDate(insights.allTimeLow.seenAt)})`}
+          Best ever: {lowText(insights.allTimeLow)}{insights.allTimeLow && ` (${formatDate(insights.allTimeLow.seenAt)})`}
         </p>
 
-        <AllTimeLowCell low={insights.allTimeLow} currency={currency} />
+        <BestEverCell low={insights.allTimeLow} currency={currency} />
 
         <span className="hidden lg:block">
           <VerdictBadge verdict={insights.recommendation.verdict} reason={insights.recommendation.reason} note={lastSale} />
