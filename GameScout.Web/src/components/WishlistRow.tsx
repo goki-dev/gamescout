@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails, PriceLow } from '../api/types'
 import { formatDate, formatMoney } from '../lib/format'
 import { lastSaleText } from '../lib/lastSale'
+import { saleStanding } from '../lib/saleStanding'
 import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
 import { GripIcon, XIcon } from './icons'
@@ -15,11 +16,11 @@ import { VerdictBadge } from './VerdictBadge'
 
 /**
  * Column layout shared by the header and every row so they line up on wide screens:
- * handle · thumbnail · title · price · best ever · best in 6 months · verdict · remove.
+ * handle · thumbnail · title · price · best ever · this sale · verdict · remove.
  * Below lg, rows collapse to handle · thumbnail · details · remove.
  */
 export const COMPACT_GRID =
-  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_4.75rem_4.75rem_9.75rem_1.5rem]'
+  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_5.5rem_7.25rem_9.75rem_1.5rem]'
 
 export function CompactHeader() {
   return (
@@ -29,7 +30,7 @@ export function CompactHeader() {
       <span>Game</span>
       <span>Price</span>
       <span className="text-right">Best ever</span>
-      <span className="text-right">6-mo best</span>
+      <span className="text-right">This sale</span>
       <span>Verdict</span>
       <span />
     </div>
@@ -40,13 +41,14 @@ function lowText(low: PriceLow | null) {
   return low ? `-${low.discountPercent}%` : '—'
 }
 
-function LowCell({ label, low, currency }: { label: string; low: PriceLow | null; currency: string | null }) {
+function BestEverCell({ low, currency }: { low: PriceLow | null; currency: string | null }) {
   return (
     <span
-      className="hidden text-right text-sm tabular-nums text-ink-300 lg:block"
-      title={low && currency ? `${label}: ${formatMoney(low.priceCents, currency)} on ${formatDate(low.seenAt)}` : `No ${label.toLowerCase()} data`}
+      className="hidden text-right text-sm tabular-nums text-ink-300 lg:flex lg:flex-col"
+      title={low && currency ? `Best ever: ${formatMoney(low.priceCents, currency)}` : undefined}
     >
       {lowText(low)}
+      {low && <span className="text-xs text-ink-500">{formatDate(low.seenAt)}</span>}
     </span>
   )
 }
@@ -68,6 +70,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
   const { insights } = game
   const { currency } = insights
   const lastSale = lastSaleText(game)
+  const standing = saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: insights.biggerDiscountEndedAt })
 
   return (
     <li
@@ -115,7 +118,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
             </a>
             <BundleChip deal={game.bundleDeal} price={game.price} iconOnly />
             <GamePassTag name={game.name} iconOnly />
-            {!game.isFree && <PriceHistoryButton game={game} allTimeLow={insights.allTimeLow} low6Months={insights.low6Months} iconOnly />}
+            {!game.isFree && <PriceHistoryButton game={game} allTimeLow={insights.allTimeLow} />}
           </div>
           <ReviewScore reviews={game.reviews} short />
         </div>
@@ -131,11 +134,11 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
         </div>
 
         <p className="text-xs tabular-nums text-ink-500 lg:hidden">
-          Best: {lowText(insights.allTimeLow)} ever · {lowText(insights.low6Months)} in 6 months
+          Best ever: {lowText(insights.allTimeLow)}{insights.allTimeLow && ` (${formatDate(insights.allTimeLow.seenAt)})`}{standing && ` · This sale: ${standing}`}
         </p>
 
-        <LowCell label="Best ever" low={insights.allTimeLow} currency={currency} />
-        <LowCell label="Best in 6 months" low={insights.low6Months} currency={currency} />
+        <BestEverCell low={insights.allTimeLow} currency={currency} />
+        <span className="hidden text-right text-sm text-ink-300 lg:block">{standing ?? '—'}</span>
 
         <span className="hidden lg:block">
           <VerdictBadge verdict={insights.recommendation.verdict} reason={insights.recommendation.reason} note={lastSale} />

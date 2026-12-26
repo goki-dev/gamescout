@@ -32,7 +32,6 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
   // show up at a different price.
   const allTimeLow = bestDealSince(points)
   const low12Months = bestDealSince(points, monthsBefore(now, 12))
-  const low6Months = bestDealSince(points, monthsBefore(now, 6))
   // Giveaways still count as tracked history.
   const historyStartsAt = (tracked[0] ?? points[0])?.at ?? null
   const hasLimitedHistory = historyStartsAt === null || now.getTime() - Date.parse(historyStartsAt) < MINIMUM_HISTORY
@@ -41,7 +40,7 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
     currency: price?.currency ?? points[0]?.currency ?? null,
     allTimeLow,
     low12Months,
-    low6Months,
+    biggerDiscountEndedAt: price && price.discountPercent > 0 ? biggerDiscountEndedAt(points) : null,
     lastSale: findLastSale(points),
     historyStartsAt,
     hasLimitedHistory,
@@ -86,6 +85,17 @@ export function bestDealSince(sortedPoints: PricePoint[], since?: Date): PriceLo
   }
   if (carriedIn) consider(carriedIn, start)
   return best
+}
+
+/**
+ * When a bigger discount than the current one was last in effect: the time the next price change replaced it.
+ * Null when the current discount is the biggest ever.
+ */
+export function biggerDiscountEndedAt(sortedPoints: PricePoint[]): string | null {
+  const current = sortedPoints.at(-1)
+  if (!current) return null
+  const last = sortedPoints.findLastIndex((p) => p.discountPercent > current.discountPercent)
+  return last === -1 ? null : sortedPoints[last + 1].at
 }
 
 /** The latest sale that has ended, at its biggest discount. Changes without a full-price gap count as one sale. */
