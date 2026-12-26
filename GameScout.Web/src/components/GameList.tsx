@@ -10,6 +10,8 @@ import {
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { type ReactNode, useCallback, useId, useRef, useState } from 'react'
 import { type GameListState, useInsights } from '../hooks/useGames'
+import { useReorderAnimation } from '../hooks/useReorderAnimation'
+import { useSettledOrder } from '../hooks/useSettledOrder'
 import { useLoadOnPause } from '../hooks/useLoadOnPause'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
 import type { ViewMode } from '../hooks/useViewMode'
@@ -26,6 +28,8 @@ import { CompactHeader, WishlistRow } from './WishlistRow'
 
 /** Games shown at first, and added each time the user reaches the end of the list. */
 const PAGE_SIZE = 10
+/** How long the rarity order waits for verdicts to stop arriving before cards move. */
+const SETTLE_MS = 600
 
 /** The large first card needs neighbors to fill the space beside it. */
 const MIN_FOR_FEATURED = 3
@@ -89,14 +93,18 @@ export function GameList({
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
   const listed = keepOrder ? sorted : showFree ? [...free, ...paid] : paid
   const insights = useInsights(listed.slice(0, shownCount))
-  // Only sorts what's loaded: checking the whole list would cost an ITAD request per game.
-  const displayed = sort.key === 'rarity' ? sortByRarity(insights.games, sort.direction, PAGE_SIZE) : insights.games
+  // Sorts only what's loaded, using verdicts already in memory: checking the whole list would cost an ITAD request
+  // per game. New verdicts are sorted in with the rest once they stop arriving, so cards move once, not per verdict.
+  const isRarity = sort.key === 'rarity'
+  const displayed = useSettledOrder(isRarity ? sortByRarity(insights.games, sort.direction) : insights.games, SETTLE_MS, isRarity)
   const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
   const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
   const listRef = useRef<HTMLUListElement>(null)
-  useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
   // Dragging only makes sense in custom order; with any other sort, the sort decides.
   const canDrag = onReorder !== undefined && sort.key === 'custom'
+  useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
+  // Cards slide to their new places when the sort moves them, instead of jumping.
+  useReorderAnimation(listRef, displayed.map((game) => game.appId).join(','), !canDrag)
   // The same number whatever the sort, so sorting by price still shows each game's place among the best sellers.
   const rankOf = (appId: number) => (showRank ? list.appIds.indexOf(appId) + 1 || undefined : undefined)
 
@@ -187,7 +195,7 @@ export function GameList({
             {viewMode === 'compact' ? (
               <div className="overflow-hidden rounded-xl border border-ink-800">
                 <CompactHeader />
-                <ul ref={listRef} className="divide-y divide-ink-800">
+                <ul ref={listRef} className="relative divide-y divide-ink-800">
                   {displayed.map((item) => (
                     <WishlistRow
                       key={item.appId}
@@ -201,7 +209,7 @@ export function GameList({
                 </ul>
               </div>
             ) : (
-              <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <ul ref={listRef} className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {displayed.map((item, index) => (
                   <WishlistCard
                     key={item.appId}

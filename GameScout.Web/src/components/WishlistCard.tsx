@@ -48,6 +48,7 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
   return (
     <li
       ref={setNodeRef}
+      data-reorder-id={game.appId}
       onPointerMove={trackPointer}
       onPointerLeave={resetPointer}
       // Translate only: cards differ in size, and the default transform would stretch them while dragging.

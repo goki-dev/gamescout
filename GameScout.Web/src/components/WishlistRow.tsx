@@ -74,6 +74,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
   return (
     <li
       ref={setNodeRef}
+      data-reorder-id={game.appId}
       style={{ ...rarityStyle(insights.recommendation.verdict), transform: CSS.Transform.toString(transform), transition }}
       className={`${COMPACT_GRID} relative border-l-4 border-l-(--rarity) px-3 py-2 ${isDragging ? 'z-10 bg-ink-800 shadow-xl shadow-black/50' : 'bg-ink-900 hover:bg-ink-800/50'}`}
     >

@@ -50,7 +50,7 @@ function sortValue(item: StoreGame, key: SortKey): number | null {
 /**
  * Returns the items in display order. Games without a price always go last, and ties keep the custom
  * (drag-and-drop) order because Array.prototype.sort is stable and the input is already in that order. Rarity
- * starts from the discount, so the likeliest rare games load first. GameList then sorts each batch with sortByRarity.
+ * starts from the discount, so the likeliest rare games load first. GameList then sorts what has loaded with sortByRarity.
  */
 export function sortWishlist(items: StoreGame[], { key, direction }: SortMode): StoreGame[] {
   if (key === 'custom') return items
