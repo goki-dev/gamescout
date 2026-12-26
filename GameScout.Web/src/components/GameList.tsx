@@ -90,8 +90,8 @@ export function GameList({
   const listed = keepOrder ? sorted : showFree ? [...free, ...paid] : paid
   const insights = useInsights(listed.slice(0, shownCount))
   // Sorts only what's loaded, using verdicts already in memory: checking the whole list would cost an ITAD request
-  // per game. Each time more games load, they're sorted in with the rest.
-  const displayed = sort.key === 'rarity' ? sortByRarity(insights.games, sort.direction, PAGE_SIZE) : insights.games
+  // per game. Each game is sorted in with the rest as soon as its verdict arrives.
+  const displayed = sort.key === 'rarity' ? sortByRarity(insights.games, sort.direction) : insights.games
   const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
   const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
   const listRef = useRef<HTMLUListElement>(null)
