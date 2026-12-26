@@ -6,7 +6,7 @@ This replaces the earlier plan (ASP.NET API on Render, Neon Postgres, a schedule
 
 ## What GameScout is
 
-A website that shows a Steam wishlist and says whether each sale is worth buying, based on price history: the all-time and 6-month lows, plus a verdict. Anyone can use it by adding their Steam ID. Without one, it shows Steam's top sales.
+A website that shows a Steam wishlist and says whether each sale is worth buying, based on price history: the biggest discount ever, how the current sale compares, plus a verdict. Anyone can use it by adding their Steam ID. Without one, it shows Steam's top sales.
 
 ## How it works
 
@@ -95,7 +95,7 @@ The star background from December 2026 is kept on the branch `parked/space-backg
 
 ### Phase 4: Price history chart
 
-- [x] Step-line chart of a game's price, with the all-time and 6-month lows marked
+- [x] Step-line chart of a game's price, with the best-ever deal marked
 - [x] Load it only when opened. `/api/history` already returns the data, and the verdict already asked for it, so
       Vercel's shared copy answers: no new ITAD request. Keep each history in memory during a visit so reopening a
       chart asks nothing at all.
