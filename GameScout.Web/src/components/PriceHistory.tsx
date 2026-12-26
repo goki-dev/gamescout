@@ -95,7 +95,7 @@ function Chart({ itadId, allTimeLow }: { itadId: string; allTimeLow: PriceLow | 
   }
 
   const lows = [
-    { label: 'Best ever', low: allTimeLow, className: 'text-gold-300' },
+    { label: 'All-time low', low: allTimeLow, className: 'text-gold-300' },
   ].filter((entry) => entry.low)
 
   return (

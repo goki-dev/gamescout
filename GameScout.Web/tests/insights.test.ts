@@ -173,10 +173,10 @@ test('says when a bigger discount last ended', () => {
 
 test('describes how the current sale compares', () => {
   const now = NOW.getTime()
-  assert.equal(saleStanding({ discountPercent: 0, biggerDiscountEndedAt: null }, now), null)
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: null }, now), 'Best ever')
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(290) }, now), 'Best in 9 months')
+  assert.equal(saleStanding({ discountPercent: 0, biggerDiscountEndedAt: daysAgo(290) }, now), null) // not on sale
+  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: null }, now), null) // a record: the verdict says so
+  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(10) }, now), null) // beaten this month
   assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(40) }, now), 'Best in 1 month')
+  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(290) }, now), 'Best in 9 months')
   assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(800) }, now), 'Best in 2 years')
-  assert.match(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(10) }, now) ?? '', /^Beaten /)
 })

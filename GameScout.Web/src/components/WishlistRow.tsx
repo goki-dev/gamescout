@@ -16,11 +16,11 @@ import { VerdictBadge } from './VerdictBadge'
 
 /**
  * Column layout shared by the header and every row so they line up on wide screens:
- * handle · thumbnail · title · price · best ever · this sale · verdict · remove.
+ * handle · thumbnail · title · price · all-time low · verdict · remove.
  * Below lg, rows collapse to handle · thumbnail · details · remove.
  */
 export const COMPACT_GRID =
-  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_5.5rem_7.25rem_9.75rem_1.5rem]'
+  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_6.5rem_9.75rem_1.5rem]'
 
 export function CompactHeader() {
   return (
@@ -29,8 +29,7 @@ export function CompactHeader() {
       <span />
       <span>Game</span>
       <span>Price</span>
-      <span className="text-right">Best ever</span>
-      <span className="text-right">This sale</span>
+      <span className="text-right">All-time low</span>
       <span>Verdict</span>
       <span />
     </div>
@@ -41,11 +40,11 @@ function lowText(low: PriceLow | null) {
   return low ? `-${low.discountPercent}%` : '—'
 }
 
-function BestEverCell({ low, currency }: { low: PriceLow | null; currency: string | null }) {
+function AllTimeLowCell({ low, currency }: { low: PriceLow | null; currency: string | null }) {
   return (
     <span
       className="hidden text-right text-sm tabular-nums text-ink-300 lg:flex lg:flex-col"
-      title={low && currency ? `Best ever: ${formatMoney(low.priceCents, currency)}` : undefined}
+      title={low && currency ? `All-time low: ${formatMoney(low.priceCents, currency)}` : undefined}
     >
       {lowText(low)}
       {low && <span className="text-xs text-ink-500">{formatDate(low.seenAt)}</span>}
@@ -126,6 +125,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <div className="flex flex-col">
             <PriceTag price={game.price} isFree={game.isFree} />
+            {standing && <span className="text-[11px] font-medium text-sky-300">{standing}</span>}
             <SaleEnds endsAt={game.saleEndsAt} short />
           </div>
           <span className="lg:hidden">
@@ -134,11 +134,10 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
         </div>
 
         <p className="text-xs tabular-nums text-ink-500 lg:hidden">
-          Best ever: {lowText(insights.allTimeLow)}{insights.allTimeLow && ` (${formatDate(insights.allTimeLow.seenAt)})`}{standing && ` · This sale: ${standing}`}
+          All-time low: {lowText(insights.allTimeLow)}{insights.allTimeLow && ` (${formatDate(insights.allTimeLow.seenAt)})`}
         </p>
 
-        <BestEverCell low={insights.allTimeLow} currency={currency} />
-        <span className="hidden text-right text-sm text-ink-300 lg:block">{standing ?? '—'}</span>
+        <AllTimeLowCell low={insights.allTimeLow} currency={currency} />
 
         <span className="hidden lg:block">
           <VerdictBadge verdict={insights.recommendation.verdict} reason={insights.recommendation.reason} note={lastSale} />

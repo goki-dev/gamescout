@@ -1,5 +1,3 @@
-import { formatDate } from './format.ts'
-
 const MONTH = 30.44 * 86_400_000
 
 interface Standing {
@@ -8,14 +6,13 @@ interface Standing {
 }
 
 /**
- * How the current sale compares with past ones: "Best ever", "Best in 14 months", or when a bigger discount
- * ended if that was under a month ago. Null when the game isn't on sale.
+ * "Best in 14 months" when the current discount beats every sale for at least a month. Null when the game isn't on
+ * sale, when it's the biggest discount ever (the verdict already says so), or when a bigger one ended within a month.
  */
 export function saleStanding({ discountPercent, biggerDiscountEndedAt }: Standing, now = Date.now()): string | null {
-  if (discountPercent <= 0) return null
-  if (!biggerDiscountEndedAt) return 'Best ever'
+  if (discountPercent <= 0 || !biggerDiscountEndedAt) return null
   const months = Math.floor((now - Date.parse(biggerDiscountEndedAt)) / MONTH)
-  if (months < 1) return `Beaten ${formatDate(biggerDiscountEndedAt)}`
+  if (months < 1) return null
   if (months >= 24) return `Best in ${Math.floor(months / 12)} years`
   return `Best in ${months} ${months === 1 ? 'month' : 'months'}`
 }
