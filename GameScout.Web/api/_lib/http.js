@@ -49,6 +49,15 @@ export function steamIdOf(/** @type {URLSearchParams} */ query) {
   return steamId
 }
 
+/** Up to `max` Steam app ids from the `appids` query, without repeats. */
+export function appIdsOf(/** @type {URLSearchParams} */ query, max = 50) {
+  const raw = (query.get('appids') ?? '').split(',')
+  if (raw.length > max || !raw.every((id) => /^[1-9]\d{0,9}$/.test(id))) {
+    throw new HttpError(400, `appids must be 1 to ${max} Steam app ids.`)
+  }
+  return [...new Set(raw.map(Number))]
+}
+
 /** Two-letter store region from the visitor's location. Vercel adds this header; it's missing in local dev. */
 export function countryOf(/** @type {Request} */ request) {
   const country = request.headers.get('x-vercel-ip-country') ?? 'PH'
@@ -60,8 +69,14 @@ async function errorReason(/** @type {Response} */ response) {
   const body = await response.json().catch(() => null)
   const reason = body?.reason_phrase
   if (typeof reason !== 'string' || reason === '') return ''
-  const key = process.env.ITAD_API_KEY
-  return `: ${(key ? reason.replaceAll(key, '[key]') : reason).slice(0, 200)}`
+  // Hard-coded rather than imported from itadKey.js, which imports this file.
+  // Longest first, so one key containing the other can't leave part of it showing.
+  const keys = ['ITAD_API_KEY', 'ITAD_EXTENSION_KEY']
+    .map((name) => process.env[name] ?? '')
+    .filter(Boolean)
+    .sort((x, y) => y.length - x.length)
+  const hidden = keys.reduce((text, key) => text.replaceAll(key, '[key]'), reason)
+  return `: ${hidden.slice(0, 200)}`
 }
 
 /** @param {string} service Name used in error messages. */

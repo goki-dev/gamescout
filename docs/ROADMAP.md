@@ -103,12 +103,14 @@ price histories. A history fetched for a GameScout visitor is ready for an exten
       so it should know about this up front.
 - [ ] Add the extension's key to Vercel as `ITAD_EXTENSION_KEY`, with the same rules as `ITAD_API_KEY`: never logged,
       committed or prefixed `VITE_`.
-- [ ] Pick the key by the app making the request, never by which key has requests left: `chrome-extension://`
-      origins use the extension's key, and everything else uses GameScout's. When one app hits its limit, it waits
+- [x] Pick the key by the app making the request, never by which key has requests left: requests with
+      `X-GameScout-App: wishlist-lows` use the extension's key, and everything else uses GameScout's. (Chrome sends
+      no `Origin` header from an extension's background script, so the origin can't tell them apart.) When one app hits its limit, it waits
       and retries; it never borrows the other app's key.
-- [ ] Let the extension call the functions (CORS for its origin only).
-- [ ] Keep the shared cache to public price histories. Nothing about users goes in it.
-- [ ] Origins can be faked, so the extension's key could take some of GameScout's traffic. Watch both keys' usage.
+- [x] Let the extension call the functions. It calls from its background script, which its host permission allows,
+      so no CORS headers are needed. It uses `/api/ids` and `/api/history`.
+- [x] Keep the shared cache to public price histories. Nothing about users goes in it.
+- [ ] The header can be faked, so the extension's key could take some of GameScout's traffic. Watch both keys' usage.
 - [ ] If both apps still run short, ask ITAD for a higher limit, describing both apps and the caching.
 
 ### Phase 4: Price history chart

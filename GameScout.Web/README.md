@@ -10,6 +10,7 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/topsales` | Steam's best-selling games on sale |
 | `/api/games?appids=` | Names, images, review scores and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
 | `/api/history?id=` | One game's Steam price history from ITAD |
+| `/api/ids?appids=` | ITAD's game id for each Steam app id. Used by the Wishlist Lows extension |
 | `/api/suggest` | Well-reviewed best sellers and upcoming games for one Steam tag, shared between visitors from the same country |
 | `/api/gamepass` | Games coming to Xbox Game Pass and leaving it soon, from the US store, shared between visitors for 6 hours |
 | `/api/freegames` | Games free to keep on Steam, Epic and GOG, shared between visitors for up to an hour |
@@ -53,7 +54,10 @@ Create `.env.local` in this folder (Git ignores it):
 
 ```
 ITAD_API_KEY=your-key
+ITAD_EXTENSION_KEY=extension-key
 ```
+
+`ITAD_EXTENSION_KEY` is only needed to test requests from the Wishlist Lows extension.
 
 Then, with Node 22.18 or newer:
 
@@ -86,3 +90,17 @@ about 15 seconds at first and up to 2 minutes, for a bit over 5 minutes in all (
 2. Add the environment variable `ITAD_API_KEY`. Don't start the name with `VITE_`: that would publish the key.
 
 Prices use the visitor's country, which Vercel detects, and the Philippines when it can't.
+
+## The Wishlist Lows extension
+
+The [Wishlist Lows](https://github.com/goki-dev/steam-wishlist-lows) browser extension uses these functions too, so it
+shares the cached price histories with GameScout. Its background script calls `/api/ids` once per new game, then
+`/api/history` for each game on sale, at most once a day.
+
+- **Keys:** the extension is its own ITAD app. Its requests carry `X-GameScout-App: wishlist-lows` and use
+  `ITAD_EXTENSION_KEY`; everything else uses `ITAD_API_KEY` (`api/_lib/itadKey.js`). Neither app borrows the other's
+  key when it hits ITAD's limit. Chrome sends no `Origin` header from an extension's background script, so the header
+  is the only sign. Anyone can send it, so watch both keys' usage.
+- **No CORS headers:** the extension calls from its background script, which its host permission allows. The site's
+  pages never see the answers.
+- **Country:** the same as for site visitors, from the user's IP address.
