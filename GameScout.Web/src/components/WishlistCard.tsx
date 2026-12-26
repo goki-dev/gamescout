@@ -8,7 +8,7 @@ import { glows, rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
 import { DealStrip } from './DealStrip'
-import { PriceStack } from './PriceStack'
+import { PriceTag } from './PriceTag'
 import { GamePassTag } from './GamePassTag'
 import { ReviewScore } from './ReviewScore'
 import { SaleEnds } from './SaleEnds'
@@ -30,7 +30,7 @@ interface WishlistCardProps {
 
 function releaseLabel(game: GameDetails) {
   if (!game.releaseDate) return game.isComingSoon ? 'Coming soon' : null
-  return game.isComingSoon ? `Coming ${game.releaseDate}` : `Released ${game.releaseDate}`
+  return game.isComingSoon ? `Coming ${game.releaseDate}` : game.releaseDate
 }
 
 export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }: WishlistCardProps) {
@@ -114,28 +114,30 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
           <VerdictBanner verdict={verdict} large={featured} />
 
           <div className={`flex flex-1 flex-col ${featured ? 'gap-4 p-5 lg:flex-none' : 'gap-3 p-4'}`}>
-            {/* The price moves under the title when the card is too narrow for both. */}
-            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-              <div className="flex min-w-[min(100%,11rem)] flex-1 flex-col gap-1">
-                <a
-                  href={game.storeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`break-words font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
-                    featured ? 'text-2xl lg:text-3xl' : 'text-xl'
-                  }`}
-                >
-                  {game.name}
-                </a>
-                {release && <p className={`text-xs ${game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}`}>{release}</p>}
-                <ReviewScore reviews={game.reviews} className={featured ? 'text-sm' : 'text-xs'} />
-                <GamePassTag name={game.name} className="mt-1" />
+            <div className="flex flex-col gap-1.5">
+              <a
+                href={game.storeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={`break-words font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
+                  featured ? 'text-2xl lg:text-3xl' : 'text-xl'
+                }`}
+              >
+                {game.name}
+              </a>
+              <div className={`flex flex-wrap items-baseline gap-x-1.5 ${featured ? 'text-sm' : 'text-xs'}`}>
+                {release && <span className={game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}>{release}</span>}
+                {release && game.reviews && <span aria-hidden="true" className="text-ink-600">·</span>}
+                <ReviewScore reviews={game.reviews} short className="" />
               </div>
-              <div className="ml-auto flex shrink-0 flex-col items-end gap-1 text-right">
-                <PriceStack price={game.price} isFree={game.isFree} large={featured} />
-                {standing && <span className="text-xs font-medium text-sky-300">{standing}</span>}
-                <SaleEnds endsAt={game.saleEndsAt} />
-                <BundleChip deal={game.bundleDeal} price={game.price} />
+              <GamePassTag name={game.name} />
+              <div className="@container mt-1 flex flex-col gap-1">
+                <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'lg' : 'md'} />
+                <div className="flex min-h-4 flex-wrap items-center gap-x-3 gap-y-1">
+                  {standing && <span className="text-xs font-medium text-sky-300">{standing}</span>}
+                  <SaleEnds endsAt={game.saleEndsAt} />
+                  <BundleChip deal={game.bundleDeal} price={game.price} />
+                </div>
               </div>
             </div>
 
