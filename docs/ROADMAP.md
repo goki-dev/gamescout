@@ -93,6 +93,24 @@ The star background from December 2026 is kept on the branch `parked/space-backg
       minute to `/api/games` and `/api/history`. Hobby projects get one rate-limiting rule. Check it needs no card.
 - [ ] Let Vercel share `/api/games` answers between visitors from the same country, so a repeated request skips ITAD
 
+### Later: Share the backend with the Wishlist Lows extension
+
+When the browser extension is built, it uses GameScout's functions instead of its own, so both share one cache of
+price histories. A history fetched for a GameScout visitor is ready for an extension user, and the other way round.
+
+- [ ] Register the extension as its own app on ITAD, with its own key. When registering, describe the setup: two
+      apps, separate keys, one shared cache of public price histories. ITAD bans attempts to work around its limits,
+      so it should know about this up front.
+- [ ] Add the extension's key to Vercel as `ITAD_EXTENSION_KEY`, with the same rules as `ITAD_API_KEY`: never logged,
+      committed or prefixed `VITE_`.
+- [ ] Pick the key by the app making the request, never by which key has requests left: `chrome-extension://`
+      origins use the extension's key, and everything else uses GameScout's. When one app hits its limit, it waits
+      and retries; it never borrows the other app's key.
+- [ ] Let the extension call the functions (CORS for its origin only).
+- [ ] Keep the shared cache to public price histories. Nothing about users goes in it.
+- [ ] Origins can be faked, so the extension's key could take some of GameScout's traffic. Watch both keys' usage.
+- [ ] If both apps still run short, ask ITAD for a higher limit, describing both apps and the caching.
+
 ### Phase 4: Price history chart
 
 - [x] Step-line chart of a game's price, with the best-ever deal marked
