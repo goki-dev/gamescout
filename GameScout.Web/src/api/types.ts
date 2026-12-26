@@ -48,8 +48,10 @@ export interface PricePoint {
   discountPercent: number
 }
 
+/** A game's best deal in some window: its biggest discount, and the price it sold for then. */
 export interface PriceLow {
   priceCents: number
+  discountPercent: number
   seenAt: string
 }
 

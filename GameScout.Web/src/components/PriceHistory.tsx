@@ -103,8 +103,8 @@ function Chart({ itadId, allTimeLow, low6Months }: { itadId: string; allTimeLow:
   }
 
   const lows = [
-    { label: 'All-time low', low: allTimeLow, className: 'text-gold-300' },
-    { label: '6-month low', low: low6Months, className: 'text-sky-300' },
+    { label: 'Best ever', low: allTimeLow, className: 'text-gold-300' },
+    { label: 'Best in 6 months', low: low6Months, className: 'text-sky-300' },
   ].filter((entry) => entry.low)
 
   return (
@@ -155,7 +155,7 @@ function Chart({ itadId, allTimeLow, low6Months }: { itadId: string; allTimeLow:
           {lows.map(({ label, low, className }) => (
             <span key={label} className="flex items-baseline gap-1.5 text-ink-400">
               <span aria-hidden="true" className={`inline-block w-4 border-t-2 border-dashed ${className}`} />
-              {label} {money(low!.priceCents)}
+              {label}: -{low!.discountPercent}% at {money(low!.priceCents)}
             </span>
           ))}
         </div>

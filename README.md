@@ -15,13 +15,15 @@ Your Steam **Game details** must be set to Public.
 
 ### Verdicts
 
+Verdicts compare discount percentages, not prices, because regional prices move with exchange rates.
+
 | Badge | Meaning |
 | --- | --- |
-| Legendary drop | A new record low, at any discount. |
-| Epic drop | A sale that ties the lowest price ever, without beating it. |
-| Vendor price | Full price, and it has never sold for less. No sale to wait for yet. |
-| Rare drop | Cheapest in 12 months, but it has been cheaper before. |
-| Save your gold | It has been cheaper in the last 12 months. |
+| Legendary drop | Its biggest discount ever, however big. |
+| Epic drop | A sale that ties its biggest discount ever, without beating it. |
+| Vendor price | Full price, and it has never been on sale. No sale to wait for yet. |
+| Rare drop | Biggest discount in 12 months, but a bigger one ran before that. |
+| Save your gold | A bigger discount ran in the last 12 months. |
 | Scouting… | Less than 30 days of price history. |
 | Free loot | Free to play. |
 | Off the shelves | No current Steam price found. |

@@ -15,7 +15,7 @@ import { VerdictBadge } from './VerdictBadge'
 
 /**
  * Column layout shared by the header and every row so they line up on wide screens:
- * handle · thumbnail · title · price · all-time · 6-month · verdict · remove.
+ * handle · thumbnail · title · price · best ever · best in 6 months · verdict · remove.
  * Below lg, rows collapse to handle · thumbnail · details · remove.
  */
 export const COMPACT_GRID =
@@ -28,25 +28,25 @@ export function CompactHeader() {
       <span />
       <span>Game</span>
       <span>Price</span>
-      <span className="text-right">All-time</span>
-      <span className="text-right">6-mo</span>
+      <span className="text-right">Best ever</span>
+      <span className="text-right">6-mo best</span>
       <span>Verdict</span>
       <span />
     </div>
   )
 }
 
-function lowText(low: PriceLow | null, currency: string | null) {
-  return low && currency ? formatMoney(low.priceCents, currency) : '—'
+function lowText(low: PriceLow | null) {
+  return low ? `-${low.discountPercent}%` : '—'
 }
 
 function LowCell({ label, low, currency }: { label: string; low: PriceLow | null; currency: string | null }) {
   return (
     <span
       className="hidden text-right text-sm tabular-nums text-ink-300 lg:block"
-      title={low ? `${label} low, ${formatDate(low.seenAt)}` : `No ${label.toLowerCase()} data`}
+      title={low && currency ? `${label}: ${formatMoney(low.priceCents, currency)} on ${formatDate(low.seenAt)}` : `No ${label.toLowerCase()} data`}
     >
-      {lowText(low, currency)}
+      {lowText(low)}
     </span>
   )
 }
@@ -131,11 +131,11 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
         </div>
 
         <p className="text-xs tabular-nums text-ink-500 lg:hidden">
-          Low: {lowText(insights.allTimeLow, currency)} all-time · {lowText(insights.low6Months, currency)} 6-mo
+          Best: {lowText(insights.allTimeLow)} ever · {lowText(insights.low6Months)} in 6 months
         </p>
 
-        <LowCell label="All-time" low={insights.allTimeLow} currency={currency} />
-        <LowCell label="6-month" low={insights.low6Months} currency={currency} />
+        <LowCell label="Best ever" low={insights.allTimeLow} currency={currency} />
+        <LowCell label="Best in 6 months" low={insights.low6Months} currency={currency} />
 
         <span className="hidden lg:block">
           <VerdictBadge verdict={insights.recommendation.verdict} reason={insights.recommendation.reason} note={lastSale} />

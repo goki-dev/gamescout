@@ -15,14 +15,14 @@ interface VerdictInfo {
 }
 
 export const VERDICTS: Record<Verdict, VerdictInfo> = {
-  BuyNow: { label: 'Legendary drop', description: 'New record low, at any discount', color: '#f2b632', Icon: CrownIcon, isDeal: true, glows: true },
-  EpicDeal: { label: 'Epic drop', description: 'Ties its lowest price ever', color: '#a35cf0', Icon: GemIcon, isDeal: true },
-  GoodDeal: { label: 'Rare drop', description: 'Cheapest in the past 12 months', color: '#3f8cf0', Icon: StarIcon, isDeal: true },
-  Wait: { label: 'Save your gold', description: "It's been cheaper recently", color: '#cf5f3c', Icon: CoinsIcon },
+  BuyNow: { label: 'Legendary drop', description: 'Its biggest discount ever', color: '#f2b632', Icon: CrownIcon, isDeal: true, glows: true },
+  EpicDeal: { label: 'Epic drop', description: 'Ties its biggest discount ever', color: '#a35cf0', Icon: GemIcon, isDeal: true },
+  GoodDeal: { label: 'Rare drop', description: 'Biggest discount in the past 12 months', color: '#3f8cf0', Icon: StarIcon, isDeal: true },
+  Wait: { label: 'Save your gold', description: 'A bigger discount ran recently', color: '#cf5f3c', Icon: CoinsIcon },
   Free: { label: 'Free loot', description: 'Free to play', color: '#3fae7c', Icon: GiftIcon },
   NeverDiscounted: {
     label: 'Vendor price',
-    description: 'Full price, and it has never been cheaper',
+    description: 'Full price, and it has never been on sale',
     color: '#c9a57a',
     Icon: null,
   },
