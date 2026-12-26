@@ -101,9 +101,12 @@ test('rarity sort: best verdict first, then biggest discount, with full-price ga
   assert.deepEqual(names('desc'), ['legendary', 'epic 80', 'epic 50', 'rare', 'new', 'wait', 'failed', 'full price'])
   assert.deepEqual(names('asc'), ['wait', 'new', 'rare', 'epic 80', 'epic 50', 'legendary', 'failed', 'full price'])
 
-  // Batches are sorted on their own, and one that's still loading stays as it is.
-  const batches = [game('a', 'Wait', 80), game('b', 'BuyNow', 70), game('c', 'Wait', 60), game('d', 'Checking', 50)]
-  assert.deepEqual(sortByRarity(batches, 'desc', 2).map((g) => g.name), ['b', 'a', 'c', 'd'])
+  // A loaded batch is sorted in with the ones above it, so a rare find moves up past them.
+  const loaded = [game('a', 'Wait', 80), game('b', 'GoodDeal', 70), game('c', 'BuyNow', 60), game('d', 'Wait', 50)]
+  assert.deepEqual(sortByRarity(loaded, 'desc', 2).map((g) => g.name), ['c', 'b', 'a', 'd'])
+  // A batch that's still loading waits at the end, and so does everything after it.
+  const loading = [game('a', 'Wait', 80), game('b', 'BuyNow', 70), game('c', 'EpicDeal', 60), game('d', 'Checking', 50)]
+  assert.deepEqual(sortByRarity(loading, 'desc', 2).map((g) => g.name), ['b', 'a', 'c', 'd'])
 })
 
 test('profile names: the name or a /id/ link', () => {

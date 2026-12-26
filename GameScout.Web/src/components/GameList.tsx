@@ -89,7 +89,8 @@ export function GameList({
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
   const listed = keepOrder ? sorted : showFree ? [...free, ...paid] : paid
   const insights = useInsights(listed.slice(0, shownCount))
-  // Only sorts what's loaded: checking the whole list would cost an ITAD request per game.
+  // Sorts only what's loaded, using verdicts already in memory: checking the whole list would cost an ITAD request
+  // per game. Each time more games load, they're sorted in with the rest.
   const displayed = sort.key === 'rarity' ? sortByRarity(insights.games, sort.direction, PAGE_SIZE) : insights.games
   const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
   const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
