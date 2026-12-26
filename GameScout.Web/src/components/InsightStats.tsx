@@ -11,7 +11,7 @@ interface StatProps {
 }
 
 function Stat({ label, low, currency, featured, isLoading }: StatProps) {
-  const price = low && currency ? formatMoney(low.priceCents, currency) : '—'
+  const price = low && currency ? formatMoney(low.priceCents, currency) : null
   return (
     <div className={featured ? 'flex items-baseline justify-between gap-3 border-b border-ink-700 pb-1.5' : 'min-w-0'}>
       <dt className={featured ? 'text-sm text-ink-400' : 'text-xs text-ink-500'}>{label}</dt>
@@ -20,7 +20,10 @@ function Stat({ label, low, currency, featured, isLoading }: StatProps) {
         {isLoading ? (
           <SkeletonBar className="my-0.5 h-4 w-16" />
         ) : (
-          <span className={`font-semibold tabular-nums text-ink-100 ${featured ? '' : 'text-sm'}`}>{price}</span>
+          <span className="flex items-baseline gap-1.5 tabular-nums">
+            <span className={`font-semibold text-ink-100 ${featured ? '' : 'text-sm'}`}>{low ? `-${low.discountPercent}%` : '—'}</span>
+            {price && <span className="text-xs text-ink-500">{price}</span>}
+          </span>
         )}
       </dd>
     </div>
@@ -33,14 +36,14 @@ interface InsightStatsProps {
   isLoading: boolean
 }
 
-/** The price lows: one line in normal cards, a dated list in the featured one. */
+/** The best discounts, with what they cost then: one line in normal cards, a dated list in the featured one. */
 export function InsightStats({ insights, featured, isLoading }: InsightStatsProps) {
   const { currency } = insights
   const shared = { currency, featured, isLoading }
   return (
     <dl className={featured ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-2'}>
-      <Stat label="All-time low" low={insights.allTimeLow} {...shared} />
-      <Stat label="6-month low" low={insights.low6Months} {...shared} />
+      <Stat label="Best ever" low={insights.allTimeLow} {...shared} />
+      <Stat label="Best in 6 months" low={insights.low6Months} {...shared} />
     </dl>
   )
 }

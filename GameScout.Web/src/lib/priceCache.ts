@@ -7,7 +7,7 @@ import { load, save } from './storage.ts'
 const STORAGE_KEY = 'gamescout.prices'
 
 /** Raise this when the saved data or the verdict rules change, so browsers drop what they saved before. */
-const VERSION = 9
+const VERSION = 10
 
 interface CachedGame {
   game: StoreGame

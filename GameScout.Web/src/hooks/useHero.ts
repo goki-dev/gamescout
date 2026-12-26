@@ -37,7 +37,7 @@ function hasLogo(game: StoreGame): Promise<boolean> {
 /** The best-selling Legendary drop on Steam, whatever is on the user's wishlist. */
 async function findTopLegendary(client: QueryClient, games: StoreGame[]): Promise<StoreGame | null> {
   for (const game of games) {
-    // A game that isn't on sale can't be at a new record low, so don't spend requests on it.
+    // A game that isn't on sale can't be at a new record discount, so don't spend requests on it.
     if ((game.price?.discountPercent ?? 0) <= 0 || !(await hasLogo(game))) continue
     // One at a time, stopping at the first: each verdict can cost an ITAD request.
     const insights = await client.fetchQuery(insightsQuery(game))

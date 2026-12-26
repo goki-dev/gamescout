@@ -1,5 +1,4 @@
 import type { PastSale, PriceInsights, PriceLow, PricePoint, Recommendation } from '../api/types'
-import { formatMoney } from './format.ts'
 
 const DAY = 86_400_000
 
@@ -29,9 +28,11 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
     })
   }
 
-  const allTimeLow = lowestSince(points)
-  const low12Months = lowestSince(points, monthsBefore(now, 12))
-  const low6Months = lowestSince(points, monthsBefore(now, 6))
+  // Deals are compared by discount, not price: regional prices drift with exchange rates, so the same sale can
+  // show up at a different price.
+  const allTimeLow = bestDealSince(points)
+  const low12Months = bestDealSince(points, monthsBefore(now, 12))
+  const low6Months = bestDealSince(points, monthsBefore(now, 6))
   // Giveaways still count as tracked history.
   const historyStartsAt = (tracked[0] ?? points[0])?.at ?? null
   const hasLimitedHistory = historyStartsAt === null || now.getTime() - Date.parse(historyStartsAt) < MINIMUM_HISTORY
@@ -49,61 +50,66 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
 }
 
 /**
- * Lowest price in effect at any time since `since`. A point recorded before the window still counts, because
- * that price stayed in effect until the next point. Ties go to the most recent sighting.
+ * Biggest discount in effect at any time since `since`, with the price it sold for then. A point recorded before
+ * the window still counts, because that discount stayed in effect until the next point. Ties go to the most recent
+ * sighting.
  */
-export function lowestSince(sortedPoints: PricePoint[], since?: Date): PriceLow | null {
+export function bestDealSince(sortedPoints: PricePoint[], since?: Date): PriceLow | null {
   let best: PriceLow | null = null
   let carriedIn: PricePoint | null = null
   let runStart = 0
-  let previousPrice: number | null = null
+  let previousDiscount: number | null = null
   const start = since?.getTime() ?? -Infinity
 
-  const consider = (priceCents: number, seen: number) => {
-    if (!best || priceCents < best.priceCents || (priceCents === best.priceCents && seen > Date.parse(best.seenAt))) {
-      best = { priceCents, seenAt: new Date(seen).toISOString() }
+  const consider = ({ priceCents, discountPercent }: PricePoint, seen: number) => {
+    if (
+      !best ||
+      discountPercent > best.discountPercent ||
+      (discountPercent === best.discountPercent && seen > Date.parse(best.seenAt))
+    ) {
+      best = { priceCents, discountPercent, seenAt: new Date(seen).toISOString() }
     }
   }
 
   for (const point of sortedPoints) {
     const at = Date.parse(point.at)
-    // Consecutive points at the same price are one stretch, so report when that stretch began.
-    if (point.priceCents !== previousPrice) {
+    // Consecutive points at the same discount are one stretch, so report when that stretch began.
+    if (point.discountPercent !== previousDiscount) {
       runStart = at
-      previousPrice = point.priceCents
+      previousDiscount = point.discountPercent
     }
     if (at < start) {
       carriedIn = point
       continue
     }
-    consider(point.priceCents, Math.max(runStart, start))
+    consider(point, Math.max(runStart, start))
   }
-  if (carriedIn) consider(carriedIn.priceCents, start)
+  if (carriedIn) consider(carriedIn, start)
   return best
 }
 
-/** The latest sale that has ended. Price changes without a full-price gap between them count as one sale. */
+/** The latest sale that has ended, at its biggest discount. Changes without a full-price gap count as one sale. */
 export function findLastSale(sortedPoints: PricePoint[]): PastSale | null {
   // A sale ends where a full-price point follows a discounted one.
   const end = sortedPoints.findLastIndex((p, i) => p.discountPercent <= 0 && sortedPoints[i - 1]?.discountPercent > 0)
   if (end === -1) return null
 
   const start = sortedPoints.slice(0, end).findLastIndex((p) => p.discountPercent <= 0) + 1
-  const best = sortedPoints.slice(start, end).reduce((a, b) => (b.priceCents < a.priceCents ? b : a))
+  const best = sortedPoints.slice(start, end).reduce((a, b) => (b.discountPercent > a.discountPercent ? b : a))
   return { endedAt: sortedPoints[end].at, priceCents: best.priceCents, discountPercent: best.discountPercent }
 }
 
-/** Lowest price before the current one took effect, so a new record still counts as one until its sale ends. */
-function lowBeforeNow(sortedPoints: PricePoint[]): number | null {
-  const current = sortedPoints.at(-1)?.priceCents
-  const lastOther = sortedPoints.findLastIndex((p) => p.priceCents !== current)
-  return lastOther === -1 ? null : Math.min(...sortedPoints.slice(0, lastOther + 1).map((p) => p.priceCents))
+/** Biggest discount before the current one took effect, so a new record still counts as one until its sale ends. */
+function bestBeforeNow(sortedPoints: PricePoint[]): number | null {
+  const current = sortedPoints.at(-1)?.discountPercent
+  const lastOther = sortedPoints.findLastIndex((p) => p.discountPercent !== current)
+  return lastOther === -1 ? null : Math.max(...sortedPoints.slice(0, lastOther + 1).map((p) => p.discountPercent))
 }
 
-/** When the price dropped to `priceCents` before the current time it did, latest first. */
-function earlierDatesAt(priceCents: number, sortedPoints: PricePoint[]): string[] {
+/** When the discount reached `discountPercent` before the current time it did, latest first. */
+function earlierDatesAt(discountPercent: number, sortedPoints: PricePoint[]): string[] {
   return sortedPoints
-    .filter((p, i) => p.priceCents === priceCents && sortedPoints[i - 1]?.priceCents !== priceCents)
+    .filter((p, i) => p.discountPercent === discountPercent && sortedPoints[i - 1]?.discountPercent !== discountPercent)
     .map((p) => p.at)
     .reverse()
     .slice(1)
@@ -128,8 +134,7 @@ function recommend(
   if (isFree) return { verdict: 'Free', reason: 'Free to play. Nothing to wait for.' }
   if (!price || !allTime || !low12) return { verdict: 'Unavailable', reason: 'No current Steam price found for this one.' }
 
-  const { finalCents: current, discountPercent: discount, currency } = price
-  const money = (cents: number) => formatMoney(cents, currency)
+  const { discountPercent: discount } = price
   const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
     new Date(iso).toLocaleDateString('en-US', { timeZone: 'UTC', ...options })
   const month = (iso: string) => date(iso, { month: 'short', year: 'numeric' })
@@ -144,36 +149,36 @@ function recommend(
           : `Price history only starts ${since}. Check back in a few weeks.`,
     }
   }
-  if (current <= allTime.priceCents) {
-    // Without a discount, this is the regular price, so it has never sold for less. That's not a deal.
-    if (discount <= 0) {
-      return { verdict: 'NeverDiscounted', reason: "Full price, and it's never sold for less. No sale to wait for yet." }
+  if (discount <= 0) {
+    if (allTime.discountPercent <= 0) {
+      return { verdict: 'NeverDiscounted', reason: "Full price, and it's never been on sale. No sale to wait for yet." }
     }
-    const previousLow = lowBeforeNow(points)
-    if (previousLow === null || current >= previousLow) {
-      const months = [...new Set(earlierDatesAt(current, points).map(month))]
-      const also = months.length > 0 ? ` Also this price in ${months.slice(0, 2).join(' and ')}.` : ''
-      return { verdict: 'EpicDeal', reason: `${discount}% off, matching its record low.${also}` }
+    const recent = low12.discountPercent > 0 ? low12 : allTime
+    return { verdict: 'Wait', reason: `Full price. It was ${recent.discountPercent}% off in ${month(recent.seenAt)}.` }
+  }
+  if (discount >= allTime.discountPercent) {
+    const previousBest = bestBeforeNow(points)
+    if (previousBest === null || discount <= previousBest) {
+      const months = [...new Set(earlierDatesAt(discount, points).map(month))]
+      const also = months.length > 0 ? ` Also this deep in ${months.slice(0, 2).join(' and ')}.` : ''
+      return { verdict: 'EpicDeal', reason: `${discount}% off, matching its biggest discount ever.${also}` }
     }
-    // On a first sale, the previous best is just the full price, which says nothing.
-    const previous = findLastSale(points) ? ` Previous best: ${money(previousLow)}.` : ''
+    // On a first sale, the previous best is no discount at all, which says nothing.
+    const previous = previousBest > 0 ? ` Previous best: ${previousBest}% off.` : ''
     return {
-      // Any new record low is Legendary, whatever the discount. Ties with an earlier low stay Epic.
+      // Any new record discount is Legendary, however big. Ties with an earlier one stay Epic.
       verdict: 'BuyNow',
-      reason: `${discount}% off, a new record low.${previous}`,
+      reason: `${discount}% off, its biggest discount ever.${previous}`,
     }
   }
-  if (current <= low12.priceCents) {
+  if (discount >= low12.discountPercent) {
     return {
       verdict: 'GoodDeal',
-      reason: `Cheapest in 12 months. Only the ${money(allTime.priceCents)} drop in ${month(allTime.seenAt)} beat it.`,
+      reason: `Biggest discount in 12 months. Only the ${allTime.discountPercent}% off in ${month(allTime.seenAt)} beat it.`,
     }
   }
   return {
     verdict: 'Wait',
-    reason:
-      discount > 0
-        ? `It dropped to ${money(low12.priceCents)} in ${month(low12.seenAt)}. This sale can be beaten.`
-        : `Full price. It dropped to ${money(low12.priceCents)} as recently as ${month(low12.seenAt)}.`,
+    reason: `It was ${low12.discountPercent}% off in ${month(low12.seenAt)}. This sale can be beaten.`,
   }
 }
