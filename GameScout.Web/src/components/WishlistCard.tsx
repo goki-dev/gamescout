@@ -2,13 +2,12 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
-import { lastSaleText } from '../lib/lastSale'
 import { resetPointer, trackPointer } from '../lib/pointer'
+import { saleStanding } from '../lib/saleStanding'
 import { glows, rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
-import { InsightStats } from './InsightStats'
-import { PriceHistoryButton } from './PriceHistory'
+import { DealStrip } from './DealStrip'
 import { PriceTag } from './PriceTag'
 import { GamePassTag } from './GamePassTag'
 import { ReviewScore } from './ReviewScore'
@@ -31,7 +30,7 @@ interface WishlistCardProps {
 
 function releaseLabel(game: GameDetails) {
   if (!game.releaseDate) return game.isComingSoon ? 'Coming soon' : null
-  return game.isComingSoon ? `Coming ${game.releaseDate}` : `Released ${game.releaseDate}`
+  return game.isComingSoon ? `Coming ${game.releaseDate}` : game.releaseDate
 }
 
 export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }: WishlistCardProps) {
@@ -41,7 +40,7 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
   const release = releaseLabel(game)
   const { insights } = game
 
-  const lastSale = lastSaleText(game)
+  const standing = saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: insights.biggerDiscountEndedAt })
   const isChecking = insights.recommendation.verdict === 'Checking'
   const { verdict, reason } = insights.recommendation
   const isGlowing = glows(verdict)
@@ -114,21 +113,32 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
 
           <VerdictBanner verdict={verdict} large={featured} />
 
-          <div className={`flex flex-1 flex-col ${featured ? 'gap-4 p-5 lg:flex-none' : 'gap-2.5 p-4'}`}>
-            <div className="flex flex-col gap-1">
+          <div className={`flex flex-1 flex-col ${featured ? 'gap-4 p-5 lg:flex-none' : 'gap-3 p-4'}`}>
+            <div className="flex flex-col gap-1.5">
               <a
                 href={game.storeUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={`font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
-                  featured ? 'text-2xl lg:text-3xl' : 'line-clamp-2 text-xl'
+                className={`break-words font-display font-bold leading-tight text-ink-100 hover:text-gold-300 ${
+                  featured ? 'text-2xl lg:text-3xl' : 'text-xl'
                 }`}
               >
                 {game.name}
               </a>
-              {release && <p className={`text-xs ${game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}`}>{release}</p>}
-              <ReviewScore reviews={game.reviews} className={featured ? 'text-sm' : 'text-xs'} />
-              <GamePassTag name={game.name} className="mt-1" />
+              <div className={`flex flex-wrap items-baseline gap-x-1.5 ${featured ? 'text-sm' : 'text-xs'}`}>
+                {release && <span className={game.isComingSoon ? 'text-sky-300' : 'text-ink-500'}>{release}</span>}
+                {release && game.reviews && <span aria-hidden="true" className="text-ink-600">·</span>}
+                <ReviewScore reviews={game.reviews} short className="" />
+              </div>
+              <GamePassTag name={game.name} />
+              <div className="@container mt-1 flex flex-col gap-1">
+                <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'lg' : 'md'} />
+                <div className="flex min-h-4 flex-wrap items-center gap-x-3 gap-y-1">
+                  {standing && <span className="text-xs font-medium text-sky-300">{standing}</span>}
+                  <SaleEnds endsAt={game.saleEndsAt} />
+                  <BundleChip deal={game.bundleDeal} price={game.price} />
+                </div>
+              </div>
             </div>
 
             {isChecking ? (
@@ -137,22 +147,14 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
               <p className={`leading-snug text-ink-400 ${featured ? 'text-base' : 'text-sm'}`}>{reason}</p>
             )}
 
-            <div className="mt-auto flex flex-col gap-3 pt-1">
-              {!game.isFree && <InsightStats insights={insights} featured={featured} isLoading={isChecking} />}
-              {isChecking && !game.isFree && <SkeletonBar className="h-3.5 w-4/5" />}
-              {lastSale && <p className={`text-ink-400 ${featured ? 'text-sm' : 'text-xs'}`}>{lastSale}</p>}
-              {!game.isFree && !isChecking && <PriceHistoryButton game={game} allTimeLow={insights.allTimeLow} low6Months={insights.low6Months} />}
-              <div className="@container flex flex-col gap-1">
-                <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'xl' : 'lg'} />
-                <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
-                  <SaleEnds endsAt={game.saleEndsAt} />
-                  <BundleChip deal={game.bundleDeal} price={game.price} />
-                </div>
+            {!game.isFree && (
+              <div className="mt-auto flex flex-col gap-2 pt-1">
+                <DealStrip game={game} insights={insights} isLoading={isChecking} />
+                {insights.hasLimitedHistory && insights.historyStartsAt && (
+                  <p className="text-xs text-ink-500">Price history since {formatDate(insights.historyStartsAt)}</p>
+                )}
               </div>
-              {insights.hasLimitedHistory && insights.historyStartsAt && (
-                <p className="text-xs text-ink-500">Price history since {formatDate(insights.historyStartsAt)}</p>
-              )}
-            </div>
+            )}
           </div>
         </div>
       </div>

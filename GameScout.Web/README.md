@@ -23,7 +23,7 @@ list, a row of tiles that scrolls sideways, with Game Pass and Scout's picks on 
 it starts open on wide screens and closed on phones. Vercel shares the list between
 visitors from the same country for up to an hour, so it costs Steam and Epic at most a few requests an hour, and ITAD none.
 
-"Price history" on a card opens a chart of every Steam price change, with the all-time and 6-month lows marked. It
+The chart icon on a card ("See price history") opens a chart of every Steam price change, with the best-ever deal marked. It
 reuses the history the verdict already loaded, kept in memory during the visit, or Vercel's shared copy, so it adds no
 ITAD requests.
 

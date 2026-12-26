@@ -9,13 +9,10 @@ import { ChartIcon, XIcon } from './icons'
 interface PriceHistoryProps {
   game: Pick<StoreGame, 'name' | 'itadId'>
   allTimeLow: PriceLow | null
-  low6Months: PriceLow | null
-  /** A small chart icon for compact rows, instead of the words. */
-  iconOnly?: boolean
 }
 
 /** A button that opens a game's price chart. Nothing loads until it's opened. */
-export function PriceHistoryButton({ game, allTimeLow, low6Months, iconOnly = false }: PriceHistoryProps) {
+export function PriceHistoryButton({ game, allTimeLow }: PriceHistoryProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [isOpen, setIsOpen] = useState(false)
   const titleId = useId()
@@ -31,16 +28,11 @@ export function PriceHistoryButton({ game, allTimeLow, low6Months, iconOnly = fa
       <button
         type="button"
         onClick={open}
-        aria-label={iconOnly ? `Price history of ${game.name}` : undefined}
-        title={iconOnly ? 'Price history' : undefined}
-        className={
-          iconOnly
-            ? 'grid size-7 shrink-0 place-items-center rounded-md text-ink-400 hover:bg-white/5 hover:text-gold-300'
-            : 'flex w-fit items-center gap-1.5 text-xs text-ink-400 hover:text-gold-300'
-        }
+        aria-label={`See price history of ${game.name}`}
+        title="See price history"
+        className="grid size-8 shrink-0 place-items-center rounded-md text-ink-400 hover:bg-white/5 hover:text-gold-300"
       >
-        <ChartIcon className={iconOnly ? 'size-4' : 'size-3.5'} />
-        {!iconOnly && 'Price history'}
+        <ChartIcon className="size-4" />
       </button>
       <dialog
         ref={dialogRef}
@@ -59,7 +51,7 @@ export function PriceHistoryButton({ game, allTimeLow, low6Months, iconOnly = fa
             <XIcon className="size-5" />
           </button>
         </div>
-        <div className="px-5 pb-5 pt-3">{isOpen && <Chart itadId={game.itadId} allTimeLow={allTimeLow} low6Months={low6Months} />}</div>
+        <div className="px-5 pb-5 pt-3">{isOpen && <Chart itadId={game.itadId} allTimeLow={allTimeLow} />}</div>
       </dialog>
     </>
   )
@@ -69,7 +61,7 @@ const WIDTH = 640
 const HEIGHT = 240
 const PAD = { top: 14, right: 14, bottom: 26, left: 64 }
 
-function Chart({ itadId, allTimeLow, low6Months }: { itadId: string; allTimeLow: PriceLow | null; low6Months: PriceLow | null }) {
+function Chart({ itadId, allTimeLow }: { itadId: string; allTimeLow: PriceLow | null }) {
   // From memory when the verdict already loaded it during this visit; otherwise Vercel's shared copy answers.
   const { data, isPending, isError } = useQuery({ queryKey: ['history', itadId], queryFn: () => loadHistory(itadId), staleTime: Infinity })
   const [hover, setHover] = useState<Step | null>(null)
@@ -104,7 +96,6 @@ function Chart({ itadId, allTimeLow, low6Months }: { itadId: string; allTimeLow:
 
   const lows = [
     { label: 'Best ever', low: allTimeLow, className: 'text-gold-300' },
-    { label: 'Best in 6 months', low: low6Months, className: 'text-sky-300' },
   ].filter((entry) => entry.low)
 
   return (
