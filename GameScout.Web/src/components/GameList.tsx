@@ -110,12 +110,12 @@ export function GameList({
   const isRarity = sort.key === 'rarity'
   const displayed = useSettledOrder(isRarity ? sortByRarity(insights.games, sort.direction) : insights.games, SETTLE_MS, isRarity)
   const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
-  // Placeholders for the next games are what loads them on a pause, so the rubber band shows none.
-  const skeletonCount = loadMore === 'pause' ? Math.min(PAGE_SIZE, listed.length - displayed.length) : 0
+  // Placeholders for the next games. With 'pause' they also load them; with 'pull' they're only a preview.
+  const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
   const listRef = useRef<HTMLUListElement>(null)
   // Dragging only makes sense in custom order; with any other sort, the sort decides.
   const canDrag = onReorder !== undefined && sort.key === 'custom'
-  useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
+  useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore, loadMore === 'pause')
   const pullZoneRef = useRef<HTMLDivElement>(null)
   const canPull = loadMore === 'pull' && displayed.length < listed.length
   const { pull, holdBack } = usePullToLoad(pullZoneRef, canPull, showMore)
