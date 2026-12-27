@@ -1,13 +1,3 @@
-import {
-  closestCenter,
-  DndContext,
-  type DragEndEvent,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { type ReactNode, useCallback, useId, useRef, useState } from 'react'
 import type { GameListState } from '../hooks/useGameList'
 import { useInsights } from '../hooks/useInsights'
@@ -15,28 +5,26 @@ import { useReorderAnimation } from '../hooks/useReorderAnimation'
 import { useSettledOrder } from '../hooks/useSettledOrder'
 import { useLoadOnPause } from '../hooks/useLoadOnPause'
 import { PULL_ZONE, usePullToLoad } from '../hooks/usePullToLoad'
-import { sortWishlist, useSortMode } from '../hooks/useSortMode'
+import { useSortMode } from '../hooks/useSortMode'
 import type { ViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
+import { listGames } from '../lib/listedGames'
 import { sortByRarity } from '../lib/rarity'
-import { isOnSale, salesFirst } from '../lib/wishlist'
 import { FreeGamesCheckbox } from './FreeGamesCheckbox'
+import { GameListHeader } from './GameListHeader'
+import { ListNotices } from './ListNotices'
 import { LoadMore } from './LoadMore'
 import { PullToLoad } from './PullToLoad'
 import { Skeletons } from './Skeletons'
+import { SortableGames } from './SortableGames'
 import { SortControl } from './SortControl'
 import { ViewToggle } from './ViewToggle'
-import { WishlistCard } from './WishlistCard'
-import { CompactHeader, WishlistRow } from './WishlistRow'
 
 /** Games shown at first, and added each time the user reaches the end of the list. */
 const PAGE_SIZE = 10
 
 /** How long the rarity order waits for verdicts to stop arriving before cards move. */
 const SETTLE_MS = 600
-
-/** The large first card needs neighbors to fill the space beside it. */
-const MIN_FOR_FEATURED = 3
 
 interface GameListProps {
   title: string
@@ -90,21 +78,10 @@ export function GameList({
   // Not remembered on purpose: free games stay hidden until asked for on each visit.
   const [showFree, setShowFree] = useState(false)
 
-  const sensors = useSensors(
-    // A small drag distance keeps plain clicks on the handle from starting a drag.
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
-
   const { games, error } = list
   const [shownCount, setShownCount] = useState(firstPage)
   const showMore = useCallback(() => setShownCount((count) => count + PAGE_SIZE), [])
-  // Sort the whole list, not just the games on screen, so nothing better is hidden further down.
-  const sorted = sortWishlist(games, sort)
-  const free = keepOrder ? [] : sorted.filter((game) => game.isFree)
-  const paid = salesFirst(sorted.filter((game) => !game.isFree))
-  // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
-  const listed = keepOrder ? sorted : showFree ? [...free, ...paid] : paid
+  const { sorted, free, listed } = listGames(games, { sort, keepOrder, showFree })
   const insights = useInsights(listed.slice(0, shownCount))
   // Sorts only what's loaded, using verdicts already in memory: checking the whole list would cost an ITAD request
   // per game. New verdicts are sorted in with the rest once they stop arriving, so cards move once, not per verdict.
@@ -130,15 +107,6 @@ export function GameList({
     .sort()
     .at(0)
 
-  function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!onReorder || !canDrag || !over || active.id === over.id) return
-    // Includes hidden games, so they keep their place.
-    const ids = sorted.map((game) => game.appId)
-    const from = ids.indexOf(Number(active.id))
-    const to = ids.indexOf(Number(over.id))
-    onReorder(arrayMove(ids, from, to))
-  }
-
   return (
     // Without overflow-anchor: none, browsers scroll to keep the skeletons in view when new games are added above
     // them, and the whole list would load by itself.
@@ -148,51 +116,40 @@ export function GameList({
       style={holdBack ? { translate: `0 ${holdBack}px` } : undefined}
       className="group/list flex flex-col gap-4 [overflow-anchor:none]"
     >
-      {/* A rule under the title and controls separates them from the games, with no box around them. */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.07] pb-3">
-        <div>
-          <h2 id={headingId} className="font-display text-xl font-bold text-ink-100">
-            {title} {games.length > 0 && <span className="text-ink-500">({listed.length})</span>}
-          </h2>
-          {note && <p className="text-sm text-ink-400">{note}</p>}
-          {lastUpdated && <p className="text-xs text-ink-500">Prices updated {formatRelative(lastUpdated)}</p>}
-        </div>
-        {games.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <SortControl
-              sort={sort}
-              customLabel={orderLabel}
-              onChange={(next) => {
-                setSort(next)
-                setShownCount(firstPage)
-              }}
-            />
-            {free.length > 0 && (
-              <FreeGamesCheckbox
-                count={free.length}
-                checked={showFree}
+      <GameListHeader
+        headingId={headingId}
+        title={title}
+        count={games.length > 0 ? listed.length : null}
+        note={note}
+        updated={lastUpdated ? formatRelative(lastUpdated) : null}
+        controls={
+          games.length > 0 && (
+            <>
+              <SortControl
+                sort={sort}
+                customLabel={orderLabel}
                 onChange={(next) => {
-                  setShowFree(next)
+                  setSort(next)
                   setShownCount(firstPage)
                 }}
               />
-            )}
-            <ViewToggle mode={viewMode} onChange={onViewModeChange} />
-          </div>
-        )}
-      </div>
+              {free.length > 0 && (
+                <FreeGamesCheckbox
+                  count={free.length}
+                  checked={showFree}
+                  onChange={(next) => {
+                    setShowFree(next)
+                    setShownCount(firstPage)
+                  }}
+                />
+              )}
+              <ViewToggle mode={viewMode} onChange={onViewModeChange} />
+            </>
+          )
+        }
+      />
 
-      {isWaitingOnLimit && (
-        <p role="status" className="rounded-md border border-gold-400/30 bg-gold-400/10 px-3 py-2 text-sm text-gold-300">
-          Busy right now, retrying shortly. Prices and verdicts will fill in by themselves.
-        </p>
-      )}
-
-      {error && games.length > 0 && (
-        <p role="alert" className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
-          {error.message}
-        </p>
-      )}
+      <ListNotices isWaitingOnLimit={isWaitingOnLimit} error={games.length > 0 ? error : null} />
 
       {list.isPending ? (
         <ul className={viewMode === 'compact' ? 'divide-y divide-ink-800' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'}>
@@ -212,41 +169,18 @@ export function GameList({
           Every game here is free. Tick "Show free games" to see them.
         </p>
       ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={displayed.map((game) => game.appId)} strategy={viewMode === 'compact' ? verticalListSortingStrategy : rectSortingStrategy} disabled={!canDrag}>
-            {viewMode === 'compact' ? (
-              <div className="overflow-hidden rounded-xl border border-ink-800">
-                <CompactHeader />
-                <ul ref={listRef} className="relative divide-y divide-ink-800">
-                  {displayed.map((item) => (
-                    <WishlistRow
-                      key={item.appId}
-                      game={item}
-                      canDrag={canDrag}
-                      rank={rankOf(item.appId)}
-                      onRemove={onRemove && (() => onRemove(item.appId))}
-                    />
-                  ))}
-                  <Skeletons count={skeletonCount} compact />
-                </ul>
-              </div>
-            ) : (
-              <ul ref={listRef} className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-                {displayed.map((item, index) => (
-                  <WishlistCard
-                    key={item.appId}
-                    game={item}
-                    featured={index === 0 && listed.length >= MIN_FOR_FEATURED && isOnSale(item)}
-                    canDrag={canDrag}
-                    rank={rankOf(item.appId)}
-                    onRemove={onRemove && (() => onRemove(item.appId))}
-                  />
-                ))}
-                <Skeletons count={skeletonCount} compact={false} />
-              </ul>
-            )}
-          </SortableContext>
-        </DndContext>
+        <SortableGames
+          games={displayed}
+          allIds={sorted.map((game) => game.appId)}
+          listedCount={listed.length}
+          viewMode={viewMode}
+          canDrag={canDrag}
+          skeletonCount={skeletonCount}
+          listRef={listRef}
+          rankOf={rankOf}
+          onRemove={onRemove}
+          onReorder={onReorder}
+        />
       )}
 
       {displayed.length < listed.length &&
