@@ -8,11 +8,10 @@ const VIEWPORT = { rootMargin: '0px 0px -150px 0px' }
 
 /**
  * Loads the next games once the list's skeletons have stayed on screen for a moment. `listState` must change
- * whenever the skeletons do, so the new ones are watched. Off when `enabled` is false.
+ * whenever the skeletons do, so the new ones are watched.
  */
-export function useLoadOnPause(listRef: RefObject<HTMLElement | null>, listState: string, onLoad: () => void, enabled = true) {
+export function useLoadOnPause(listRef: RefObject<HTMLElement | null>, listState: string, onLoad: () => void) {
   useEffect(() => {
-    if (!enabled) return
     const skeletons = listRef.current?.querySelectorAll('[data-skeleton]') ?? []
     if (skeletons.length === 0) return
 
@@ -36,5 +35,5 @@ export function useLoadOnPause(listRef: RefObject<HTMLElement | null>, listState
       clearTimeout(timer)
       observer.disconnect()
     }
-  }, [listRef, listState, onLoad, enabled])
+  }, [listRef, listState, onLoad])
 }
