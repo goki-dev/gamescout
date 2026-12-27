@@ -135,8 +135,9 @@ pushes it down the page or opens by itself.
 
 - [x] Move Free loot from above the list into the side panel, as compact rows: small image, name, store and "Ends in 22h"
 - [x] Keep upcoming and mystery games at the end of the section, dimmed
-- [x] GOG giveaways: games 100% off in GOG's public catalog. No giveaway ran while this was built, so check the first
-      one shows up (GOG gives no end date).
+- [x] GOG giveaways: games 100% off in GOG's public catalog (no end date given), and the giveaway on GOG's homepage,
+      read from its page-sections API with its end date. Homepage giveaways keep their price in the catalog, so the
+      first check alone missed Memoria in December 2026.
 
 **Xbox Game Pass**
 

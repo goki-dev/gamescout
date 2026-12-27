@@ -412,3 +412,41 @@ test('freegames: GOG games that are 100% off, without always-free or adult games
   const gog = calls.find((c) => c.url.hostname === 'catalog.gog.com')!.url.searchParams
   assert.deepEqual([gog.get('price'), gog.get('discounted'), gog.get('countryCode')], ['between:0,0', 'eq:true', 'PH'])
 })
+
+test("freegames: GOG's homepage giveaway, with its end date, once even when the catalog also has it", async () => {
+  const product = { id: '7', title: 'Memoria', slug: 'memoria', coverHorizontal: 'https://img.test/7.png', price: { base: '$19.99' }, tags: [] }
+  mockFetch({
+    '/search/results/': { items: [] },
+    '/v1/pages/2f': {
+      sections: [
+        { sectionId: 'spot', sectionType: 'BIG_SPOT_V2_SECTION' },
+        { sectionId: 'gift', sectionType: 'GIVEAWAY_SECTION' },
+        { sectionId: 'old', sectionType: 'GIVEAWAY_SECTION' },
+      ],
+    },
+    '/v1/pages/2f/sections/gift': { properties: { endDate: '2099-12-28T16:00:59.000+02:00', product } },
+    '/v1/pages/2f/sections/old': { properties: { endDate: '2001-01-01T00:00:00.000Z', product: { ...product, id: '8' } } },
+    '/v1/catalog': {
+      products: [{ ...product, storeLink: 'https://www.gog.com/en/game/memoria', price: { base: '$19.99', finalMoney: { amount: '0' }, baseMoney: { amount: '19.99' } } }],
+    },
+  })
+  const list = await (await freeGames(request('freegames'))).json()
+  assert.deepEqual(list, [
+    {
+      id: 'gog-7',
+      store: 'gog',
+      appId: null,
+      name: 'Memoria',
+      imageUrl: 'https://img.test/7.png',
+      url: 'https://www.gog.com/en/game/memoria',
+      regularPriceText: '$19.99',
+      startsAt: null,
+      endsAt: '2099-12-28T14:00:59.000Z',
+      isMystery: false,
+      reviews: null,
+    },
+  ])
+  // Only the homepage's giveaway sections are asked for.
+  const asked = calls.filter((c) => c.url.hostname === 'sections.gog.com').map((c) => c.url.pathname)
+  assert.deepEqual(asked.sort(), ['/v1/pages/2f', '/v1/pages/2f/sections/gift', '/v1/pages/2f/sections/old'])
+})

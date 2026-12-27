@@ -1,11 +1,10 @@
+import { isAdult, toGogLoot } from './gogItems.js'
 import { fetchJson } from './http.js'
 
-/** Tags of games GameScout doesn't list. */
-const ADULT_TAGS = new Set(['nsfw', 'hentai', 'sexual-content', 'nudity'])
-
 /**
- * Games GOG gives away to keep: 100% off in its public catalog, at no cost. Games that are always free aren't
- * discounted, so they're left out. GOG doesn't give the giveaway's end date.
+ * Games GOG gives away to keep as a 100% discount in its public catalog. Games that are always free aren't
+ * discounted, so they're left out. The catalog doesn't give the giveaway's end date. GOG's homepage giveaways keep
+ * their price in the catalog, so `gogHomepage.js` finds those.
  */
 export async function getGogGiveaways(/** @type {string} */ country) {
   const params = new URLSearchParams({
@@ -23,20 +22,7 @@ export async function getGogGiveaways(/** @type {string} */ country) {
     .filter((product) => {
       const price = product.price ?? {}
       const isGiveaway = Number(price.finalMoney?.amount) === 0 && Number(price.baseMoney?.amount) > 0
-      const isAdult = (product.tags ?? []).some((/** @type {any} */ tag) => ADULT_TAGS.has(tag.slug))
-      return isGiveaway && !isAdult
+      return isGiveaway && !isAdult(product)
     })
-    .map((product) => ({
-      id: `gog-${product.id}`,
-      store: 'gog',
-      appId: null,
-      name: product.title ?? 'GOG game',
-      imageUrl: typeof product.coverHorizontal === 'string' ? product.coverHorizontal : null,
-      url: typeof product.storeLink === 'string' ? product.storeLink : 'https://www.gog.com/',
-      regularPriceText: product.price?.base ?? null,
-      startsAt: null,
-      endsAt: null,
-      isMystery: false,
-      reviews: null,
-    }))
+    .map((product) => toGogLoot(product, null))
 }
