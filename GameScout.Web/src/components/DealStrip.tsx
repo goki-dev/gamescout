@@ -47,7 +47,7 @@ function lastSaleCell(sale: PastSale | null, currency: string | null, hasHistory
 }
 
 interface DealStripProps {
-  game: Pick<StoreGame, 'name' | 'itadId'>
+  game: Pick<StoreGame, 'name' | 'itadId' | 'price' | 'storeDeals' | 'storeUrl'>
   insights: Pick<PriceInsights, 'allTimeLow' | 'lastSale' | 'currency' | 'hasLimitedHistory'>
   isLoading: boolean
 }

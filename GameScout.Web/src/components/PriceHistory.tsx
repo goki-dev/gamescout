@@ -5,13 +5,14 @@ import { loadHistory } from '../lib/historyMemory'
 import { formatDate, formatMoney } from '../lib/format'
 import { stepAt, stepPath, summarize, toSteps, type Step } from '../lib/priceChart'
 import { ChartIcon, XIcon } from './icons'
+import { StorePrices } from './StorePrices'
 
 interface PriceHistoryProps {
-  game: Pick<StoreGame, 'name' | 'itadId'>
+  game: Pick<StoreGame, 'name' | 'itadId' | 'price' | 'storeDeals' | 'storeUrl'>
   allTimeLow: PriceLow | null
 }
 
-/** A button that opens a game's price chart. Nothing loads until it's opened. */
+/** A button that opens a game's price chart and today's prices in other stores. The chart loads only when opened. */
 export function PriceHistoryButton({ game, allTimeLow }: PriceHistoryProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -51,7 +52,10 @@ export function PriceHistoryButton({ game, allTimeLow }: PriceHistoryProps) {
             <XIcon className="size-5" />
           </button>
         </div>
-        <div className="px-5 pb-5 pt-3">{isOpen && <Chart itadId={game.itadId} allTimeLow={allTimeLow} />}</div>
+        <div className="px-5 pb-5 pt-3">
+          {isOpen && <Chart itadId={game.itadId} allTimeLow={allTimeLow} />}
+          {isOpen && <StorePrices game={game} />}
+        </div>
       </dialog>
     </>
   )

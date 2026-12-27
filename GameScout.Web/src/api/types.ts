@@ -111,6 +111,21 @@ export interface SteamWishlistItem {
   addedAt: string
 }
 
+/** One other store's current price for a game, from ITAD. */
+export interface StoreDeal {
+  /** GOG, Epic Games Store, Green Man Gaming or Fanatical. */
+  store: string
+  priceCents: number
+  regularCents: number
+  currency: string
+  discountPercent: number
+  endsAt: string | null
+  /** What the copy runs on, e.g. ["Steam"] for a Steam key; empty for DRM-free. */
+  drm: string[]
+  /** ITAD's link to the store's page; null when there's none. */
+  url: string | null
+}
+
 export interface StoreGame {
   appId: number
   name: string
@@ -135,6 +150,8 @@ export interface StoreGame {
   itadId: string | null
   /** Steam's most-voted tags, most votes first. Missing in prices saved before tags were added. */
   tagIds?: number[]
+  /** Other stores' current prices, Steam's currency first. Missing in prices saved before stores were added. */
+  storeDeals?: StoreDeal[]
   fetchedAt: string
 }
 

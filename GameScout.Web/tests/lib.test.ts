@@ -200,3 +200,21 @@ test('price chart: steps without repeats, held until now, with a summary', () =>
   assert.deepEqual(summarize(steps), { since: steps[0].t, changes: 2, lowest: steps[1], highest: 100000, current: 50000 })
   assert.equal(summarize([]), null)
 })
+
+test('cheaper elsewhere: only a lower price in Steam’s currency counts', async () => {
+  const { cheaperElsewhere, copyType } = await import('../src/lib/storeDeals.ts')
+  const steam = { currency: 'PHP', finalCents: 72800, initialCents: 91000, discountPercent: 20 }
+  const deal = (store: string, priceCents: number, currency = 'PHP', drm: string[] = ['Steam']) => ({
+    store, priceCents, regularCents: 91000, currency, discountPercent: 30, endsAt: null, drm, url: null,
+  })
+  const deals = [deal('Fanatical', 65000), deal('Green Man Gaming', 60000), deal('GOG', 100, 'USD', []), deal('Epic Games Store', 80000, 'PHP', [])]
+  assert.equal(cheaperElsewhere(steam, deals)?.store, 'Green Man Gaming')
+  assert.equal(cheaperElsewhere(steam, [deal('GOG', 100, 'USD', [])]), null) // another currency isn't compared
+  assert.equal(cheaperElsewhere(steam, [deal('Epic Games Store', 80000)]), null) // dearer than Steam
+  assert.equal(cheaperElsewhere(null, deals), null)
+  assert.equal(cheaperElsewhere(steam, undefined), null) // saved before stores were added
+  assert.deepEqual(
+    [copyType(deal('Fanatical', 1)), copyType(deal('GOG', 1, 'USD', [])), copyType(deal('Epic Games Store', 1, 'PHP', []))],
+    ['Steam key', 'DRM-free on GOG', 'On Epic Games'],
+  )
+})

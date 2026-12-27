@@ -6,6 +6,7 @@ import { lastSaleText } from '../lib/lastSale'
 import { saleStanding } from '../lib/saleStanding'
 import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
+import { CheaperElsewhere } from './CheaperElsewhere'
 import { GripIcon, XIcon } from './icons'
 import { PriceTag } from './PriceTag'
 import { GamePassTag } from './GamePassTag'
@@ -127,6 +128,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
           <div className="flex flex-col">
             <PriceTag price={game.price} isFree={game.isFree} />
             {standing && <span className="text-[11px] font-medium text-sky-300">{standing}</span>}
+            <CheaperElsewhere game={game} />
             <SaleEnds endsAt={game.saleEndsAt} short />
           </div>
           <span className="lg:hidden">

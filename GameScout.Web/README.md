@@ -8,7 +8,7 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/resolve?name=` | The Steam ID behind a custom profile address (steamcommunity.com/id/name) |
 | `/api/profile?steamid=` | The user's Steam name and avatar |
 | `/api/topsales` | Steam's best-selling games on sale |
-| `/api/games?appids=` | Names, images, review scores and bundles from Steam; prices from IsThereAnyDeal (ITAD) |
+| `/api/games?appids=` | Names, images, review scores and bundles from Steam; prices on Steam, GOG, Epic, Green Man Gaming and Fanatical from IsThereAnyDeal (ITAD), in one request |
 | `/api/history?id=` | One game's Steam price history from ITAD |
 | `/api/ids?appids=` | ITAD's game id for each Steam app id. Used by the Wishlist Lows extension |
 | `/api/suggest` | Well-reviewed best sellers and upcoming games for one Steam tag, shared between visitors from the same country |

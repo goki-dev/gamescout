@@ -84,11 +84,39 @@ test('games: combines Steam details with ITAD prices for the visitor’s country
     '/games/prices/v3': [
       {
         id: HADES,
-        deals: [{ shop: { id: 61 }, price: { amount: 728, currency: 'PHP' }, regular: { amount: 910 }, cut: 20, expiry: null }],
+        deals: [
+          { shop: { id: 61 }, price: { amount: 728, currency: 'PHP' }, regular: { amount: 910 }, cut: 20, expiry: null },
+          {
+            shop: { id: 36, name: 'GreenManGaming' },
+            price: { amount: 650.5, currency: 'PHP' },
+            regular: { amount: 910 },
+            cut: 29,
+            expiry: '2026-12-31T23:59:00+01:00',
+            drm: [{ id: 61, name: 'Steam' }],
+            url: 'https://itad.test/gmg',
+          },
+          { shop: { id: 35, name: 'GOG' }, price: { amount: 15.99, currency: 'USD' }, regular: { amount: 19.99 }, cut: 20, drm: [], url: 'javascript:x' },
+          { shop: { id: 99, name: 'Unwanted' }, price: { amount: 1, currency: 'PHP' }, regular: { amount: 9 }, cut: 90 },
+        ],
       },
     ],
   })
   const [hades, dota, unknown] = await (await games(request('games?appids=1145350,570,99'))).json()
+  // Other stores come from the same ITAD request: Steam's currency first, then others, only the chosen stores, safe links.
+  assert.deepEqual(hades.storeDeals, [
+    {
+      store: 'Green Man Gaming',
+      priceCents: 65050,
+      regularCents: 91000,
+      currency: 'PHP',
+      discountPercent: 29,
+      endsAt: '2026-12-31T22:59:00.000Z',
+      drm: ['Steam'],
+      url: 'https://itad.test/gmg',
+    },
+    { store: 'GOG', priceCents: 1599, regularCents: 1999, currency: 'USD', discountPercent: 20, endsAt: null, drm: [], url: null },
+  ])
+  assert.deepEqual(dota.storeDeals, [])
 
   assert.equal(hades.name, 'Hades II')
   assert.equal(hades.headerImageUrl, 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/abc/header.jpg?t=1')
@@ -105,7 +133,9 @@ test('games: combines Steam details with ITAD prices for the visitor’s country
 
   const prices = calls.find((c) => c.url.pathname === '/games/prices/v3')
   assert.equal(prices?.url.searchParams.get('country'), 'PH')
+  assert.equal(prices?.url.searchParams.get('shops'), '61,35,16,36,6')
   assert.equal(prices?.init?.body, JSON.stringify([HADES]))
+  assert.equal(calls.filter((c) => c.url.pathname === '/games/prices/v3').length, 1)
 })
 
 test('games: a regular price of 0 means free, but a giveaway keeps its price', async () => {
