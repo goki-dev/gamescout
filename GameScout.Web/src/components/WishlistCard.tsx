@@ -41,7 +41,7 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
   const release = releaseLabel(game)
   const { insights } = game
 
-  const standing = saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: insights.biggerDiscountEndedAt })
+  const standing = saleStanding({ ...insights, discountPercent: game.price?.discountPercent ?? 0 })
   const isChecking = insights.recommendation.verdict === 'Checking'
   const { verdict, reason } = insights.recommendation
   const isGlowing = glows(verdict)

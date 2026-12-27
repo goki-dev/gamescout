@@ -73,6 +73,8 @@ export interface PriceInsights {
   low12Months: PriceLow | null
   /** When a bigger discount than the current one last ended. Null when not on sale, or at its biggest discount ever. */
   biggerDiscountEndedAt: string | null
+  /** When the game was last at least this discounted before the current sale. Null when it never was, or not on sale. */
+  asDeepEndedAt: string | null
   /** The latest sale before the current one, if any. */
   lastSale: PastSale | null
   historyStartsAt: string | null

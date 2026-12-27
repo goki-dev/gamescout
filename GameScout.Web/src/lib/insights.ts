@@ -41,6 +41,7 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
     allTimeLow,
     low12Months,
     biggerDiscountEndedAt: price && price.discountPercent > 0 ? biggerDiscountEndedAt(points) : null,
+    asDeepEndedAt: price && price.discountPercent > 0 ? asDeepEndedAt(points) : null,
     lastSale: findLastSale(points),
     historyStartsAt,
     hasLimitedHistory,
@@ -95,6 +96,19 @@ export function biggerDiscountEndedAt(sortedPoints: PricePoint[]): string | null
   const current = sortedPoints.at(-1)
   if (!current) return null
   const last = sortedPoints.findLastIndex((p) => p.discountPercent > current.discountPercent)
+  return last === -1 ? null : sortedPoints[last + 1].at
+}
+
+/**
+ * When the game was last at least this discounted before the current sale: the time the next price change ended
+ * that earlier sale. Null when the current discount has never been reached before.
+ */
+export function asDeepEndedAt(sortedPoints: PricePoint[]): string | null {
+  const current = sortedPoints.at(-1)
+  if (!current) return null
+  // The current sale started after the last point at a different discount.
+  const saleStart = sortedPoints.findLastIndex((p) => p.discountPercent !== current.discountPercent) + 1
+  const last = sortedPoints.slice(0, saleStart).findLastIndex((p) => p.discountPercent >= current.discountPercent)
   return last === -1 ? null : sortedPoints[last + 1].at
 }
 

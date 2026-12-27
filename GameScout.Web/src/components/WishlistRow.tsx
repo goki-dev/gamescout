@@ -70,7 +70,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
   const { insights } = game
   const { currency } = insights
   const lastSale = lastSaleText(game)
-  const standing = saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: insights.biggerDiscountEndedAt })
+  const standing = saleStanding({ ...insights, discountPercent: game.price?.discountPercent ?? 0 })
 
   return (
     <li

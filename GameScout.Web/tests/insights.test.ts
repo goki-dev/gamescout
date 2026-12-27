@@ -171,12 +171,26 @@ test('says when a bigger discount last ended', () => {
   assert.equal(calc(2000, 0, ...past).biggerDiscountEndedAt, null) // not on sale
 })
 
+test('says when the game was last this discounted', () => {
+  const past = [at(400, 2000), sale(300, 500, 75), at(290, 2000), sale(100, 1500, 25), at(90, 2000)]
+  assert.equal(calc(500, 75, ...past, sale(3, 500, 75)).asDeepEndedAt, daysAgo(290)) // ties the 75% from 300 days ago
+  assert.equal(calc(1000, 50, ...past).asDeepEndedAt, daysAgo(290)) // the 75% was at least as deep
+  assert.equal(calc(1500, 25, ...past).asDeepEndedAt, daysAgo(90)) // the latest sale at 25% or more
+  assert.equal(calc(400, 80, ...past).asDeepEndedAt, null) // never this deep before
+  assert.equal(calc(2000, 0, ...past).asDeepEndedAt, null) // not on sale
+})
+
 test('describes how the current sale compares', () => {
   const now = NOW.getTime()
-  assert.equal(saleStanding({ discountPercent: 0, biggerDiscountEndedAt: daysAgo(290) }, now), null) // not on sale
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: null }, now), null) // a record: the verdict says so
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(10) }, now), null) // beaten this month
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(40) }, now), 'Best in 1 month')
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(290) }, now), 'Best in 9 months')
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(800) }, now), 'Best in 2 years')
+  const standing = (discountPercent: number, biggerDiscountEndedAt: string | null, asDeepEndedAt: string | null = null) =>
+    saleStanding({ discountPercent, biggerDiscountEndedAt, asDeepEndedAt }, now)
+  assert.equal(standing(0, daysAgo(290)), null) // not on sale
+  assert.equal(standing(50, null), null) // a new record: the verdict says so
+  assert.equal(standing(50, daysAgo(10)), null) // beaten this month
+  assert.equal(standing(50, daysAgo(40)), 'Best in 1 month')
+  assert.equal(standing(50, daysAgo(290)), 'Best in 9 months')
+  assert.equal(standing(50, daysAgo(800)), 'Best in 2 years')
+  // Ties its biggest discount ever: how long since it was last this deep.
+  assert.equal(standing(50, null, daysAgo(70)), 'Last this deep 2 months ago')
+  assert.match(standing(50, null, daysAgo(10)) ?? '', /^Last this deep [A-Z][a-z]{2} \d/)
 })
