@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
+import { endCrisp, startCrisp } from '../lib/crispHover'
 import { resetPointer, trackPointer } from '../lib/pointer'
 import { saleStanding } from '../lib/saleStanding'
 import { glows, rarityStyle } from '../lib/verdicts'
@@ -50,8 +51,12 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
     <li
       ref={setNodeRef}
       data-reorder-id={game.appId}
+      onPointerEnter={startCrisp}
       onPointerMove={trackPointer}
-      onPointerLeave={resetPointer}
+      onPointerLeave={(event) => {
+        resetPointer(event)
+        endCrisp(event)
+      }}
       // Translate only: cards differ in size, and the default transform would stretch them while dragging.
       style={{ ...rarityStyle(verdict), transform: CSS.Translate.toString(transform), transition }}
       className={`relative flex min-w-0 ${isDragging ? 'z-10 opacity-90' : 'loot-hover'} ${
