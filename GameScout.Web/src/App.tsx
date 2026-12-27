@@ -16,6 +16,9 @@ import { useViewMode, type ViewMode } from './hooks/useViewMode'
 const SEARCH_DELAY_MS = 700
 const MIN_QUERY_LENGTH = 2
 
+/** Top sellers fill more of the page at first, since there's no wishlist to show. */
+const TOP_SALES_FIRST_PAGE = 14
+
 export default function App() {
   const [steamId, setSteamId] = useSteamId()
   const [typed, setTyped] = useState('')
@@ -134,6 +137,8 @@ function TopSales({ viewMode, onViewModeChange }: ViewProps) {
       sortKey="gamescout.topSalesSort"
       orderLabel="Best selling"
       showRank
+      firstPage={TOP_SALES_FIRST_PAGE}
+      loadMore="pull"
       viewMode={viewMode}
       onViewModeChange={onViewModeChange}
       empty={<p className="text-sm text-ink-400">Steam has no top sales right now. You can still search for a game above.</p>}
