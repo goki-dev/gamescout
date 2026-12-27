@@ -53,17 +53,17 @@ test('a new record discount is BuyNow, and stays so for the whole sale', () => {
   const past = [at(400, 2000), sale(200, 1000, 50), at(190, 2000)]
   const { recommendation } = calc(500, 75, ...past)
   assert.equal(recommendation.verdict, 'BuyNow')
-  assert.equal(recommendation.reason, '75% off, its biggest discount ever. Previous best: 50% off.')
+  assert.equal(recommendation.reason, '75% off, a new record. Previous best: 50% off.')
   assert.equal(calc(500, 75, ...past, sale(6, 500, 75), sale(1, 500, 75)).recommendation.verdict, 'BuyNow')
   const firstSale = calc(1000, 50, at(400, 2000)).recommendation
-  assert.deepEqual(firstSale, { verdict: 'BuyNow', reason: '50% off, its biggest discount ever.' })
+  assert.deepEqual(firstSale, { verdict: 'BuyNow', reason: '50% off, a new record.' })
 })
 
 test('matching the biggest discount is EpicDeal', () => {
   const past = [sale(600, 500, 75), at(590, 2000), sale(400, 500, 75), at(390, 2000), sale(200, 500, 75), at(190, 2000)]
   const { recommendation } = calc(500, 75, ...past, sale(6, 500, 75))
   assert.equal(recommendation.verdict, 'EpicDeal')
-  assert.equal(recommendation.reason, '75% off, matching its biggest discount ever. Also this deep in May 2026 and Nov 2025.')
+  assert.equal(recommendation.reason, '75% off, matching its record. Also this deep in May 2026 and Nov 2025.')
 })
 
 test('a new record discount is BuyNow at any size', () => {
@@ -149,7 +149,7 @@ test('a past giveaway is left out of the best deals', () => {
   const past = [at(400, 2000), sale(300, 0, 100), at(290, 2000), sale(100, 1000, 50), at(90, 2000)]
   const r = calc(500, 75, ...past)
   assert.equal(r.allTimeLow?.discountPercent, 75)
-  assert.deepEqual(r.recommendation, { verdict: 'BuyNow', reason: '75% off, its biggest discount ever. Previous best: 50% off.' })
+  assert.deepEqual(r.recommendation, { verdict: 'BuyNow', reason: '75% off, a new record. Previous best: 50% off.' })
   assert.equal(calc(1000, 50, ...past).recommendation.verdict, 'EpicDeal')
   assert.equal(calc(2000, 0, ...past).low12Months?.discountPercent, 50)
 })

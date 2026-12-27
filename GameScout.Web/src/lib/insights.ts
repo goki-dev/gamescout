@@ -171,14 +171,14 @@ function recommend(
     if (previousBest === null || discount <= previousBest) {
       const months = [...new Set(earlierDatesAt(discount, points).map(month))]
       const also = months.length > 0 ? ` Also this deep in ${months.slice(0, 2).join(' and ')}.` : ''
-      return { verdict: 'EpicDeal', reason: `${discount}% off, matching its biggest discount ever.${also}` }
+      return { verdict: 'EpicDeal', reason: `${discount}% off, matching its record.${also}` }
     }
     // On a first sale, the previous best is no discount at all, which says nothing.
     const previous = previousBest > 0 ? ` Previous best: ${previousBest}% off.` : ''
     return {
       // Any new record discount is Legendary, however big. Ties with an earlier one stay Epic.
       verdict: 'BuyNow',
-      reason: `${discount}% off, its biggest discount ever.${previous}`,
+      reason: `${discount}% off, a new record.${previous}`,
     }
   }
   if (discount >= low12.discountPercent) {
