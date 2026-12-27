@@ -3,7 +3,7 @@ import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordi
 import type { Ref } from 'react'
 import type { GameDetails } from '../api/types'
 import type { ViewMode } from '../hooks/useViewMode'
-import { isOnSale } from '../lib/wishlist'
+import { isOnSale } from '../lib/sale'
 import { Skeletons } from './Skeletons'
 import { WishlistCard } from './WishlistCard'
 import { CompactHeader, WishlistRow } from './WishlistRow'

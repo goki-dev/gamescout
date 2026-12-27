@@ -1,5 +1,6 @@
 import type { BundleDeal, Price } from '../api/types'
 import { formatCountdown } from '../lib/format'
+import { discountOf } from '../lib/sale'
 import { BoxIcon } from './icons'
 import { Tooltip } from './Tooltip'
 
@@ -13,7 +14,7 @@ interface BundleChipProps {
 
 /** Small violet hint that the game is cheaper as part of a Steam bundle. Links to the bundle. */
 export function BundleChip({ deal, price, iconOnly = false }: BundleChipProps) {
-  if (!deal || deal.discountPercent <= (price?.discountPercent ?? 0)) return null
+  if (!deal || deal.discountPercent <= discountOf({ price })) return null
 
   const others = deal.otherDealCount
   const bundleEnds = deal.endsAt ? formatCountdown(deal.endsAt) : null

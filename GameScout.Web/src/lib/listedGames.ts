@@ -1,6 +1,6 @@
 import type { StoreGame } from '../api/types'
 import { sortWishlist, type SortMode } from './sorts.ts'
-import { salesFirst } from './wishlist.ts'
+import { salesFirst } from './sale.ts'
 
 export interface ListOptions {
   sort: SortMode
