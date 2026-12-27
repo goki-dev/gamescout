@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useId, useRef, useState, type PointerEvent } from 'react'
+import { createPortal } from 'react-dom'
 import type { PriceLow, StoreGame } from '../api/types'
 import { loadHistory } from '../lib/historyMemory'
 import { formatDate, formatMoney } from '../lib/format'
@@ -35,28 +36,35 @@ export function PriceHistoryButton({ game, allTimeLow }: PriceHistoryProps) {
       >
         <ChartIcon className="size-4" />
       </button>
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={titleId}
-        onClose={() => setIsOpen(false)}
-        // A click on the dimmed area outside the box closes it.
-        onClick={(e) => e.target === dialogRef.current && dialogRef.current?.close()}
-        className="popup m-auto w-[min(44rem,calc(100vw-2rem))] rounded-xl border border-white/10 bg-ink-900 p-0 text-ink-200 backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm"
-      >
-        <div className="flex items-start justify-between gap-3 px-5 pt-4">
-          <h2 id={titleId} className="font-display text-lg font-bold text-ink-100">
-            {game.name}
-            <span className="block text-sm font-normal text-ink-400">Price on Steam over time</span>
-          </h2>
-          <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close" className="rounded-md p-1 text-ink-400 hover:text-ink-100">
-            <XIcon className="size-5" />
-          </button>
-        </div>
-        <div className="px-5 pb-5 pt-3">
-          {isOpen && <Chart itadId={game.itadId} allTimeLow={allTimeLow} />}
-          {isOpen && <StorePrices game={game} />}
-        </div>
-      </dialog>
+      {/* On the page, not in the card: a hovered card is drawn at double size (zoom: 2, crispHover.ts), which the
+          dialog would inherit. */}
+      {createPortal(
+        <dialog
+          ref={dialogRef}
+          aria-labelledby={titleId}
+          onClose={() => setIsOpen(false)}
+          // React passes events from here up to the card, which would tilt it behind the dialog.
+          onPointerMove={(e) => e.stopPropagation()}
+          // A click on the dimmed area outside the box closes it.
+          onClick={(e) => e.target === dialogRef.current && dialogRef.current?.close()}
+          className="popup m-auto w-[min(44rem,calc(100vw-2rem))] rounded-xl border border-white/10 bg-ink-900 p-0 text-ink-200 backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm"
+        >
+          <div className="flex items-start justify-between gap-3 px-5 pt-4">
+            <h2 id={titleId} className="font-display text-lg font-bold text-ink-100">
+              {game.name}
+              <span className="block text-sm font-normal text-ink-400">Price on Steam over time</span>
+            </h2>
+            <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close" className="rounded-md p-1 text-ink-400 hover:text-ink-100">
+              <XIcon className="size-5" />
+            </button>
+          </div>
+          <div className="px-5 pb-5 pt-3">
+            {isOpen && <Chart itadId={game.itadId} allTimeLow={allTimeLow} />}
+            {isOpen && <StorePrices game={game} />}
+          </div>
+        </dialog>,
+        document.body,
+      )}
     </>
   )
 }
