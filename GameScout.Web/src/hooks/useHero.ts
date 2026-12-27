@@ -2,7 +2,7 @@ import { type QueryClient, useQuery } from '@tanstack/react-query'
 import { nextPriceUpdate } from '../../api/_lib/priceUpdate.js'
 import type { StoreGame } from '../api/types'
 import { load, save } from '../lib/storage'
-import { gamesQuery, insightsQuery, topSalesQuery } from './useGames'
+import { gamesQuery, insightsQuery, topSalesQuery } from '../api/queries'
 
 const STORAGE_KEY = 'gamescout.heroGames'
 /** The top Legendary drop and five more. */

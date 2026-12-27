@@ -1,6 +1,6 @@
-import { api } from '../api/client'
+import { api } from '../api/client.ts'
 import type { PricePoint } from '../api/types'
-import { limitConcurrency } from './limitConcurrency'
+import { limitConcurrency } from './limitConcurrency.ts'
 
 // History is one request per game, so don't send a whole wishlist's worth at once.
 const getHistory = limitConcurrency(api.getHistory, 6)
