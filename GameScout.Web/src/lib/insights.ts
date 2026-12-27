@@ -40,7 +40,6 @@ export function calculateInsights({ isFree, price }: CurrentPrice, history: Pric
     currency: price?.currency ?? points[0]?.currency ?? null,
     allTimeLow,
     low12Months,
-    biggerDiscountEndedAt: price && price.discountPercent > 0 ? biggerDiscountEndedAt(points) : null,
     lastSale: findLastSale(points),
     historyStartsAt,
     hasLimitedHistory,
@@ -85,17 +84,6 @@ export function bestDealSince(sortedPoints: PricePoint[], since?: Date): PriceLo
   }
   if (carriedIn) consider(carriedIn, start)
   return best
-}
-
-/**
- * When a bigger discount than the current one was last in effect: the time the next price change replaced it.
- * Null when the current discount is the biggest ever.
- */
-export function biggerDiscountEndedAt(sortedPoints: PricePoint[]): string | null {
-  const current = sortedPoints.at(-1)
-  if (!current) return null
-  const last = sortedPoints.findLastIndex((p) => p.discountPercent > current.discountPercent)
-  return last === -1 ? null : sortedPoints[last + 1].at
 }
 
 /** The latest sale that has ended, at its biggest discount. Changes without a full-price gap count as one sale. */

@@ -70,7 +70,6 @@ function withoutInsights(recommendation: Recommendation): PriceInsights {
     currency: null,
     allTimeLow: null,
     low12Months: null,
-    biggerDiscountEndedAt: null,
     lastSale: null,
     historyStartsAt: null,
     hasLimitedHistory: false,

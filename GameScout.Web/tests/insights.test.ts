@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { bestDealSince, calculateInsights, findLastSale } from '../src/lib/insights.ts'
-import { saleStanding } from '../src/lib/saleStanding.ts'
 
 const NOW = new Date('2026-12-08T12:00:00Z')
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString()
@@ -164,19 +163,3 @@ test('history that starts with a giveaway still counts as tracked', () => {
   assert.equal(calc(1000, 50, sale(40, 0, 100), at(35, 2000)).hasLimitedHistory, false)
 })
 
-test('says when a bigger discount last ended', () => {
-  const past = [at(400, 2000), sale(300, 500, 75), at(290, 2000), sale(100, 1500, 25), at(90, 2000)]
-  assert.equal(calc(1000, 50, ...past).biggerDiscountEndedAt, daysAgo(290))
-  assert.equal(calc(400, 80, ...past).biggerDiscountEndedAt, null) // a record
-  assert.equal(calc(2000, 0, ...past).biggerDiscountEndedAt, null) // not on sale
-})
-
-test('describes how the current sale compares', () => {
-  const now = NOW.getTime()
-  assert.equal(saleStanding({ discountPercent: 0, biggerDiscountEndedAt: daysAgo(290) }, now), null) // not on sale
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: null }, now), null) // a record: the verdict says so
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(10) }, now), null) // beaten this month
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(40) }, now), 'Best in 1 month')
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(290) }, now), 'Best in 9 months')
-  assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(800) }, now), 'Best in 2 years')
-})

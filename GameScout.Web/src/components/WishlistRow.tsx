@@ -3,7 +3,6 @@ import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails, PriceLow } from '../api/types'
 import { formatDate, formatMoney } from '../lib/format'
 import { lastSaleText } from '../lib/lastSale'
-import { saleStanding } from '../lib/saleStanding'
 import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
 import { CheaperElsewhere } from './CheaperElsewhere'
@@ -70,7 +69,6 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
   const { insights } = game
   const { currency } = insights
   const lastSale = lastSaleText(game)
-  const standing = saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: insights.biggerDiscountEndedAt })
 
   return (
     <li
@@ -127,7 +125,6 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <div className="flex flex-col">
             <PriceTag price={game.price} isFree={game.isFree} />
-            {standing && <span className="text-[11px] font-medium text-sky-300">{standing}</span>}
             <CheaperElsewhere game={game} />
             <SaleEnds endsAt={game.saleEndsAt} short />
           </div>

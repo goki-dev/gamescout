@@ -3,7 +3,6 @@ import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
 import { resetPointer, trackPointer } from '../lib/pointer'
-import { saleStanding } from '../lib/saleStanding'
 import { glows, rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
@@ -41,7 +40,6 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
   const release = releaseLabel(game)
   const { insights } = game
 
-  const standing = saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: insights.biggerDiscountEndedAt })
   const isChecking = insights.recommendation.verdict === 'Checking'
   const { verdict, reason } = insights.recommendation
   const isGlowing = glows(verdict)
@@ -136,7 +134,6 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
               <div className="@container mt-1 flex flex-col gap-1">
                 <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'lg' : 'md'} />
                 <div className="flex min-h-4 flex-wrap items-center gap-x-3 gap-y-1">
-                  {standing && <span className="text-xs font-medium text-sky-300">{standing}</span>}
                   <CheaperElsewhere game={game} />
                   <SaleEnds endsAt={game.saleEndsAt} />
                   <BundleChip deal={game.bundleDeal} price={game.price} />

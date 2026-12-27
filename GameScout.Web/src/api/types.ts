@@ -71,8 +71,6 @@ export interface PriceInsights {
   currency: string | null
   allTimeLow: PriceLow | null
   low12Months: PriceLow | null
-  /** When a bigger discount than the current one last ended. Null when not on sale, or at its biggest discount ever. */
-  biggerDiscountEndedAt: string | null
   /** The latest sale before the current one, if any. */
   lastSale: PastSale | null
   historyStartsAt: string | null
