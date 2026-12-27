@@ -1,5 +1,5 @@
 import type { StoreGame } from '../api/types'
-import { sortWishlist, type SortMode } from '../hooks/useSortMode.ts'
+import { sortWishlist, type SortMode } from './sorts.ts'
 import { salesFirst } from './wishlist.ts'
 
 export interface ListOptions {
@@ -14,7 +14,7 @@ export interface ListOptions {
  * hidden further down. `sorted` includes hidden games, so dragging keeps their places.
  */
 export function listGames<T extends StoreGame>(games: T[], { sort, keepOrder, showFree }: ListOptions) {
-  const sorted = sortWishlist(games, sort) as T[]
+  const sorted = sortWishlist(games, sort)
   const free = keepOrder ? [] : sorted.filter((game) => game.isFree)
   const paid = salesFirst(sorted.filter((game) => !game.isFree))
   // Free games go first, or ticking the box could seem to do nothing until the user scrolls far enough.
