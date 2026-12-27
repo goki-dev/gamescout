@@ -63,7 +63,7 @@ test('matching the biggest discount is EpicDeal', () => {
   const past = [sale(600, 500, 75), at(590, 2000), sale(400, 500, 75), at(390, 2000), sale(200, 500, 75), at(190, 2000)]
   const { recommendation } = calc(500, 75, ...past, sale(6, 500, 75))
   assert.equal(recommendation.verdict, 'EpicDeal')
-  assert.equal(recommendation.reason, '75% off, matching its biggest discount ever. Also this deep in May 2026 and Nov 2025.')
+  assert.equal(recommendation.reason, '75% off, matching its record discount. Also this deep in May 2026 and Nov 2025.')
 })
 
 test('a new record discount is BuyNow at any size', () => {

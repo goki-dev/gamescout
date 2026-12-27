@@ -20,7 +20,7 @@ Verdicts compare discount percentages, not prices, because regional prices move 
 | Badge | Meaning |
 | --- | --- |
 | Legendary drop | Its biggest discount ever, however big. |
-| Epic drop | A sale that ties its biggest discount ever, without beating it. |
+| Epic drop | A sale that ties its record discount, without beating it. |
 | Vendor price | Full price, and it has never been on sale. No sale to wait for yet. |
 | Rare drop | Biggest discount in 12 months, but a bigger one ran before that. |
 | Save your gold | A bigger discount ran in the last 12 months. |
