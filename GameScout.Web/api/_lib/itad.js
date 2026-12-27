@@ -1,6 +1,8 @@
 import { fetchJson, HttpError } from './http.js'
+import { otherStoreDeals, STORES } from './storeDeals.js'
 
-// IsThereAnyDeal (https://docs.isthereanydeal.com). Only Steam prices are requested.
+// IsThereAnyDeal (https://docs.isthereanydeal.com). Verdicts use Steam prices only; other stores' current prices come
+// along in the same prices request, so they cost no extra requests.
 const STEAM_SHOP_ID = 61
 
 /** @param {string} path @param {Record<string, string>} params @param {unknown} [body] Sent as POST when given. */
@@ -26,7 +28,7 @@ export async function getItadIds(/** @type {number[]} */ appIds) {
   )
 }
 
-/** Current Steam price per app id. Apps ITAD doesn't know are left out. */
+/** Current Steam price per app id, and other stores' current prices. Apps ITAD doesn't know are left out. */
 export async function getPrices(/** @type {number[]} */ appIds, /** @type {string} */ country) {
   const itadIds = await getItadIds(appIds)
   const known = appIds.filter((id) => itadIds.has(id))
@@ -34,7 +36,7 @@ export async function getPrices(/** @type {number[]} */ appIds, /** @type {strin
 
   const results = await itad(
     'games/prices/v3',
-    { country, shops: String(STEAM_SHOP_ID) },
+    { country, shops: [STEAM_SHOP_ID, ...STORES.keys()].join(',') },
     known.map((id) => itadIds.get(id)),
   )
   const byItadId = new Map(results.map((/** @type {any} */ r) => [r.id, r]))
@@ -42,7 +44,8 @@ export async function getPrices(/** @type {number[]} */ appIds, /** @type {strin
   return new Map(
     known.map((appId) => {
       const itadId = itadIds.get(appId)
-      const deal = byItadId.get(itadId)?.deals?.find((/** @type {any} */ d) => d.shop?.id === STEAM_SHOP_ID)
+      const deals = byItadId.get(itadId)?.deals ?? []
+      const deal = deals.find((/** @type {any} */ d) => d.shop?.id === STEAM_SHOP_ID)
       return [
         appId,
         {
@@ -56,6 +59,7 @@ export async function getPrices(/** @type {number[]} */ appIds, /** @type {strin
               }
             : null,
           expiry: deal?.expiry ?? null,
+          storeDeals: otherStoreDeals(deals, deal?.price?.currency ?? null),
         },
       ]
     }),

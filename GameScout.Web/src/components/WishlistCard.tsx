@@ -7,6 +7,7 @@ import { saleStanding } from '../lib/saleStanding'
 import { glows, rarityStyle } from '../lib/verdicts'
 import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
+import { CheaperElsewhere } from './CheaperElsewhere'
 import { DealStrip } from './DealStrip'
 import { PriceTag } from './PriceTag'
 import { GamePassTag } from './GamePassTag'
@@ -136,6 +137,7 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
                 <PriceTag price={game.price} isFree={game.isFree} size={featured ? 'lg' : 'md'} />
                 <div className="flex min-h-4 flex-wrap items-center gap-x-3 gap-y-1">
                   {standing && <span className="text-xs font-medium text-sky-300">{standing}</span>}
+                  <CheaperElsewhere game={game} />
                   <SaleEnds endsAt={game.saleEndsAt} />
                   <BundleChip deal={game.bundleDeal} price={game.price} />
                 </div>

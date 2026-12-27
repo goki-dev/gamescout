@@ -170,6 +170,13 @@ These don't fit "the server stores nothing", so each needs a new decision:
 - **Discord or email alerts:** need saved settings and a scheduled job.
 - **Wishlists synced between devices:** need Steam login and saved wishlists.
 
+### Prices in other stores (done)
+
+- [x] Ask ITAD for GOG, Epic, Green Man Gaming and Fanatical in the same prices request as Steam, so it costs no extra
+      requests. Verdicts still use Steam's history only.
+- [x] Cards and rows: "Cheaper: ₱650.50 on Green Man Gaming" when another store in Steam's currency beats Steam.
+- [x] The price history window lists today's price in every store, with what you get (Steam key, DRM-free, Epic).
+
 ### Other ideas
 
 - Buy score
