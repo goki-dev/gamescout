@@ -194,13 +194,13 @@ test('profile: returns only the name and avatar', async () => {
   assert.equal((await profile(request('profile?steamid=76561197960287930'))).status, 404)
 })
 
-test('top sales: reads app ids from images, skips packages and returns at most 20', async () => {
+test('top sales: reads app ids from images, skips packages and returns at most 54', async () => {
   const logo = (path: string) => ({ name: 'x', logo: `https://shared.test/store_item_assets/steam/${path}/abc/capsule_sm_120.jpg?t=1` })
-  const many = Array.from({ length: 60 }, (_, i) => logo(`apps/${i + 100}`))
+  const many = Array.from({ length: 80 }, (_, i) => logo(`apps/${i + 100}`))
   mockFetch({ '/search/results/': { items: [logo('apps/3240220'), logo('subs/1150220'), logo('apps/3240220'), {}, ...many] } })
   const ids = await (await topSales(request('topsales'))).json()
   assert.deepEqual(ids.slice(0, 2), [3240220, 100])
-  assert.equal(ids.length, 20)
+  assert.equal(ids.length, 54)
   assert.equal(calls[0].url.searchParams.get('cc'), 'PH')
 })
 

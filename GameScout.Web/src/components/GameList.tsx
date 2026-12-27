@@ -53,6 +53,8 @@ interface GameListProps {
   showRank?: boolean
   /** Show every game in the list's own order: no sales first, and no hiding free games. For search results. */
   keepOrder?: boolean
+  /** How many games show before loading more; then PAGE_SIZE more at a time. */
+  firstPage?: number
   /** Shown when there are no games. */
   empty: ReactNode
 }
@@ -70,6 +72,7 @@ export function GameList({
   onReorder,
   showRank = false,
   keepOrder = false,
+  firstPage = PAGE_SIZE,
   empty,
 }: GameListProps) {
   const headingId = useId()
@@ -84,7 +87,7 @@ export function GameList({
   )
 
   const { games, error } = list
-  const [shownCount, setShownCount] = useState(PAGE_SIZE)
+  const [shownCount, setShownCount] = useState(firstPage)
   const showMore = useCallback(() => setShownCount((count) => count + PAGE_SIZE), [])
   // Sort the whole list, not just the games on screen, so nothing better is hidden further down.
   const sorted = sortWishlist(games, sort)
@@ -142,7 +145,7 @@ export function GameList({
               customLabel={orderLabel}
               onChange={(next) => {
                 setSort(next)
-                setShownCount(PAGE_SIZE)
+                setShownCount(firstPage)
               }}
             />
             {free.length > 0 && (
@@ -151,7 +154,7 @@ export function GameList({
                 checked={showFree}
                 onChange={(next) => {
                   setShowFree(next)
-                  setShownCount(PAGE_SIZE)
+                  setShownCount(firstPage)
                 }}
               />
             )}
@@ -174,7 +177,7 @@ export function GameList({
 
       {list.isPending ? (
         <ul className={viewMode === 'compact' ? 'divide-y divide-ink-800' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'}>
-          <Skeletons count={Math.min(PAGE_SIZE, list.appIds.length || PAGE_SIZE)} compact={viewMode === 'compact'} />
+          <Skeletons count={Math.min(firstPage, list.appIds.length || firstPage)} compact={viewMode === 'compact'} />
         </ul>
       ) : error && games.length === 0 ? (
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-200">

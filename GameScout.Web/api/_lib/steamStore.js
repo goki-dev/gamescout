@@ -3,8 +3,8 @@ import { GAME, toStoreItem } from './steamItems.js'
 
 /** Steam's most-voted tags per game, enough to find what a wishlist has in common. */
 const TAGS_PER_GAME = 8
-/** Kept short so the first page loads quickly for visitors without a Steam ID. */
-const TOP_SALES = 20
+/** Enough for the first 14 and four more loads of 10. Prices and histories load only as visitors scroll. */
+const TOP_SALES = 54
 
 /** Raw store data for many apps in one call. */
 export async function getItems(
@@ -41,7 +41,7 @@ export async function searchAppIds(/** @type {Record<string, string>} */ filters
 /** Discounted games, best sellers first. */
 export async function getTopSales(/** @type {string} */ country) {
   // Asks for more than shown: some results are packages, which have no app id.
-  const ids = await searchAppIds({ specials: '1', filter: 'topsellers', count: '40' }, country)
+  const ids = await searchAppIds({ specials: '1', filter: 'topsellers', count: '80' }, country)
   return ids.slice(0, TOP_SALES)
 }
 
