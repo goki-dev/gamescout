@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** How far past the bottom to scroll before loading: about three mouse-wheel notches. */
-const WHEEL_THRESHOLD = 300
+/** How far past the bottom to scroll before loading: about six mouse-wheel notches. */
+const WHEEL_THRESHOLD = 600
 /** How far to drag up past the bottom on a touch screen. */
-const TOUCH_THRESHOLD = 140
-/** A pull that stops this long springs back. */
-const RELAX_MS = 450
+const TOUCH_THRESHOLD = 220
+/** A pull that stops this long springs back. Long enough to read the footer's text. */
+const RELAX_MS = 1200
 
 function atBottom() {
   const page = document.scrollingElement ?? document.documentElement
