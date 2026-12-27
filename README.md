@@ -1,8 +1,14 @@
-# GameScout
+<p align="center"><img src="docs/brand/gamescout-logo.png" alt="GameScout" width="420"></p>
 
 Don't pay full price for your backlog. Add your Steam ID or friend code, and GameScout shows your wishlist with current prices, the biggest discount ever, the last sale, and a verdict for each game.
 
 Your Steam **Game details** must be set to Public.
+
+![Top sales with their verdicts](docs/screenshots/verdicts.jpg)
+
+| Price history and other stores | Compact view |
+|---|---|
+| ![A game's price history and today's prices in other stores](docs/screenshots/price-history.jpg) | ![The compact view](docs/screenshots/compact.jpg) |
 
 ## Features
 
@@ -44,3 +50,9 @@ See [GameScout.Web/README.md](GameScout.Web/README.md).
 ## Roadmap
 
 See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Brand
+
+The logo, icon and screenshots are in `docs/brand` and `docs/screenshots`. `gamescout-logo.svg` is for dark backgrounds,
+`gamescout-logo-dark.svg` for light ones. The app icons and the link preview (`social.png`) are in `GameScout.Web/public`.
+
