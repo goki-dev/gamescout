@@ -31,7 +31,6 @@ const fromExtension = { 'x-gamescout-app': 'wishlist-lows' }
 beforeEach(() => {
   calls = []
   process.env.ITAD_API_KEY = 'secret'
-  process.env.ITAD_EXTENSION_KEY = 'extsecret'
 })
 afterEach(() => {
   globalThis.fetch = realFetch
@@ -212,33 +211,7 @@ test('ids: ITAD ids for Steam app ids, null when ITAD has none', async () => {
   assert.deepEqual(await response.json(), { 1145350: HADES, 570: null })
   assert.equal(response.headers.get('cache-control'), 'private, no-store')
   assert.deepEqual(JSON.parse(String(calls[0].init?.body)), ['app/1145350', 'app/570'])
-})
-
-test("each app uses its own ITAD key and never borrows the other's", async () => {
-  const keyUsed = () => calls.at(-1)?.url.searchParams.get('key')
-  mockFetch({ '/games/history/v2': [] })
-  await history(request(`history?id=${HADES}`))
-  assert.equal(keyUsed(), 'secret')
-  await history(request(`history?id=${HADES}`, { 'x-gamescout-app': 'something-else' }))
-  assert.equal(keyUsed(), 'secret')
-  await history(request(`history?id=${HADES}`, fromExtension))
-  assert.equal(keyUsed(), 'extsecret')
-
-  // Without its own key, the extension gets an error instead of GameScout's key.
-  delete process.env.ITAD_EXTENSION_KEY
-  calls = []
-  const response = await history(request(`history?id=${HADES}`, fromExtension))
-  assert.deepEqual(await response.json(), { error: 'ITAD_EXTENSION_KEY is not set on the server.' })
-  assert.equal(calls.length, 0)
-
-  // ITAD's error messages hide the extension's key too.
-  process.env.ITAD_EXTENSION_KEY = 'extsecret'
-  mockFetch({ '/games/history/v2': Response.json({ reason_phrase: 'Bad key extsecret' }, { status: 403 }) })
-  const log = console.error
-  console.error = () => {}
-  const denied = await history(request(`history?id=${HADES}`, fromExtension))
-  console.error = log
-  assert.deepEqual(await denied.json(), { error: 'IsThereAnyDeal returned an error (403: Bad key [key]).' })
+  assert.equal(calls[0].url.searchParams.get('key'), 'secret') // the extension shares GameScout's key
 })
 
 test('resolve: a custom profile name becomes a Steam ID', async () => {

@@ -69,14 +69,8 @@ async function errorReason(/** @type {Response} */ response) {
   const body = await response.json().catch(() => null)
   const reason = body?.reason_phrase
   if (typeof reason !== 'string' || reason === '') return ''
-  // Hard-coded rather than imported from itadKey.js, which imports this file.
-  // Longest first, so one key containing the other can't leave part of it showing.
-  const keys = ['ITAD_API_KEY', 'ITAD_EXTENSION_KEY']
-    .map((name) => process.env[name] ?? '')
-    .filter(Boolean)
-    .sort((x, y) => y.length - x.length)
-  const hidden = keys.reduce((text, key) => text.replaceAll(key, '[key]'), reason)
-  return `: ${hidden.slice(0, 200)}`
+  const key = process.env.ITAD_API_KEY
+  return `: ${(key ? reason.replaceAll(key, '[key]') : reason).slice(0, 200)}`
 }
 
 /** @param {string} service Name used in error messages. */

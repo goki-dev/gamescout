@@ -55,10 +55,7 @@ Create `.env.local` in this folder (Git ignores it):
 
 ```
 ITAD_API_KEY=your-key
-ITAD_EXTENSION_KEY=extension-key
 ```
-
-`ITAD_EXTENSION_KEY` is only needed to test requests from the Wishlist Lows extension.
 
 Then, with Node 22.18 or newer:
 
@@ -98,10 +95,11 @@ The [Wishlist Lows](https://github.com/goki-dev/steam-wishlist-lows) browser ext
 shares the cached price histories with GameScout. Its background script calls `/api/ids` once per new game, then
 `/api/history` for each game on sale, at most once a day.
 
-- **Keys:** the extension is its own ITAD app. Its requests carry `X-GameScout-App: wishlist-lows` and use
-  `ITAD_EXTENSION_KEY`; everything else uses `ITAD_API_KEY` (`api/_lib/itadKey.js`). Neither app borrows the other's
-  key when it hits ITAD's limit. Chrome sends no `Origin` header from an extension's background script, so the header
-  is the only sign. Anyone can send it, so watch both keys' usage.
+- **Key:** for now the extension shares `ITAD_API_KEY` with the site. Its requests carry
+  `X-GameScout-App: wishlist-lows`, so they can be given their own key later. Chrome sends no `Origin` header from an
+  extension's background script, so that header is the only way to tell them apart.
+- **Cache:** a history the extension asks for is served from Vercel's cache when someone already asked for it since
+  Steam's last price change. Otherwise the function runs, asks ITAD, and caches it for everyone.
 - **No CORS headers:** the extension calls from its background script, which its host permission allows. The site's
   pages never see the answers.
 - **Country:** the same as for site visitors, from the user's IP address.

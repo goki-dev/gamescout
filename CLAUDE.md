@@ -14,7 +14,7 @@ If any of these disagree with the code, trust the code, point out the difference
 
 - **The server stores nothing.** No database, and no user or game data in the repo or in secrets. The one exception is Vercel's cache, which shares public price histories until Steam's next price change. Ask before sharing anything else, and never share anything about a user.
 - **Works for anyone.** Never hard-code a Steam ID.
-- **The ITAD keys** go only in `GameScout.Web/.env.local` and Vercel's environment variables, as `ITAD_API_KEY` for the site and `ITAD_EXTENSION_KEY` for the Wishlist Lows extension. Never log them, commit them, or give them names starting with `VITE_`. Each app uses only its own key (`api/_lib/itadKey.js`).
+- **The ITAD key** goes only in `GameScout.Web/.env.local` and Vercel's environment variables, as `ITAD_API_KEY`. Never log it, commit it, or give it a name starting with `VITE_`.
 - **Keep it free.** Ask before adding anything that needs a credit card.
 - **One step at a time.** Work on a branch, open a pull request, and ask before merging.
 - **Follow SOLID principles** in every change:
