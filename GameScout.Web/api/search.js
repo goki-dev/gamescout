@@ -1,4 +1,5 @@
-import { countryOf, handler } from './_lib/http.js'
+import { handler } from './_lib/handler.js'
+import { countryOf } from './_lib/params.js'
 import { searchStore } from './_lib/steamStore.js'
 
 /** GET /api/search?q=hades → app ids of matching games on the Steam store. */

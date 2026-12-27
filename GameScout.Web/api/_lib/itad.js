@@ -1,4 +1,5 @@
-import { fetchJson, HttpError } from './http.js'
+import { fetchJson } from './http.js'
+import { HttpError } from './httpError.js'
 import { otherStoreDeals, STORES } from './storeDeals.js'
 
 // IsThereAnyDeal (https://docs.isthereanydeal.com). Verdicts use Steam prices only; other stores' current prices come

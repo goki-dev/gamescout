@@ -1,4 +1,5 @@
-import { fetchJson, fetchText, HttpError } from './http.js'
+import { fetchJson, fetchText } from './http.js'
+import { HttpError } from './httpError.js'
 
 /** A user's public wishlist. Steam sends the same empty answer for private and empty wishlists. */
 export async function getWishlist(/** @type {string} */ steamId) {

@@ -1,4 +1,6 @@
-import { countryOf, handler, HttpError } from './_lib/http.js'
+import { handler } from './_lib/handler.js'
+import { countryOf } from './_lib/params.js'
+import { HttpError } from './_lib/httpError.js'
 import { getHistory } from './_lib/itad.js'
 
 /** GET /api/history?id=<ITAD game id> → every Steam price change for one game. Shared between visitors to save ITAD requests. */
