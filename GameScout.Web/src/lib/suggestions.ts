@@ -1,4 +1,4 @@
-import type { StoreGame } from '../api/types'
+import type { StoreGame, SuggestedGame } from '../api/types'
 
 /**
  * Tags too broad to say what someone likes, such as Indie, Singleplayer or Great Soundtrack, and tags whose games
@@ -36,4 +36,14 @@ export function commonTags(games: Pick<StoreGame, 'tagIds'>[], limit = 3): Commo
     .sort(([, a], [, b]) => b.count - a.count || b.rank - a.rank)
     .slice(0, limit)
     .map(([tagId, stat]) => ({ tagId, count: stat.count }))
+}
+
+const MAX_RELEASED = 8
+const MAX_UPCOMING = 4
+
+/** Suggestions that aren't on the list already: a few released games first, then a few upcoming ones. */
+export function freshPicks<T extends Pick<SuggestedGame, 'appId' | 'isComingSoon'>>(games: T[], listIds: number[]): T[] {
+  const onList = new Set(listIds)
+  const fresh = games.filter((game) => !onList.has(game.appId))
+  return [...fresh.filter((g) => !g.isComingSoon).slice(0, MAX_RELEASED), ...fresh.filter((g) => g.isComingSoon).slice(0, MAX_UPCOMING)]
 }

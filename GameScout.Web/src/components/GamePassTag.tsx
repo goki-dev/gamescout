@@ -1,5 +1,6 @@
 import { gamePassMatch, type GamePassStatus } from '../lib/gamePass'
-import { useGamePass, XBOX_GREEN } from './GamePass'
+import { useGamePass } from '../hooks/useGamePass'
+import { XBOX_GREEN } from '../lib/colors'
 import { GamepadIcon } from './icons'
 
 const LABELS: Record<GamePassStatus, string> = { on: 'On Game Pass', coming: 'Coming to Game Pass', leaving: 'Leaving Game Pass' }
