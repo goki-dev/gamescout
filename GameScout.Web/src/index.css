@@ -91,6 +91,26 @@ input[type='search']::-webkit-search-cancel-button {
   & .loot-card {
     transition: box-shadow 200ms ease-out;
   }
+  /* Sharp text while tilted (lib/crispHover.ts). Chrome draws a 3D-tilted card as a picture at its normal size, so
+     the text blurs. While hovered, the card is laid out at double size (zoom: 2) and shrunk back to half, so that
+     picture has twice the detail. The <li> keeps its size meanwhile, and the swap itself looks the same. */
+  &.loot-hd {
+    height: var(--card-height);
+  }
+  &.loot-hd > .loot-lift {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 200%;
+    zoom: 2;
+    transform-origin: 50% 50%;
+    translate: -25% -25%;
+    scale: 0.5;
+  }
+  &.loot-snap > .loot-lift {
+    transition: none;
+  }
   & img {
     transition:
       filter 200ms ease-out,
@@ -122,8 +142,12 @@ input[type='search']::-webkit-search-cancel-button {
     &:hover .loot-breath:not(.loot-steady) {
       animation: loot-breath 1.6s ease-in-out infinite alternate;
     }
-    &:hover > .loot-lift {
+    &:hover:not(.loot-hd) > .loot-lift {
       scale: var(--zoom-x, 1.05) var(--zoom-y, 1.05);
+      transform: rotateX(calc(var(--py, 0) * -2.5deg)) rotateY(calc(var(--px, 0) * 2.5deg));
+    }
+    &.loot-hd.loot-zoomed > .loot-lift {
+      scale: calc(0.5 * var(--zoom-x, 1.05)) calc(0.5 * var(--zoom-y, 1.05));
       transform: rotateX(calc(var(--py, 0) * -2.5deg)) rotateY(calc(var(--px, 0) * 2.5deg));
     }
     &:hover img {
