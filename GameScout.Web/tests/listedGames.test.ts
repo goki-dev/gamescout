@@ -38,3 +38,17 @@ test('sorts: menu order, default directions, and saved sorts from older versions
   assert.deepEqual(ids(sortWishlist(games, { key: 'rarity', direction: 'asc' })), [1, 4, 2, 3, 5])
   assert.equal(sortWishlist(games, DEFAULT_SORT), games)
 })
+
+test('sale note: the same for cards and rows, from the price and the verdict', async () => {
+  const { gameStanding } = await import('../src/lib/saleStanding.ts')
+  const now = Date.parse('2026-12-28T00:00:00Z')
+  const game = (discountPercent: number | null, biggerDiscountEndedAt: string | null) => ({
+    price: discountPercent === null ? null : { discountPercent },
+    insights: { biggerDiscountEndedAt },
+  })
+  assert.equal(gameStanding(game(40, '2025-10-01T00:00:00Z'), now), 'Best in 14 months')
+  assert.equal(gameStanding(game(40, '2023-10-01T00:00:00Z'), now), 'Best in 3 years')
+  assert.equal(gameStanding(game(40, '2026-12-10T00:00:00Z'), now), null)
+  assert.equal(gameStanding(game(null, '2025-10-01T00:00:00Z'), now), null)
+  assert.equal(gameStanding(game(40, null), now), null)
+})

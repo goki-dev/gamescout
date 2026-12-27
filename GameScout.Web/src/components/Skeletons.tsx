@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { COMPACT_GRID } from './WishlistRow'
+import { COMPACT_GRID } from '../lib/compactGrid'
 
 function Bar({ className }: { className: string }) {
   return <span aria-hidden="true" className={`block rounded bg-ink-800 ${className}`} />
