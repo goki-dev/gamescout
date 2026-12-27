@@ -12,5 +12,5 @@ export function lastSaleText({ isFree, price, insights }: GameDetails): string |
     return `${label} ended ${formatDate(endedAt)} at ${formatMoney(priceCents, currency)} (-${discountPercent}%)`
   }
   if (isFree || !price || !historyStartsAt || hasLimitedHistory) return null
-  return onSale ? 'First sale' : 'Never been on sale'
+  return onSale ? 'First sale ever' : 'Never been on sale'
 }
