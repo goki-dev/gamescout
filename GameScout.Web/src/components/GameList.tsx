@@ -20,6 +20,7 @@ import { sortByRarity } from '../lib/rarity'
 import { isOnSale, salesFirst } from '../lib/wishlist'
 import { FreeGamesCheckbox } from './FreeGamesCheckbox'
 import { LoadMore } from './LoadMore'
+import { PullToLoad } from './PullToLoad'
 import { Skeletons } from './Skeletons'
 import { SortControl } from './SortControl'
 import { ViewToggle } from './ViewToggle'
@@ -53,6 +54,13 @@ interface GameListProps {
   showRank?: boolean
   /** Show every game in the list's own order: no sales first, and no hiding free games. For search results. */
   keepOrder?: boolean
+  /** How many games show before loading more; then PAGE_SIZE more at a time. */
+  firstPage?: number
+  /**
+   * How more games load: 'pause' when the next placeholders stay on screen for a moment, 'pull' when the visitor
+   * scrolls past the bottom like a rubber band.
+   */
+  loadMore?: 'pause' | 'pull'
   /** Shown when there are no games. */
   empty: ReactNode
 }
@@ -70,6 +78,8 @@ export function GameList({
   onReorder,
   showRank = false,
   keepOrder = false,
+  firstPage = PAGE_SIZE,
+  loadMore = 'pause',
   empty,
 }: GameListProps) {
   const headingId = useId()
@@ -84,7 +94,7 @@ export function GameList({
   )
 
   const { games, error } = list
-  const [shownCount, setShownCount] = useState(PAGE_SIZE)
+  const [shownCount, setShownCount] = useState(firstPage)
   const showMore = useCallback(() => setShownCount((count) => count + PAGE_SIZE), [])
   // Sort the whole list, not just the games on screen, so nothing better is hidden further down.
   const sorted = sortWishlist(games, sort)
@@ -98,7 +108,8 @@ export function GameList({
   const isRarity = sort.key === 'rarity'
   const displayed = useSettledOrder(isRarity ? sortByRarity(insights.games, sort.direction) : insights.games, SETTLE_MS, isRarity)
   const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
-  const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
+  // Placeholders for the next games are what loads them on a pause, so the rubber band shows none.
+  const skeletonCount = loadMore === 'pause' ? Math.min(PAGE_SIZE, listed.length - displayed.length) : 0
   const listRef = useRef<HTMLUListElement>(null)
   // Dragging only makes sense in custom order; with any other sort, the sort decides.
   const canDrag = onReorder !== undefined && sort.key === 'custom'
@@ -142,7 +153,7 @@ export function GameList({
               customLabel={orderLabel}
               onChange={(next) => {
                 setSort(next)
-                setShownCount(PAGE_SIZE)
+                setShownCount(firstPage)
               }}
             />
             {free.length > 0 && (
@@ -151,7 +162,7 @@ export function GameList({
                 checked={showFree}
                 onChange={(next) => {
                   setShowFree(next)
-                  setShownCount(PAGE_SIZE)
+                  setShownCount(firstPage)
                 }}
               />
             )}
@@ -174,7 +185,7 @@ export function GameList({
 
       {list.isPending ? (
         <ul className={viewMode === 'compact' ? 'divide-y divide-ink-800' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'}>
-          <Skeletons count={Math.min(PAGE_SIZE, list.appIds.length || PAGE_SIZE)} compact={viewMode === 'compact'} />
+          <Skeletons count={Math.min(firstPage, list.appIds.length || firstPage)} compact={viewMode === 'compact'} />
         </ul>
       ) : error && games.length === 0 ? (
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-200">
@@ -227,7 +238,12 @@ export function GameList({
         </DndContext>
       )}
 
-      {displayed.length < listed.length && <LoadMore shown={displayed.length} total={listed.length} onLoadMore={showMore} />}
+      {displayed.length < listed.length &&
+        (loadMore === 'pull' ? (
+          <PullToLoad shown={displayed.length} total={listed.length} step={PAGE_SIZE} onLoadMore={showMore} />
+        ) : (
+          <LoadMore shown={displayed.length} total={listed.length} onLoadMore={showMore} />
+        ))}
     </section>
   )
 }
