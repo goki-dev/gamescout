@@ -21,8 +21,7 @@ interface SkeletonsProps {
 }
 
 /**
- * Blank cards or rows, the size of real ones, for a wishlist's <ul>. data-skeleton lets useLoadOnPause see
- * when they're on screen.
+ * Blank cards or rows, the size of real ones, for a wishlist's <ul> while it first loads.
  */
 export function Skeletons({ count, compact }: SkeletonsProps) {
   const Skeleton = compact ? SkeletonRow : SkeletonCard
@@ -32,7 +31,6 @@ export function Skeletons({ count, compact }: SkeletonsProps) {
 function SkeletonCard({ index }: { index: number }) {
   return (
     <li
-      data-skeleton
       aria-hidden="true"
       style={shimmerDelay(index, 120)}
       className="shimmer flex flex-col rounded-xl border-2 border-ink-800 bg-ink-900"
@@ -58,7 +56,6 @@ function SkeletonCard({ index }: { index: number }) {
 function SkeletonRow({ index }: { index: number }) {
   return (
     <li
-      data-skeleton
       aria-hidden="true"
       style={shimmerDelay(index, 60)}
       className={`shimmer ${COMPACT_GRID} border-l-4 border-l-ink-800 bg-ink-900 px-3 py-2`}

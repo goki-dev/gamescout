@@ -12,7 +12,6 @@ import { type ReactNode, useCallback, useId, useRef, useState } from 'react'
 import { type GameListState, useInsights } from '../hooks/useGames'
 import { useReorderAnimation } from '../hooks/useReorderAnimation'
 import { useSettledOrder } from '../hooks/useSettledOrder'
-import { useLoadOnPause } from '../hooks/useLoadOnPause'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
 import type { ViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
@@ -101,11 +100,9 @@ export function GameList({
   const isRarity = sort.key === 'rarity'
   const displayed = useSettledOrder(isRarity ? sortByRarity(insights.games, sort.direction) : insights.games, SETTLE_MS, isRarity)
   const isWaitingOnLimit = list.isWaitingOnLimit || insights.isWaitingOnLimit
-  const skeletonCount = Math.min(PAGE_SIZE, listed.length - displayed.length)
   const listRef = useRef<HTMLUListElement>(null)
   // Dragging only makes sense in custom order; with any other sort, the sort decides.
   const canDrag = onReorder !== undefined && sort.key === 'custom'
-  useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
   // Cards slide to their new places when the sort moves them, instead of jumping.
   useReorderAnimation(listRef, displayed.map((game) => game.appId).join(','), !canDrag)
   // The same number whatever the sort, so sorting by price still shows each game's place among the best sellers.
@@ -208,7 +205,6 @@ export function GameList({
                       onRemove={onRemove && (() => onRemove(item.appId))}
                     />
                   ))}
-                  <Skeletons count={skeletonCount} compact />
                 </ul>
               </div>
             ) : (
@@ -223,14 +219,15 @@ export function GameList({
                     onRemove={onRemove && (() => onRemove(item.appId))}
                   />
                 ))}
-                <Skeletons count={skeletonCount} compact={false} />
               </ul>
             )}
           </SortableContext>
         </DndContext>
       )}
 
-      {displayed.length < listed.length && <LoadMore shown={displayed.length} total={listed.length} onLoadMore={showMore} />}
+      {displayed.length < listed.length && (
+        <LoadMore shown={displayed.length} total={listed.length} step={PAGE_SIZE} onLoadMore={showMore} />
+      )}
     </section>
   )
 }
