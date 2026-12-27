@@ -8,11 +8,12 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { type ReactNode, useCallback, useId, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useId, useRef, useState } from 'react'
 import { type GameListState, useInsights } from '../hooks/useGames'
 import { useReorderAnimation } from '../hooks/useReorderAnimation'
 import { useSettledOrder } from '../hooks/useSettledOrder'
 import { useLoadOnPause } from '../hooks/useLoadOnPause'
+import { stretchOf, usePullToLoad } from '../hooks/usePullToLoad'
 import { sortWishlist, useSortMode } from '../hooks/useSortMode'
 import type { ViewMode } from '../hooks/useViewMode'
 import { formatRelative } from '../lib/format'
@@ -29,6 +30,12 @@ import { CompactHeader, WishlistRow } from './WishlistRow'
 
 /** Games shown at first, and added each time the user reaches the end of the list. */
 const PAGE_SIZE = 10
+
+/** Follows the pull closely, then springs back with a small bounce once it's let go. */
+function stretchClasses(isPulling: boolean) {
+  const motion = isPulling ? 'motion-safe:duration-150 motion-safe:ease-out' : 'motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)]'
+  return `motion-safe:translate-y-(--stretch) motion-safe:transition-[translate] ${motion}`
+}
 /** How long the rarity order waits for verdicts to stop arriving before cards move. */
 const SETTLE_MS = 600
 
@@ -114,6 +121,7 @@ export function GameList({
   // Dragging only makes sense in custom order; with any other sort, the sort decides.
   const canDrag = onReorder !== undefined && sort.key === 'custom'
   useLoadOnPause(listRef, `${viewMode}:${displayed.length}:${skeletonCount}`, showMore)
+  const pull = usePullToLoad(loadMore === 'pull' && displayed.length < listed.length, showMore)
   // Cards slide to their new places when the sort moves them, instead of jumping.
   useReorderAnimation(listRef, displayed.map((game) => game.appId).join(','), !canDrag)
   // The same number whatever the sort, so sorting by price still shows each game's place among the best sellers.
@@ -136,7 +144,12 @@ export function GameList({
   return (
     // Without overflow-anchor: none, browsers scroll to keep the skeletons in view when new games are added above
     // them, and the whole list would load by itself.
-    <section aria-labelledby={headingId} className="group/list flex flex-col gap-4 [overflow-anchor:none]">
+    <section
+      aria-labelledby={headingId}
+      // Rubber band: while the visitor pulls past the bottom, the whole list slides up; letting go springs it back.
+      style={loadMore === 'pull' ? ({ '--stretch': `${-stretchOf(pull)}px` } as CSSProperties) : undefined}
+      className={`group/list flex flex-col gap-4 [overflow-anchor:none] ${loadMore === 'pull' ? stretchClasses(pull > 0) : ''}`}
+    >
       {/* A rule under the title and controls separates them from the games, with no box around them. */}
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.07] pb-3">
         <div>
@@ -240,7 +253,7 @@ export function GameList({
 
       {displayed.length < listed.length &&
         (loadMore === 'pull' ? (
-          <PullToLoad shown={displayed.length} total={listed.length} step={PAGE_SIZE} onLoadMore={showMore} />
+          <PullToLoad shown={displayed.length} total={listed.length} step={PAGE_SIZE} pull={pull} onLoadMore={showMore} />
         ) : (
           <LoadMore shown={displayed.length} total={listed.length} onLoadMore={showMore} />
         ))}

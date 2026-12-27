@@ -1,31 +1,26 @@
-import { usePullToLoad } from '../hooks/usePullToLoad'
-
 interface PullToLoadProps {
   shown: number
   total: number
   /** How many one load adds. */
   step: number
+  /** How far the visitor has pulled past the bottom, from 0 to 1 (usePullToLoad). */
+  pull: number
   onLoadMore: () => void
 }
 
 /**
- * End of the list for rubber-band loading: keep scrolling past the bottom and this stretches down while a gold bar
- * fills; once full, the next games load. The button does the same for keyboard and screen reader users.
+ * End of the list for rubber-band loading: a gold bar that fills as the visitor scrolls past the bottom, and what
+ * happens next. The button does the same for keyboard and screen reader users.
  */
-export function PullToLoad({ shown, total, step, onLoadMore }: PullToLoadProps) {
-  const pull = usePullToLoad(true, onLoadMore)
+export function PullToLoad({ shown, total, step, pull, onLoadMore }: PullToLoadProps) {
   const next = Math.min(step, total - shown)
   const isPulling = pull > 0
 
   return (
-    <div
-      className="mx-auto flex w-full max-w-xs flex-col items-center gap-2.5 pt-8 pb-16 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
-      // Resistance: the footer moves less the further it's pulled.
-      style={{ transform: `translateY(${Math.round(Math.sqrt(pull) * 28)}px)` }}
-    >
+    <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-2.5 pt-8 pb-16">
       <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-ink-800">
         <div
-          className={`h-full rounded-full bg-gold-400 ${isPulling ? '' : 'motion-safe:transition-[width] motion-safe:duration-300'}`}
+          className={`h-full rounded-full bg-gold-400 ${isPulling ? 'motion-safe:transition-[width] motion-safe:duration-150' : 'motion-safe:transition-[width] motion-safe:duration-500'}`}
           style={{ width: `${pull * 100}%` }}
         />
       </div>

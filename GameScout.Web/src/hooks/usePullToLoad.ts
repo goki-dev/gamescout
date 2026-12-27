@@ -7,6 +7,14 @@ const TOUCH_THRESHOLD = 220
 /** A pull that stops this long springs back. Long enough to read the footer's text. */
 const RELAX_MS = 1200
 
+/** How far the list slides up at a full pull, in pixels. */
+const MAX_STRETCH = 140
+
+/** How far the list slides up for a pull from 0 to 1: fast at first, then slower and slower, like stretching. */
+export function stretchOf(pull: number): number {
+  return Math.round(MAX_STRETCH * (1 - (1 - pull) ** 2.5))
+}
+
 function atBottom() {
   const page = document.scrollingElement ?? document.documentElement
   return window.innerHeight + window.scrollY >= page.scrollHeight - 2
