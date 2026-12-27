@@ -4,6 +4,7 @@ import { GET as freeGames } from '../api/freegames.js'
 import { GET as gamePass } from '../api/gamepass.js'
 import { GET as games } from '../api/games.js'
 import { GET as history } from '../api/history.js'
+import { GET as ids } from '../api/ids.js'
 import { GET as profile } from '../api/profile.js'
 import { GET as resolve } from '../api/resolve.js'
 import { GET as search } from '../api/search.js'
@@ -23,7 +24,9 @@ function mockFetch(routes: Record<string, unknown>) {
     return body instanceof Response ? body : Response.json(body ?? null, { status: body === undefined ? 404 : 200 })
   }) as typeof fetch
 }
-const request = (path: string) => new Request(`https://x.test/api/${path}`, { headers: { 'x-vercel-ip-country': 'PH' } })
+const request = (path: string, headers: Record<string, string> = {}) =>
+  new Request(`https://x.test/api/${path}`, { headers: { 'x-vercel-ip-country': 'PH', ...headers } })
+const fromExtension = { 'x-gamescout-app': 'wishlist-lows' }
 
 beforeEach(() => {
   calls = []
@@ -51,6 +54,7 @@ test('invalid input is refused without calling anyone', async () => {
   assert.equal((await games(request('games'))).status, 400)
   assert.equal((await games(request(`games?appids=${Array(51).fill(1).join()}`))).status, 400)
   assert.equal((await history(request('history?id=../x'))).status, 400)
+  assert.equal((await ids(request('ids?appids=570,-1'))).status, 400)
   assert.equal(calls.length, 0)
 })
 
@@ -199,6 +203,15 @@ test('errors are readable and never include the key', async (t) => {
 
   delete process.env.ITAD_API_KEY
   assert.deepEqual(await (await history(request(`history?id=${HADES}`))).json(), { error: 'ITAD_API_KEY is not set on the server.' })
+})
+
+test('ids: ITAD ids for Steam app ids, null when ITAD has none', async () => {
+  mockFetch({ '/lookup/id/shop/61/v1': { 'app/1145350': HADES, 'app/570': null } })
+  const response = await ids(request('ids?appids=1145350,570,1145350', fromExtension))
+  assert.deepEqual(await response.json(), { 1145350: HADES, 570: null })
+  assert.equal(response.headers.get('cache-control'), 'private, no-store')
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), ['app/1145350', 'app/570'])
+  assert.equal(calls[0].url.searchParams.get('key'), 'secret') // the extension shares GameScout's key
 })
 
 test('resolve: a custom profile name becomes a Steam ID', async () => {

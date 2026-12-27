@@ -18,22 +18,30 @@ function itad(path, params, body) {
 /** The app uses value × 100 for every currency, as Steam does, so convert "amount" rather than use "amountInt". */
 const cents = (/** @type {{ amount: number }} */ money) => Math.round(money.amount * 100)
 
+/** ITAD's game id per Steam app id. Apps ITAD doesn't know are left out. These ids never change. */
+export async function getItadIds(/** @type {number[]} */ appIds) {
+  const idByApp = await itad(`lookup/id/shop/${STEAM_SHOP_ID}/v1`, {}, appIds.map((id) => `app/${id}`))
+  return new Map(
+    appIds.filter((id) => idByApp[`app/${id}`]).map((id) => [id, /** @type {string} */ (idByApp[`app/${id}`])]),
+  )
+}
+
 /** Current Steam price per app id. Apps ITAD doesn't know are left out. */
 export async function getPrices(/** @type {number[]} */ appIds, /** @type {string} */ country) {
-  const idByApp = await itad(`lookup/id/shop/${STEAM_SHOP_ID}/v1`, {}, appIds.map((id) => `app/${id}`))
-  const known = appIds.filter((id) => idByApp[`app/${id}`])
+  const itadIds = await getItadIds(appIds)
+  const known = appIds.filter((id) => itadIds.has(id))
   if (known.length === 0) return new Map()
 
   const results = await itad(
     'games/prices/v3',
     { country, shops: String(STEAM_SHOP_ID) },
-    known.map((id) => idByApp[`app/${id}`]),
+    known.map((id) => itadIds.get(id)),
   )
   const byItadId = new Map(results.map((/** @type {any} */ r) => [r.id, r]))
 
   return new Map(
     known.map((appId) => {
-      const itadId = idByApp[`app/${appId}`]
+      const itadId = itadIds.get(appId)
       const deal = byItadId.get(itadId)?.deals?.find((/** @type {any} */ d) => d.shop?.id === STEAM_SHOP_ID)
       return [
         appId,
