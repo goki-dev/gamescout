@@ -4,12 +4,12 @@ import type { GameDetails } from '../api/types'
 import { formatDate } from '../lib/format'
 import { endCrisp, startCrisp } from '../lib/crispHover'
 import { resetPointer, trackPointer } from '../lib/pointer'
-import { saleStanding } from '../lib/saleStanding'
+import { gameStanding } from '../lib/saleStanding'
 import { glows, rarityStyle } from '../lib/verdicts'
-import { GripIcon, XIcon } from './icons'
 import { BundleChip } from './BundleChip'
 import { CheaperElsewhere } from './CheaperElsewhere'
 import { DealStrip } from './DealStrip'
+import { DragHandle, RemoveButton } from './GameControls'
 import { PriceTag } from './PriceTag'
 import { GamePassTag } from './GamePassTag'
 import { ReviewScore } from './ReviewScore'
@@ -36,13 +36,12 @@ function releaseLabel(game: GameDetails) {
 }
 
 export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }: WishlistCardProps) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: game.appId,
-  })
+  const sortable = useSortable({ id: game.appId })
+  const { setNodeRef, transform, transition, isDragging } = sortable
   const release = releaseLabel(game)
   const { insights } = game
 
-  const standing = saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: insights.biggerDiscountEndedAt })
+  const standing = gameStanding(game)
   const isChecking = insights.recommendation.verdict === 'Checking'
   const { verdict, reason } = insights.recommendation
   const isGlowing = glows(verdict)
@@ -96,26 +95,18 @@ export function WishlistCard({ game, canDrag, rank, onRemove, featured = false }
 
           {rank !== undefined && !canDrag && <RankBadge rank={rank} />}
           {canDrag && (
-            <button
-              type="button"
-              ref={setActivatorNodeRef}
-              {...attributes}
-              {...listeners}
-              aria-label={`Reorder ${game.name}`}
+            <DragHandle
+              name={game.name}
+              sortable={sortable}
               className="absolute left-2 top-2 cursor-grab touch-none rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 active:cursor-grabbing"
-            >
-              <GripIcon />
-            </button>
+            />
           )}
           {onRemove && (
-            <button
-              type="button"
-              onClick={onRemove}
-              aria-label={`Remove ${game.name} from wishlist`}
+            <RemoveButton
+              name={game.name}
+              onRemove={onRemove}
               className="absolute right-2 top-2 rounded-md bg-ink-950/75 p-1.5 text-ink-200 hover:bg-ink-950 hover:text-rose-300"
-            >
-              <XIcon />
-            </button>
+            />
           )}
 
           <VerdictBanner verdict={verdict} large={featured} />

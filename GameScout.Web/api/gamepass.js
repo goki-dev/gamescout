@@ -1,4 +1,4 @@
-import { handler } from './_lib/http.js'
+import { handler } from './_lib/handler.js'
 import { getGamePassChanges } from './_lib/xbox.js'
 
 /** Microsoft changes the lists a few times a month, so a few hours' delay is fine. */

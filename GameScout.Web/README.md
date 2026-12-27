@@ -75,7 +75,7 @@ far once verdicts stop arriving for a moment, and cards slide to their new place
 already in the browser, so it makes no ITAD requests.
 
 Price histories are shared between visitors. Vercel's cache keeps each `/api/history` answer until Steam's next price
-change, with a separate copy for each country (`shared` in `api/_lib/http.js`). Errors aren't kept, and a new deployment
+change, with a separate copy for each country (`shared` in `api/_lib/handler.js`). Errors aren't kept, and a new deployment
 starts with an empty cache. To check it, open a history request in the browser's network tools: `x-vercel-cache` is `HIT`
 when the copy was used.
 

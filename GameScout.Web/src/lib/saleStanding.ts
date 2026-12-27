@@ -16,3 +16,8 @@ export function saleStanding({ discountPercent, biggerDiscountEndedAt }: Standin
   if (months >= 24) return `Best in ${Math.floor(months / 12)} years`
   return `Best in ${months} ${months === 1 ? 'month' : 'months'}`
 }
+
+/** saleStanding for a game with its verdict loaded. */
+export function gameStanding(game: { price: { discountPercent: number } | null; insights: Pick<Standing, 'biggerDiscountEndedAt'> }, now = Date.now()) {
+  return saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: game.insights.biggerDiscountEndedAt }, now)
+}

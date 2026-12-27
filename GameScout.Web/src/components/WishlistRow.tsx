@@ -3,25 +3,18 @@ import { CSS } from '@dnd-kit/utilities'
 import type { GameDetails, PriceLow } from '../api/types'
 import { formatDate, formatMoney } from '../lib/format'
 import { lastSaleText } from '../lib/lastSale'
-import { saleStanding } from '../lib/saleStanding'
+import { COMPACT_GRID } from '../lib/compactGrid'
+import { gameStanding } from '../lib/saleStanding'
 import { rarityStyle } from '../lib/verdicts'
 import { BundleChip } from './BundleChip'
 import { CheaperElsewhere } from './CheaperElsewhere'
-import { GripIcon, XIcon } from './icons'
+import { DragHandle, RemoveButton } from './GameControls'
 import { PriceTag } from './PriceTag'
 import { GamePassTag } from './GamePassTag'
 import { PriceHistoryButton } from './PriceHistory'
 import { ReviewScore } from './ReviewScore'
 import { SaleEnds } from './SaleEnds'
 import { VerdictBadge } from './VerdictBadge'
-
-/**
- * Column layout shared by the header and every row so they line up on wide screens:
- * handle · thumbnail · title · price · best ever · verdict · remove.
- * Below lg, rows collapse to handle · thumbnail · details · remove.
- */
-export const COMPACT_GRID =
-  'grid grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-3 lg:grid-cols-[1.25rem_5.75rem_minmax(0,1fr)_12rem_6.5rem_9.75rem_1.5rem]'
 
 export function CompactHeader() {
   return (
@@ -64,13 +57,12 @@ interface WishlistRowProps {
 }
 
 export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: game.appId,
-  })
+  const sortable = useSortable({ id: game.appId })
+  const { setNodeRef, transform, transition, isDragging } = sortable
   const { insights } = game
   const { currency } = insights
   const lastSale = lastSaleText(game)
-  const standing = saleStanding({ discountPercent: game.price?.discountPercent ?? 0, biggerDiscountEndedAt: insights.biggerDiscountEndedAt })
+  const standing = gameStanding(game)
 
   return (
     <li
@@ -80,16 +72,11 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
       className={`${COMPACT_GRID} relative border-l-4 border-l-(--rarity) px-3 py-2 ${isDragging ? 'z-10 bg-ink-800 shadow-xl shadow-black/50' : 'bg-ink-900 hover:bg-ink-800/50'}`}
     >
       {canDrag ? (
-        <button
-          type="button"
-          ref={setActivatorNodeRef}
-          {...attributes}
-          {...listeners}
-          aria-label={`Reorder ${game.name}`}
+        <DragHandle
+          name={game.name}
+          sortable={sortable}
           className="flex h-8 cursor-grab touch-none items-center justify-center rounded text-ink-600 hover:text-ink-300 active:cursor-grabbing"
-        >
-          <GripIcon />
-        </button>
+        />
       ) : rank !== undefined ? (
         <span
           title={`#${rank} best seller on Steam`}
@@ -148,14 +135,7 @@ export function WishlistRow({ game, canDrag, rank, onRemove }: WishlistRowProps)
       </div>
 
       {onRemove ? (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={`Remove ${game.name} from wishlist`}
-          className="rounded p-1 text-ink-600 hover:bg-ink-800 hover:text-rose-300"
-        >
-          <XIcon />
-        </button>
+        <RemoveButton name={game.name} onRemove={onRemove} className="rounded p-1 text-ink-600 hover:bg-ink-800 hover:text-rose-300" />
       ) : (
         <span />
       )}

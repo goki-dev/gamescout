@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bestDealSince, calculateInsights, findLastSale } from '../src/lib/insights.ts'
+import { bestDealSince, findLastSale } from '../src/lib/dealHistory.ts'
+import { calculateInsights } from '../src/lib/insights.ts'
 import { saleStanding } from '../src/lib/saleStanding.ts'
 
 const NOW = new Date('2026-12-08T12:00:00Z')
@@ -179,4 +180,31 @@ test('describes how the current sale compares', () => {
   assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(40) }, now), 'Best in 1 month')
   assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(290) }, now), 'Best in 9 months')
   assert.equal(saleStanding({ discountPercent: 50, biggerDiscountEndedAt: daysAgo(800) }, now), 'Best in 2 years')
+})
+
+test('verdict rules: checked in order, first match wins, with "can be beaten" when none applies', async () => {
+  const { recommend, VERDICT_RULES } = await import('../src/lib/verdictRules.ts')
+  const low = (discountPercent: number, seenAt = '2026-06-01T00:00:00Z') => ({ priceCents: 1000, discountPercent, seenAt })
+  const point = (at: string, discountPercent: number) => ({ at, priceCents: 1000, currency: 'USD', discountPercent })
+  const facts = (discount: number, allTime: number, low12: number) => ({
+    isFree: false,
+    price: { discountPercent: discount },
+    allTimeLow: low(allTime),
+    low12Months: low(low12),
+    points: [point('2025-01-01T00:00:00Z', 0), point('2025-06-01T00:00:00Z', allTime), point('2025-07-01T00:00:00Z', 0), point('2026-12-01T00:00:00Z', discount)],
+    hasLimitedHistory: false,
+  })
+
+  assert.equal(VERDICT_RULES.length, 6)
+  assert.equal(recommend({ ...facts(50, 50, 50), isFree: true }).verdict, 'Free')
+  assert.equal(recommend({ ...facts(50, 50, 50), price: null }).verdict, 'Unavailable')
+  assert.equal(recommend({ ...facts(50, 50, 50), hasLimitedHistory: true }).verdict, 'NotEnoughData')
+  assert.equal(recommend(facts(0, 0, 0)).verdict, 'NeverDiscounted')
+  assert.equal(recommend(facts(0, 40, 20)).verdict, 'Wait')
+  assert.equal(recommend(facts(60, 40, 40)).verdict, 'BuyNow')
+  assert.equal(recommend(facts(40, 40, 40)).verdict, 'EpicDeal')
+  assert.equal(recommend(facts(30, 40, 30)).verdict, 'GoodDeal')
+  const beaten = recommend(facts(10, 40, 30))
+  assert.equal(beaten.verdict, 'Wait')
+  assert.match(beaten.reason, /can be beaten/)
 })

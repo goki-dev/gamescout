@@ -1,4 +1,4 @@
-import { handler } from './_lib/http.js'
+import { handler } from './_lib/handler.js'
 import { resolveProfileName } from './_lib/steamCommunity.js'
 
 /** GET /api/resolve?name=gabelogannewell → { steamId } for that custom profile address. Not shared: it's about a user. */

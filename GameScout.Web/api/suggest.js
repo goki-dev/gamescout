@@ -1,4 +1,6 @@
-import { countryOf, handler, HttpError } from './_lib/http.js'
+import { handler } from './_lib/handler.js'
+import { countryOf } from './_lib/params.js'
+import { HttpError } from './_lib/httpError.js'
 import { getTagNames, getTagSuggestions } from './_lib/steamTags.js'
 
 /** Tags whose games aren't suggested: Sexual Content, Nudity and Hentai. */

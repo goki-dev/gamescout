@@ -8,7 +8,8 @@ import { stepAt, stepPath, summarize, toSteps } from '../src/lib/priceChart.ts'
 import { limitConcurrency } from '../src/lib/limitConcurrency.ts'
 import { parseProfileName, parseSteamId } from '../src/lib/steamId.ts'
 import { sortByRarity } from '../src/lib/rarity.ts'
-import { addGame, addGuestGames, mergeWishlist, NO_CHANGES, removeGame, salesFirst } from '../src/lib/wishlist.ts'
+import { salesFirst } from '../src/lib/sale.ts'
+import { addGame, addGuestGames, mergeWishlist, NO_CHANGES, removeGame } from '../src/lib/wishlist.ts'
 
 const next = (iso: string) => new Date(nextPriceUpdate(Date.parse(iso))).toISOString()
 

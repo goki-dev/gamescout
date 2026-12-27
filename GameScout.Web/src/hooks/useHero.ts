@@ -1,8 +1,9 @@
 import { type QueryClient, useQuery } from '@tanstack/react-query'
 import { nextPriceUpdate } from '../../api/_lib/priceUpdate.js'
 import type { StoreGame } from '../api/types'
+import { isOnSale } from '../lib/sale'
 import { load, save } from '../lib/storage'
-import { gamesQuery, insightsQuery, topSalesQuery } from './useGames'
+import { gamesQuery, insightsQuery, topSalesQuery } from '../api/queries'
 
 const STORAGE_KEY = 'gamescout.heroGames'
 /** The top Legendary drop and five more. */
@@ -38,7 +39,7 @@ function hasLogo(game: StoreGame): Promise<boolean> {
 async function findTopLegendary(client: QueryClient, games: StoreGame[]): Promise<StoreGame | null> {
   for (const game of games) {
     // A game that isn't on sale can't be at a new record discount, so don't spend requests on it.
-    if ((game.price?.discountPercent ?? 0) <= 0 || !(await hasLogo(game))) continue
+    if (!isOnSale(game) || !(await hasLogo(game))) continue
     // One at a time, stopping at the first: each verdict can cost an ITAD request.
     const insights = await client.fetchQuery(insightsQuery(game))
     if (insights.recommendation.verdict === 'BuyNow') return game
@@ -56,7 +57,7 @@ async function fetchHeroGames(client: QueryClient): Promise<HeroGame[]> {
   const byId = new Map((await client.fetchQuery(gamesQuery(appIds))).map((game) => [game.appId, game]))
   const onSale = appIds
     .flatMap((id) => byId.get(id) ?? [])
-    .filter((game) => game.heroImageUrl && (game.price?.discountPercent ?? 0) > 0)
+    .filter((game) => game.heroImageUrl && isOnSale(game))
 
   const legendary = await findTopLegendary(client, onSale)
   const chosen = legendary ? [legendary] : []
