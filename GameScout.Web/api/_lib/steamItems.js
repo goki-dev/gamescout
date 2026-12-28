@@ -5,6 +5,12 @@ const IMAGE_BASE = 'https://shared.akamai.steamstatic.com/store_item_assets/'
 /** Steam's app type for games. DLC is 4, for example. */
 export const GAME = 0
 
+/** Steam's app type for software, such as Lossless Scaling or Wallpaper Engine. */
+export const SOFTWARE = 6
+
+/** What search finds: games and software people wishlist, not DLC, soundtracks or videos. */
+export const SEARCHABLE_TYPES = new Set([GAME, SOFTWARE])
+
 /** What a wishlist card needs about a game. */
 export function toStoreItem(/** @type {any} */ item) {
   const { assets, release, best_purchase_option: best } = item
