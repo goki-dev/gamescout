@@ -204,12 +204,17 @@ test('top sales: reads app ids from images, skips packages and returns at most 5
   assert.equal(calls[0].url.searchParams.get('cc'), 'PH')
 })
 
-test('search: returns only games, best match first', async () => {
+test('search: returns games and software, not DLC or soundtracks, best match first', async () => {
   mockFetch({
-    '/api/storesearch/': { items: [{ type: 'app', id: 3 }, { type: 'app', id: 1 }, { type: 'sub', id: 2 }, { type: 'app', id: 9 }] },
-    '/IStoreBrowseService/GetItems/v1/': { response: { store_items: [{ appid: 1, type: 0 }, { appid: 3, type: 0 }, { appid: 9, type: 4 }] } },
+    '/api/storesearch/': {
+      items: [{ type: 'app', id: 3 }, { type: 'app', id: 1 }, { type: 'sub', id: 2 }, { type: 'app', id: 9 }, { type: 'app', id: 993090 }, { type: 'app', id: 7 }],
+    },
+    '/IStoreBrowseService/GetItems/v1/': {
+      // Lossless Scaling is software (6); 4 is DLC, 5 a soundtrack.
+      response: { store_items: [{ appid: 1, type: 0 }, { appid: 3, type: 0 }, { appid: 9, type: 4 }, { appid: 993090, type: 6 }, { appid: 7, type: 5 }] },
+    },
   })
-  assert.deepEqual(await (await search(request('search?q=ab'))).json(), [3, 1])
+  assert.deepEqual(await (await search(request('search?q=ab'))).json(), [3, 1, 993090])
 
   mockFetch({ '/api/storesearch/': { items: [] } })
   assert.deepEqual(await (await search(request('search?q=zzz'))).json(), [])

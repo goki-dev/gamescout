@@ -1,5 +1,5 @@
 import { fetchJson } from './http.js'
-import { GAME, toStoreItem } from './steamItems.js'
+import { SEARCHABLE_TYPES, toStoreItem } from './steamItems.js'
 
 /** Steam's most-voted tags per game, enough to find what a wishlist has in common. */
 const TAGS_PER_GAME = 8
@@ -58,7 +58,7 @@ export async function getStoreItems(/** @type {number[]} */ appIds, /** @type {s
   return new Map(items.map((item) => [item.appid ?? item.id, toStoreItem(item)]))
 }
 
-/** App ids of games whose titles match, best match first. Leaves out DLC, soundtracks and software. */
+/** App ids of games and software whose titles match, best match first. Leaves out DLC, soundtracks and videos. */
 export async function searchStore(/** @type {string} */ term, /** @type {string} */ country) {
   const params = new URLSearchParams({ term, l: 'english', cc: country })
   const data = await fetchJson(`https://store.steampowered.com/api/storesearch/?${params}`, 'Steam')
@@ -66,6 +66,6 @@ export async function searchStore(/** @type {string} */ term, /** @type {string}
   if (appIds.length === 0) return []
   // The search doesn't say what kind of app each one is, but the store data does.
   const items = await getItems(appIds, country)
-  const games = new Set(items.filter((item) => item.type === GAME).map((item) => item.appid ?? item.id))
-  return appIds.filter((id) => games.has(id))
+  const found = new Set(items.filter((item) => SEARCHABLE_TYPES.has(item.type)).map((item) => item.appid ?? item.id))
+  return appIds.filter((id) => found.has(id))
 }
