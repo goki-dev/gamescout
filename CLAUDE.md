@@ -12,7 +12,7 @@ If any of these disagree with the code, trust the code, point out the difference
 
 ## Rules
 
-- **The server stores nothing.** No database, and no user or game data in the repo or in secrets. The one exception is Vercel's cache, which shares public price histories until Steam's next price change. Ask before sharing anything else, and never share anything about a user.
+- **The server stores nothing.** No database, and no user or game data in the repo or in secrets. The one exception is Vercel's caches, which share public game data until Steam's next price change: price histories in the CDN cache, and each game's prices and details in the Runtime Cache (`api/_lib/sharedGames.js`). Ask before sharing anything else, and never share anything about a user.
 - **Works for anyone.** Never hard-code a Steam ID.
 - **The ITAD key** goes only in `GameScout.Web/.env.local` and Vercel's environment variables, as `ITAD_API_KEY`. Never log it, commit it, or give it a name starting with `VITE_`.
 - **Keep it free.** Ask before adding anything that needs a credit card.
@@ -33,6 +33,7 @@ If any of these disagree with the code, trust the code, point out the difference
 
 ## Easy to get wrong
 
+- Raise `RECORD_VERSION` in `api/_lib/sharedGames.js` whenever the game record (`api/_lib/gameRecord.js`) changes. The Runtime Cache keeps entries across deployments, so visitors would get the old shape until Steam's next price change.
 - Raise `VERSION` in `src/lib/priceCache.ts` whenever the saved data or the verdict rules change. Otherwise browsers keep showing old verdicts until Steam's next daily price change.
 - Keep `[overflow-anchor:none]` in `GameList.tsx`. Without it, the browser keeps the skeletons in view and the whole list loads by itself.
 - `/api/ids` and `/api/history` are also used by the Wishlist Lows extension. `tests/extension.test.ts` pins what it reads.

@@ -24,3 +24,8 @@ export function nextPriceUpdate(now = Date.now()) {
   while (!isUpdateTime(time)) time += step
   return time
 }
+
+/** Whole seconds until Steam's next price change: how long a price may be kept. */
+export function secondsUntilPriceUpdate(now = Date.now()) {
+  return Math.ceil((nextPriceUpdate(now) - now) / 1000)
+}

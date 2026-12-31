@@ -1,6 +1,6 @@
 // Shared by the functions in /api. Vercel doesn't publish files in folders starting with "_".
 import { HttpError } from './httpError.js'
-import { nextPriceUpdate } from './priceUpdate.js'
+import { secondsUntilPriceUpdate } from './priceUpdate.js'
 
 /** @param {unknown} data @param {number} [status] @param {Record<string, string>} [headers] */
 function json(data, status = 200, headers = {}) {
@@ -10,7 +10,7 @@ function json(data, status = 200, headers = {}) {
 
 /** Lets Vercel give visitors from the same country the same response for `seconds`, or until Steam's next price change. */
 function sharedCacheHeaders(/** @type {number | undefined} */ maxSeconds) {
-  const untilUpdate = Math.ceil((nextPriceUpdate() - Date.now()) / 1000)
+  const untilUpdate = secondsUntilPriceUpdate()
   const seconds = maxSeconds === undefined ? untilUpdate : Math.min(maxSeconds, untilUpdate)
   return { 'Vercel-CDN-Cache-Control': `max-age=${seconds}`, Vary: 'X-Vercel-IP-Country' }
 }
