@@ -16,7 +16,7 @@ The GameScout site: a React app in `src/` and the Vercel functions it calls in `
 | `/api/freegames` | Games free to keep on Steam, Epic and GOG, shared between visitors for up to an hour |
 | `/api/search?q=` | App ids of games on Steam that match, without DLC |
 
-The server stores nothing, apart from a temporary copy of price histories (see below). The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
+The server stores nothing, apart from temporary copies of public game data: price histories (see below), and each game's prices and details in Vercel's Runtime Cache, per country, until Steam's next price change. A visitor whose games someone from the same country already loaded that day gets them with no request to Steam or ITAD. The browser remembers the Steam ID, name and avatar, added, removed and reordered games, and keeps prices
 until Steam's next daily update (10:05 AM Pacific).
 
 Free loot shows games free to keep on Steam, Epic and GOG, and Epic's next ones. GOG's come from two places: games
