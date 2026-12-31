@@ -84,3 +84,40 @@ test('shared cache: a failing or missing cache counts as nothing saved, never as
   assert.equal((await sharedGames([1], 'PH', load, broken)).length, 1)
   assert.deepEqual(asked, [[1]])
 })
+
+test('games: counting ITAD requests, a second visitor asking for the same games sends none', async (t) => {
+  const { gamesHandler } = await import('../api/games.js')
+  process.env.ITAD_API_KEY = 'secret'
+  const itadRequests: string[] = []
+  const realFetch = globalThis.fetch
+  t.after(() => {
+    globalThis.fetch = realFetch
+  })
+  globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
+    const url = new URL(input)
+    if (url.hostname === 'api.isthereanydeal.com') {
+      itadRequests.push(url.pathname)
+      const asked = JSON.parse(String(init?.body)) as string[]
+      if (url.pathname.startsWith('/lookup/')) return Response.json(Object.fromEntries(asked.map((key) => [key, `itad-${key.slice(4)}`])))
+      return Response.json(asked.map((id) => ({ id, deals: [{ shop: { id: 61 }, price: { amount: 5, currency: 'PHP' }, regular: { amount: 10 }, cut: 50 }] })))
+    }
+    // Steam's store data.
+    const ids = JSON.parse(url.searchParams.get('input_json') ?? '{}').ids ?? []
+    return Response.json({ response: { store_items: ids.map(({ appid }: { appid: number }) => ({ appid, type: 0, name: `Game ${appid}` })) } })
+  }) as typeof fetch
+
+  const games = gamesHandler(memoryCache())
+  const visit = async (appids: string) => {
+    const before = itadRequests.length
+    const response = await games(new Request(`https://x.test/api/games?appids=${appids}`, { headers: { 'x-vercel-ip-country': 'PH' } }))
+    return { requests: itadRequests.length - before, games: await response.json() }
+  }
+
+  const first = await visit('1,2,3')
+  assert.equal(first.requests, 2, 'first visitor: an ITAD id lookup and one prices request')
+  const second = await visit('3,1,2')
+  assert.equal(second.requests, 0, 'second visitor: everything from the shared cache')
+  assert.deepEqual(second.games, [first.games[2], first.games[0], first.games[1]])
+  const third = await visit('1,2,3,4')
+  assert.equal(third.requests, 2, 'third visitor: only the new game is asked for')
+})
