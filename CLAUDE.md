@@ -6,6 +6,7 @@ GameScout is a React site with small Vercel functions, all in `GameScout.Web`. I
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): the plan, decisions and ground rules. Follow its phases one at a time.
 - [GameScout.Web/README.md](GameScout.Web/README.md): the functions in `api/` and how to run the site.
+- [docs/MODULES.md](docs/MODULES.md): diagrams of which file uses which. Update them when a change adds, removes or rewires a file.
 - `gamescout-handoff.md` in the repo root, if it exists: the owner's notes from the last session. Git ignores it.
 
 If any of these disagree with the code, trust the code, point out the difference and propose a fix.

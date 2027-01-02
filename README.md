@@ -51,6 +51,10 @@ See [GameScout.Web/README.md](GameScout.Web/README.md).
 
 See [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## How the code fits together
+
+[docs/MODULES.md](docs/MODULES.md) has diagrams of the site, the server functions and which file uses which.
+
 ## Brand
 
 The logo, icon and screenshots are in `docs/brand` and `docs/screenshots`. `gamescout-logo.svg` is for dark backgrounds,
